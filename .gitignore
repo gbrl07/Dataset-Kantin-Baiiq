@@ -1,0 +1,11 @@
+# Data Sensitif Lokal (Mengandung PII: nomor telepon, nama pelanggan, alamat blok)
+chat_mentah.txt
+dataset_wa.csv
+
+# Artefak sementara / cache Python & Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+Template_Ground_Truth_Aris.csv
+Draft_Ground_Truth_PreLabeled.csv
+Draft_Ground_Truth_PreLabeled.xlsx

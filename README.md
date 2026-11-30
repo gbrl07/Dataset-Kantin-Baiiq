@@ -1,0 +1,405 @@
+# Dokumentasi Teknis & Serah Terima Data — Sistem Manajemen & Ekstraksi Pesanan Otomatis UMKM Kantin Baiiq MBR
+
+> **Program Capstone ASAH** | **Dokumentasi Serah Terima Lintas Tim (Data Science, Applied AI, dan Full-Stack Web)**
+
+Dokumen ini merupakan referensi teknis utama (*Single Source of Truth*) untuk ekosistem data proyek **Sistem Manajemen & Ekstraksi Pesanan Otomatis UMKM Kantin Baiiq MBR**. Seluruh skema kolom, metrik statistik, alur *pipeline*, aturan *edge case*, serta kontrak integrasi di dalam dokumen ini telah diverifikasi langsung terhadap berkas aktual pada direktori utama (*root*) repositori.
+
+---
+
+## 1. Ringkasan Proyek & Konteks Domain Bisnis
+
+### 1.1 Tujuan Proyek
+Proyek ini bertujuan mengotomatiskan proses pencatatan pesanan pelanggan yang masuk melalui grup WhatsApp operasional **UMKM Kantin Baiiq MBR** menjadi data transaksi terstruktur. Data terstruktur tersebut selanjutnya digunakan untuk:
+1. **Analisis Data & Pemodelan (Data Science)**: Eksplorasi pola permintaan harian, jam puncak transaksi, serta preferensi pelanggan.
+2. **Ekstraksi Pesanan Berbasis NLP/LLM (Applied AI)**: Mengurai pesan percakapan bebas (*unstructured Indonesian/Sundanese-mixed WhatsApp text*) menjadi entitas terstruktur (`nama_pemesan`, `nama_menu`, `jumlah_porsi`, `catatan_item`, `catatan_transaksi`, serta penanda *review*).
+3. **Integrasi Aplikasi & Dasbor Admin (Full-Stack Web)**: Menyajikan antarmuka pencatatan pesanan otomatis, manajemen menu harian, pencatatan pesanan titipan (*proxy ordering*), serta antrean verifikasi manual (*needs review*).
+
+### 1.2 Karakteristik Domain Data: *Rotating Daily Menu*
+Berbeda dengan restoran cepat saji yang memiliki daftar menu tetap, **Kantin Baiiq MBR menerapkan model bisnis menu harian berganti (*rotating daily menu*)** yang disiarkan setiap pagi oleh staf melalui pesan *broadcast* WhatsApp (`Katalog_Menu_Harian`).
+
+Berdasarkan hasil audit pada 350 sampel *ground truth* (`Dataset_Ground_Truth_Final.csv`), ditemukan karakteristik leksikal sebagai berikut:
+- **918 total kemunculan item pesanan** pada 283 baris transaksi valid.
+- **279 variasi nama menu unik** (*case-insensitive* maupun ejaan baku hasil normalisasi).
+- **145 nama menu (51,97% dari seluruh menu unik) hanya muncul satu kali (*singleton*)** di dalam sampel *ground truth*.
+
+Implikasi arsitektural lintas tim dari karakteristik *long-tail* tersebut:
+- **Tim Applied AI**: Model ekstraksi **tidak boleh** bergantung pada klasifikasi multi-kelas terhadap daftar menu statis (*closed-set classification*). Pendekatan wajib menggunakan **ekstraksi entitas berbasis *open-vocabulary*** (misalnya *prompted LLM / structured output* atau *sequence-to-sequence / NER*), dan secara opsional dapat diperkaya dengan konteks *broadcast* `Katalog_Menu_Harian` pada tanggal terkait.
+- **Tim Full-Stack Web**: Basis data dan antarmuka admin tidak boleh mengunci input pada satu katalog permanen saja, melainkan harus menyediakan skema ***Daily Active Menu*** (menu aktif per tanggal transaksi) sekaligus mendukung penambahan/pencocokan item dinamis (*ad-hoc item*) saat ekstraksi AI menemukan variasi menu baru.
+
+---
+
+## 2. Struktur Direktori Root & Tata Kelola Privasi Data
+
+### 2.1 Struktur Direktori Root
+Direktori utama workspace terdiri dari 9 berkas data/kode aktual ditambah dokumentasi `README.md` dan konfigurasi `.gitignore` yang dikelompokkan sebagai berikut:
+
+```text
+Capstone_KantinBaiiq/
+│
+├── # [1] Dataset Final Siap Distribusi (Aman untuk Tim Internal)
+├── Dataset_Pesanan_Bersih_Full.csv      # 3.956 baris × 5 kolom (transaksi bersih untuk EDA)
+├── Dataset_Pesanan_Bersih_Full.xlsx     # Salinan format Excel dari Dataset_Pesanan_Bersih_Full.csv
+├── Dataset_Ground_Truth_Final.csv       # 350 baris × 10 kolom (benchmark teranotasi untuk Tim AI)
+├── Dataset_Ground_Truth_Final.xlsx      # Salinan format Excel dari Dataset_Ground_Truth_Final.csv
+│
+├── # [2] Notebook Pipeline Pemrosesan (Berurutan End-to-End)
+├── preprocessing_data.ipynb             # Tahap 1: Parsing log mentah WA -> dataset_wa.csv
+├── cleaning_dan_kategorisasi.ipynb      # Tahap 2: Anonimisasi lanjutan, klasifikasi 8 kelas, merging bubble
+├── 2b_prelabeling_ground_truth.ipynb    # Tahap 3: Sampling terstratifikasi, auto pre-labeling, audit skema
+│
+├── # [3] Data Sensitif Lokal (DILARANG PUSH / SHARE — Dikecualikan via .gitignore)
+├── chat_mentah.txt                      # 67.830 baris log ekspor chat WhatsApp mentah
+├── dataset_wa.csv                       # 13.736 baris × 4 kolom (masih memuat sisa kontak bernama/PII)
+│
+├── # [4] Dokumentasi & Konfigurasi Repositori
+├── README.md                            # Dokumentasi serah terima teknis lintas tim (dokumen ini)
+└── .gitignore                           # Pengecualian berkas sensitif lokal & artefak sementara
+```
+
+### 2.2 Peringatan Kepatuhan Privasi Data (Standar Program ASAH)
+> [!CAUTION]
+> **KEWAJIBAN PERLINDUNGAN PII (*PERSONALLY IDENTIFIABLE INFORMATION*):**
+> 1. **`chat_mentah.txt`** memuat seluruh log ekspor WhatsApp mentah termasuk **nomor telepon pelanggan (`+62 ...`)**, **nama asli kontak**, dan **alamat blok perumahan** secara terbuka.
+> 2. **`dataset_wa.csv`** meskipun telah memetakan nomor telepon menjadi `Pelanggan_1` s.d. `Pelanggan_139`, **masih memuat 10 identitas kontak bernama non-numerik** pada kolom `Pengirim_Anonim` yang mengandung nama asli pelanggan dan kode blok rumah (misalnya `D6/8`, `E5/19`), serta 1 baris bernilai `NaN`.
+> 3. **Kedua berkas tersebut (`chat_mentah.txt` dan `dataset_wa.csv`) DILARANG KERAS untuk di-commit/di-push ke GitHub, diunggah ke penyimpanan publik, maupun dibagikan ke luar tim inti proyek.**
+> 4. File **`.gitignore`** di root repositori telah dikonfigurasi untuk memblokir `chat_mentah.txt`, `dataset_wa.csv`, serta artefak perantara agar tidak ikut terunggah ke Git.
+> 5. Tim Data Science, Applied AI, dan Full-Stack **hanya diperkenankan** menggunakan `Dataset_Pesanan_Bersih_Full.*` dan `Dataset_Ground_Truth_Final.*` sebagai bahan kerja bersama.
+
+---
+
+## 3. Alur Data Wrangling Pipeline (End-to-End)
+
+Seluruh proses transformasi data dikerjakan secara berurutan melalui tiga *Jupyter Notebook* berikut:
+
+```text
+chat_mentah.txt (67.830 baris teks mentah)
+   │
+   ▼ [1] preprocessing_data.ipynb
+dataset_wa.csv (13.736 baris pesan × 4 kolom)
+   │
+   ▼ [2] cleaning_dan_kategorisasi.ipynb
+   ├──► Dataset_Pesanan_Bersih_Full.csv & .xlsx (3.956 baris transaksi × 5 kolom)
+   └──► Template_Ground_Truth_Aris.csv (artefak perantara: 350 baris terstratifikasi)
+           │
+           ▼ [3] 2b_prelabeling_ground_truth.ipynb + Audit Manual 350/350 Baris
+           ├──► Draft_Ground_Truth_PreLabeled.csv & .xlsx (artefak draf review)
+           └──► Dataset_Ground_Truth_Final.csv & .xlsx (350 baris × 10 kolom)
+```
+
+### Tahap 1 — `preprocessing_data.ipynb`
+- **Input**: `chat_mentah.txt` (67.830 baris teks log ekspor WhatsApp mentah, dimulai dari pesan sistem `7/26/25, 6:27 PM` hingga pesan terakhir `11/18/26, 11:12 AM`).
+- **Proses Transformasi (`baca_file_wa` & `sensor_nama`)**:
+  - Ekstraksi token baris menggunakan Regex deterministik `pola_wa` dengan format `[Tanggal], [Waktu] - [Pengirim]: [Pesan]`, mengakomodasi spasi tipis Unicode `\u202f` sebelum `AM`/`PM`.
+  - Rekonstruksi pesan *multiline* dengan menggabungkan baris lanjutan tanpa *timestamp* menggunakan pemisah `\n`.
+  - Penyaringan *event* sistem WhatsApp melalui `pola_sistem` (pesan dengan *timestamp* tanpa pemisah `:`, misalnya notifikasi enkripsi atau mutasi anggota grup).
+  - Pseudonimisasi awal nomor telepon (`+62` atau string numerik) menjadi `Pelanggan_1`, `Pelanggan_2`, dst. melalui tabel pemetaan `kamus_anonim`, lalu menghapus kolom asli `Pengirim`.
+- **Output**: `dataset_wa.csv` (**13.736 baris pesan** × 4 kolom: `Tanggal`, `Waktu`, `Pesan`, `Pengirim_Anonim`; rentang tanggal pesan `7/27/25` s.d. `11/18/26`, dengan broadcast menu kantin perdana tercatat pada `Selasa 30.07.25` dan transaksi pesanan dimulai `7/29/25`).
+
+### Tahap 2 — `cleaning_dan_kategorisasi.ipynb`
+- **Input**: `dataset_wa.csv` (13.736 baris pesan).
+- **Proses Transformasi**:
+  1. **Penyempurnaan Anonimisasi (`sempurnakan_anonim`)**:
+     - Mengimputasi 1 nilai `NaN` pada `Pengirim_Anonim` menjadi `Pelanggan_Anonim_Null`.
+     - Mengunci 3 identitas akun operasional/staf kantin pada `akun_staf`: `['Afri Kantin Baiiq MBR', 'Pelanggan_5', 'Pelanggan_15']`.
+     - Memetakan sisa 10 kontak bernama non-numerik menjadi ID pseudonim lanjutan mulai dari `Pelanggan_140` ke atas ke dalam kolom `Pengirim_Bersih`, menghasilkan **140 pengirim unik** di seluruh korpus 13.736 pesan.
+  2. **Klasifikasi Fungsional 8 Kategori (`klasifikasi_pesan`)**:
+     Memetakan seluruh 13.736 pesan ke dalam 8 kategori berbasis aturan heuristik dan Regex:
+     | Kategori Pesan | Jumlah Baris | Kesesuaian Audit | Keterangan |
+     | :--- | ---: | ---: | :--- |
+     | `Respon_atau_Info_Staf` | 4.058 | 4.039/4.058 (99,53%) | Info stok, jam buka/tutup, konfirmasi dari `akun_staf` |
+     | `Pesanan_Pelanggan` | 3.651 | 3.522/3.651 (96,47%) | Pesanan aktif langsung dari pelanggan |
+     | `Noise_Media_atau_Hapus` | 3.192 | 3.192/3.192 (100,00%) | `<Media omitted>` dan pesan terhapus |
+     | `List_Estafet_Sarapan` | 1.186 | 1.186/1.186 (100,00%) | Pesan berantai *copy-paste* PO sarapan |
+     | `Basa_Basi_atau_Tanya` | 744 | 720/744 (96,77%) | Salam, pertanyaan non-transaksi, obrolan sosial |
+     | `Pesanan_Titipan_Staf` | 305 | 293/305 (96,07%) | Pesanan titipan yang diteruskan oleh `akun_staf` |
+     | `Katalog_Menu_Harian` | 303 | 303/303 (100,00%) | *Broadcast* daftar menu harian oleh `akun_staf` |
+     | `Tag_Nama_Titipan` | 297 | 295/297 (99,33%) | *Bubble* pendek penanda nama pemesan (`👆`, `< 40` karakter) |
+     | **Total Korpus** | **13.736** | **13.550/13.736 (98,65%)** | Total janggal heuristik: 186 baris (1,35%) |
+  3. **Pembersihan Artefak & *Chat Bubble Merging***:
+     - Menghapus teks sistem `<This message was edited>` dari payload pesan.
+     - Menggabungkan **264 pasangan baris berurutan** (`shift(-1)`) di mana `Pesanan_Titipan_Staf` diikuti langsung oleh `Tag_Nama_Titipan` menjadi satu sel utuh pada kolom `Pesan_Gabungan`.
+  4. **Penyaringan & Ekspor**:
+     - Menyaring hanya `Pesanan_Pelanggan` (3.651 baris) + `Pesanan_Titipan_Staf` (305 baris) menjadi **3.956 baris transaksi bersih** (tercatat dari `7/29/25` s.d. `11/18/26`, mencakup **119 `Pengirim_Bersih` unik**).
+     - Menarik sampel terstratifikasi awal 350 baris (`random_state=42`) dengan 5 kolom target kosong ke artefak perantara `Template_Ground_Truth_Aris.csv`.
+- **Output Utama**: `Dataset_Pesanan_Bersih_Full.csv` & `Dataset_Pesanan_Bersih_Full.xlsx` (**3.956 baris × 5 kolom**).
+
+### Tahap 3 — `2b_prelabeling_ground_truth.ipynb`
+- **Input**: Artefak perantara `Template_Ground_Truth_Aris.csv` (350 baris terstratifikasi: `250 Pesanan_Pelanggan`, `50 Pesanan_Titipan_Staf`, `50 Basa_Basi_atau_Tanya`).
+- **Proses Transformasi**:
+  1. **Normalisasi Leksikal (`norm_nama_menu`)**: Mengeliminasi nomor urut/bullet awal baris dan menormalisasi variasi ejaan serta singkatan kuliner lokal melalui `kamus_normalisasi_menu` (misal: `aym` $\rightarrow$ `ayam`, `grg` $\rightarrow$ `goreng`, `bkr` $\rightarrow$ `bakar`, `cb ijo` $\rightarrow$ `cabe ijo`, `prekedel`/`perkadel` $\rightarrow$ `perkedel`, `ote2`/`bala2` $\rightarrow$ `bakwan udang`, `telor` $\rightarrow$ `telur`, `sambel` $\rightarrow$ `sambal`, `alupakat` $\rightarrow$ `alpukat`).
+  2. **Auto Pre-Labeling & Triage (`pre_label_baris`)**:
+     - Memetakan `Basa_Basi_atau_Tanya` menjadi `-` pada seluruh slot target dengan status `AMAN`.
+     - Mengekstrak nama pemesan dari baris `👆` pada `Pesanan_Titipan_Staf`.
+     - Memecah item berdasarkan baris baru dan tanda koma di luar tanda kurung (`r',(?![^(]*\))'`), mengekstrak `pola_catatan`, serta mengurai kuantitas porsi awal/akhir baris (default `1`).
+     - Menandai baris berisiko ambigu sebagai `WAJIB_CEK` (**170 baris**) dan sisanya `AMAN` (**180 baris**) ke draf `Draft_Ground_Truth_PreLabeled.csv` & `.xlsx` (dengan penyorotan visual warna `#FFF2CC` pada Excel dan penguncian format sel teks `@` pada kolom `F`–`J`).
+  3. **Audit & Kurasi Manual Menyeluruh (350/350 Baris)**:
+     - Seluruh 350 baris diaudit dan dikoreksi secara manual (*human-in-the-loop*), mencakup penanganan *hard negative*, pemisahan catatan logistik/pembayaran, normalisasi paket bertanda `+`, dan penghapusan kolom bantu `Status_Review`.
+  4. **Audit Skema Otomatis Final**:
+     - Memvalidasi dimensi `(350, 10)`, **0 sel `NaN`**, **0 ketidaksejajaran pemisah `|`**, dan **0 nilai porsi non-bilangan bulat**.
+- **Output Utama**: `Dataset_Ground_Truth_Final.csv` & `Dataset_Ground_Truth_Final.xlsx` (**350 baris × 10 kolom**).
+
+---
+
+## 4. Data Dictionary Lengkap (Skema Kolom)
+
+### 4.1 Tabel Skema `Dataset_Pesanan_Bersih_Full.csv` & `.xlsx` (3.956 baris × 5 kolom)
+
+| Nama Kolom | Tipe Data | Contoh Nilai | Deskripsi & Aturan Teknis |
+| :--- | :--- | :--- | :--- |
+| `Tanggal` | `string` (`M/D/YY`) | `7/29/25` | Tanggal pengiriman pesan WhatsApp dalam format Amerika tanpa *zero-padding* (`%m/%d/%y`, rentang `7/29/25` s.d. `11/18/26`). |
+| `Waktu` | `string` | `8:38\u202fAM` | Waktu pengiriman pesan dalam format 12 jam (`AM`/`PM`). **Lihat peringatan `\u202f` di bawah.** |
+| `Pengirim_Bersih` | `string` | `Pelanggan_4` / `Pelanggan_5` | Identitas pengirim teranonimisasi (119 identitas unik pada subset bersih ini). Akun staf kantin tercatat sebagai `Afri Kantin Baiiq MBR`, `Pelanggan_5`, atau `Pelanggan_15`. |
+| `Kategori_Pesan` | `string` (kategorikal) | `Pesanan_Pelanggan` | Kelas fungsional pesan hasil pipeline pembersihan: `Pesanan_Pelanggan` (3.651 baris) atau `Pesanan_Titipan_Staf` (305 baris). |
+| `Pesan_Gabungan` | `string` (multiline) | `Pesan\nSop ayam jamur 1\n...` | Teks pesan bersih setelah penghapusan `<This message was edited>` dan penggabungan *bubble* `Tag_Nama_Titipan` (`👆`) pada pesanan titipan staf. |
+
+> [!WARNING]
+> **PERINGATAN WAJIB PARSING KOLOM `Waktu` (`\u202f`):**
+> Seluruh **3.956 baris** di `Dataset_Pesanan_Bersih_Full.*` dan **350 baris** di `Dataset_Ground_Truth_Final.*` mengandung karakter Unicode ***Narrow No-Break Space*** (`\u202f`) tepat sebelum `AM` atau `PM` (bawaan ekspor WhatsApp modern). Pemanggilan `pd.to_datetime()` secara langsung tanpa normalisasi spasi dapat gagal pada format ketat. **Wajib** lakukan pembersihan terlebih dahulu:
+> ```python
+> df['Waktu'] = df['Waktu'].astype(str).str.replace('\u202f', ' ', regex=False)
+> ```
+
+---
+
+### 4.2 Tabel Skema `Dataset_Ground_Truth_Final.csv` & `.xlsx` (350 baris × 10 kolom)
+
+#### A. Kolom Input (5 Kolom Pertama)
+
+| Nama Kolom | Tipe Data | Contoh Nilai | Deskripsi & Aturan Teknis |
+| :--- | :--- | :--- | :--- |
+| `Tanggal` | `string` (`M/D/YY`) | `8/1/25` | Tanggal pengiriman pesan sampel (format `%m/%d/%y`). |
+| `Waktu` | `string` | `9:15\u202fAM` | Waktu pengiriman pesan (mengandung `\u202f` sebelum `AM`/`PM`; wajib dinormalisasi sebelum parsing `datetime`). |
+| `Pengirim_Bersih` | `string` | `Pelanggan_43` | Identitas pengirim yang sudah dianonimisasi (`Pelanggan_N` atau akun staf). |
+| `Kategori_Pesan` | `string` (kategorikal) | `Pesanan_Titipan_Staf` | Kategori sumber stratifikasi: `Pesanan_Pelanggan` (250), `Pesanan_Titipan_Staf` (50), `Basa_Basi_atau_Tanya` (50). |
+| `Pesan_Gabungan` | `string` (multiline) | `Cah toge tahu 2...\nBu lita👆` | Teks masukan mentah (input utama bagi model AI Order Parser). |
+
+#### B. Kolom Target & Metadata Anotasi (5 Kolom Terakhir)
+
+| Nama Kolom | Tipe Data | Contoh Nilai | Deskripsi & Aturan Teknis |
+| :--- | :--- | :--- | :--- |
+| `Target_Nama_Pemesan` | `string` | `Bu Lita` / `Pelanggan_43` / `-` | Nama pemesan aktual. Pada pesanan langsung memakai `Pengirim_Bersih`; pada pesanan titipan/header memakai nama penerima titipan (mis. `Bu Lita`, `Melina`, `Ma Naqvi`). Bernilai `-` jika bukan pesanan valid (*negative sample*). |
+| `Target_Menu` | `string` (delimited `\|`) | `Ayam Bakar Madu \| Balado Telur` | Daftar nama menu yang sudah dinormalisasi, dipisahkan dengan `' | '` (spasi-pipa-spasi). Bernilai `-` jika pesan bukan pesanan valid. |
+| `Target_Jumlah_Porsi` | `string` (delimited `\|`) | `4 \| 4` | Jumlah porsi tiap item menu dalam urutan yang sejajar dengan `Target_Menu`. Pada baris pesanan valid, setiap slot **wajib** berupa bilangan bulat positif (`> 0`). Bernilai `-` jika bukan pesanan valid. |
+| `Target_Catatan_Khusus` | `string` (delimited `\|`) | `paha \| -` | Catatan spesifikasi tiap item (potongan, tingkat pedas, kemasan) serta catatan logistik/pembayaran sesuai aturan penempatan slot. Slot tanpa catatan diisi `-`. |
+| `Tingkat_Kesulitan_Teks` | `string` (kategorikal) | `Sulit` | Label kompleksitas parsing pesan: `Sulit` (200), `Sedang` (81), `Mudah` (69). |
+
+### 4.3 Konvensi Delimiter Pipa (`|`)
+1. **Kesejajaran Indeks 1-ke-1 (*One-to-One Positional Alignment*)**: Jika sebuah transaksi memiliki $k$ item menu, maka `Target_Menu.split('|')`, `Target_Jumlah_Porsi.split('|')`, dan `Target_Catatan_Khusus.split('|')` **harus tepat memiliki $k$ elemen**, di mana elemen ke-$i$ pada ketiga kolom merujuk pada item yang sama.
+2. **Representasi Slot Kosong**: Tidak diperbolehkan ada sel kosong (`NaN` atau string kosong `""`). Item tanpa catatan maupun baris non-pesanan (*negative sample*) wajib diisi karakter tunggal `-`.
+3. **Integritas Tipe Porsi**: Pada seluruh baris pesanan valid (`Target_Menu != '-'`), setiap elemen dalam `Target_Jumlah_Porsi` dipastikan merupakan **bilangan bulat positif murni** (tanpa satuan seperti `pcs`/`porsi`/`bungkus` dan tanpa nominal rupiah seperti `10k`).
+
+### 4.4 Statistik Distribusi Terverifikasi (`Dataset_Ground_Truth_Final`)
+Seluruh metrik berikut diverifikasi langsung dari berkas `Dataset_Ground_Truth_Final.csv` (350 baris, 0 sel `NaN`, 0 ketidaksesuaian `|`):
+
+- **Distribusi Kelas Target**:
+  - **Pesanan Valid (`Target_Menu != '-'`)**: **283 baris (80,86%)**, memuat total **918 kemunculan item pesanan** dengan **279 variasi nama menu unik** (145 menu hanya muncul 1 kali).
+  - **Negative Sample (`Target_Menu == '-'`)**: **67 baris (19,14%)**, terdiri atas:
+    - **50 baris** dari kategori `Basa_Basi_atau_Tanya`.
+    - **17 baris *Hard Negative*** yang lolos saringan rule-based awal namun bukan pesanan valid (**13 baris** dari `Pesanan_Pelanggan` dan **4 baris** dari `Pesanan_Titipan_Staf`), mencakup: ucapan Hari Raya Idul Fitri/doa (baris Excel 94, 298), perkenalan penghuni blok (baris Excel 23), list estafet sarapan berantai (baris Excel 28, 124), konfirmasi nominal uang/transfer (baris Excel 168), klarifikasi jumlah/nomor menu/jam oleh staf atau pelanggan (baris Excel 7, 9, 25, 188, 210, 264, 351), serta pertanyaan ketersediaan tanpa pesanan konkret (baris Excel 29, 33, 68, 95).
+- **Distribusi `Kategori_Pesan`**:
+  - `Pesanan_Pelanggan`: **250 baris** (71,43%)
+  - `Pesanan_Titipan_Staf`: **50 baris** (14,29%)
+  - `Basa_Basi_atau_Tanya`: **50 baris** (14,29%)
+- **Distribusi `Tingkat_Kesulitan_Teks`**:
+  - `Sulit`: **200 baris** (57,14%)
+  - `Sedang`: **81 baris** (23,14%)
+  - `Mudah`: **69 baris** (19,71%)
+
+---
+
+## 5. Panduan Integrasi, Edge Cases, dan Kontrak Teknis (Tim AI & Full-Stack)
+
+### 5.1 Kontrak Skema JSON Keluaran AI Order Parser
+Pada sistem produksi (API backend dan dasbor Full-Stack), hasil ekstraksi AI **tidak boleh** mencampur catatan masakan spesifik item dengan instruksi pengiriman/pembayaran tingkat transaksi. Kontrak JSON standar wajib memisahkan `items[].catatan_item` dari `catatan_transaksi` tingkat order, serta menyertakan bendera `needs_review` (`boolean`):
+
+```json
+{
+  "is_order": true,
+  "nama_pemesan": "Melina",
+  "items": [
+    {
+      "nama_menu": "Ayam Penyet Cabe Ijo",
+      "jumlah_porsi": 2,
+      "catatan_item": "paha"
+    },
+    {
+      "nama_menu": "Kembung Balado",
+      "jumlah_porsi": 2,
+      "catatan_item": null
+    },
+    {
+      "nama_menu": "Sop Kimlo",
+      "jumlah_porsi": 1,
+      "catatan_item": null
+    },
+    {
+      "nama_menu": "Martabak Telur",
+      "jumlah_porsi": 3,
+      "catatan_item": null
+    }
+  ],
+  "catatan_transaksi": "alamat mbr f9/33",
+  "metode_antar_terdeteksi": "Antar MBR",
+  "needs_review": false,
+  "alasan_review": null
+}
+```
+
+Untuk kasus *negative sample* (`is_order: false`), skema mengembalikan `"nama_pemesan": null`, `"items": []`, `"catatan_transaksi": null`, dan `"needs_review": false`.
+
+### 5.2 Aturan Penanganan *Edge Cases* pada Dataset Ground Truth
+Saat melatih maupun mengevaluasi model terhadap `Dataset_Ground_Truth_Final.csv`, Tim AI dan Full-Stack wajib memperhitungkan 4 pola *edge case* berikut (nomor baris merujuk pada **nomor baris Excel**, yaitu indeks DataFrame + 2):
+
+1. **Pemisahan Catatan Logistik & Pembayaran (31 Baris)**
+   Karena tabel CSV *ground truth* tidak memiliki kolom terpisah untuk catatan tingkat transaksi, keterangan logistik/pembayaran (seperti `dititip pak satpam`, `uangnya ditransfer`, `digantung di pagar`, `diambil sore`, `antar ke sevila c8/1`, `titip di takeshi`, `jam 1 di bensi`, atau `alamat mbr f9/33`) ditempatkan di kolom `Target_Catatan_Khusus` dengan konvensi berikut:
+   - **Slot Item Terakhir (26 baris)**: Baris Excel `6, 15, 21, 31, 59, 75, 76, 126, 156, 158, 203, 212, 223, 231, 242, 257, 258, 260, 276, 284, 290, 296, 309, 320, 322, 332`.
+   - **Slot Item Pertama untuk Header `*Melina - MBR F9/33*` (4 baris)**: Baris Excel `125`, `129`, `187`, dan `340` (`alamat mbr f9/33` berada pada slot ke-1, digabungkan koma jika item ke-1 juga memiliki catatan potongan seperti `paha, alamat mbr f9/33` pada baris `125`).
+   - **Per-Item untuk Pengiriman Terpisah (1 baris)**: Baris Excel `176` (`*Melina*` dengan sub-bagian `A. Antar ke Rumah` untuk 4 item pertama dan `B. Grab ke RS` untuk 5 item terakhir).
+   > **Catatan Evaluasi**: Saat mengevaluasi skema JSON produksi, pisahkan frasa logistik/pembayaran ke `catatan_transaksi` (kecuali kasus multi-tujuan seperti baris `176`), atau lakukan normalisasi pemetaan terhadap aturan slot di atas saat membandingkan dengan CSV *ground truth*.
+
+2. **Pesanan Nominal Rupiah & Bersyarat (7 Baris)**
+   - **Nominal Rupiah (3 baris)**:
+     - Baris Excel `27`: `"pesen soto Bandung 20k"` $\rightarrow$ `Target_Jumlah_Porsi = 1`, `Target_Catatan_Khusus = "20k"`.
+     - Baris Excel `316`: `"Bu tambah opor tahu 10 rb 🙏"` $\rightarrow$ `Target_Jumlah_Porsi = 1`, `Target_Catatan_Khusus = "10 rb"`.
+     - Baris Excel `318`: `"Balado telor 10k / Opor tahu 10k / tumis sawi bihun 10k"` $\rightarrow$ `Target_Jumlah_Porsi = "1 | 1 | 1"`, `Target_Catatan_Khusus = "10k | 10k | 10k"`.
+   - **Pesanan Bersyarat / Kondisional (4 baris)**:
+     - Baris Excel `153`: `Nasi Kebuli Ayam` (`porsi = 3`, `catatan = "jika masih ada"`).
+     - Baris Excel `161`: `Nasi Liwet` (`porsi = 2`, `catatan = "jika masih ada"`).
+     - Baris Excel `292`: `Sambal Goreng Krecek Telur Puyuh | Tempe Mendoan` (`porsi = "1 | 2"`, `catatan = "sambal tidak usah | cabe rawit kalau ada"`).
+     - Baris Excel `322`: `Dori Asam Manis | Perkedel` (`porsi = "1 | 1"`, `catatan = "jika masih ada | diambil nanti"`).
+   - **Aturan Produksi**: Di CSV, pesanan nominal rupiah memakai porsi placeholder `1` dan pesanan bersyarat mencantumkan syarat di catatan; namun pada **aplikasi produksi wajib memicu `"needs_review": true`** agar admin mengonfirmasi harga/takaran/ketersediaan stok sebelum transaksi disahkan.
+
+3. **Item Paket Gabungan Bertanda `+` (4 Baris)**
+   - Baris Excel `192`: `Nasi + Tumis Kacang Panjang + Salem Balado` (2 porsi)
+   - Baris Excel `221`: `Nasi + Tumis Pare + Telur` (2 porsi)
+   - Baris Excel `256`: `Nasi + Tumis Terong + Bakwan` (2 porsi)
+   - Baris Excel `293`: `Nasi + Capcay + Perkedel` (2 porsi)
+   - **Aturan**: Paket nasi rames/bungkus gabungan bertanda `+` dihitung sebagai **1 entri item menu tunggal**, **bukan** dipecah menjadi 3 item terpisah.
+
+4. **Ketergantungan Konteks Lintas *Bubble* (2 Baris)**
+   - **Baris Excel `10`**: `"Ya ibu , apa ada yang antar ibu ,, ayam bakarnya  agag gosong 2 paha bu + sambelnya."` $\rightarrow$ `Target_Nama_Pemesan = "Bu Anna Sevila"`, `Target_Menu = "Ayam Bakar | Sambal"`, `Target_Jumlah_Porsi = "2 | 2"`, `Target_Catatan_Khusus = "paha agak gosong | -"`. Identitas pemesan dan konteks keluhan/pesanan merujuk pada percakapan sebelumnya.
+   - **Baris Excel `322`**: `"Mau ya kalau ada nanti diambil sama pergedel 1"` $\rightarrow$ `Target_Menu = "Dori Asam Manis | Perkedel"`, `Target_Jumlah_Porsi = "1 | 1"`. Frasa `"Mau ya"` merujuk pada penawaran menu pada *bubble* sebelumnya (`Dori Asam Manis`).
+   - **Rekomendasi Arsitektur AI**: Pada lingkungan produksi, sertakan *sliding window context* (2–3 pesan terakhir dari staf/pelanggan terkait) ke dalam *prompt* parser atau tandai `"needs_review": true` apabila terdeteksi anafora tanpa entitas menu eksplisit.
+
+### 5.3 Rekomendasi Evaluasi AI & Spesifikasi Fitur Full-Stack
+
+#### Untuk Tim Applied AI
+1. **Stratified Train/Validation/Test Split**: Lakukan pemisahan dataset (`Dataset_Ground_Truth_Final.csv`) secara **terstratifikasi** berdasarkan kombinasi `Kategori_Pesan` dan `Tingkat_Kesulitan_Teks` (serta proporsi *negative sample*) agar distribusi 50 `Pesanan_Titipan_Staf`, 67 *negative sample*, dan 200 sampel `Sulit` terwakili secara adil pada *fold* uji.
+2. **Metrik Evaluasi Hibrida**:
+   - **Deteksi Transaksi (*Order vs Non-Order*)**: Precision, Recall, dan F1-Score biner (mengukur ketahanan terhadap 17 *hard negative*).
+   - **Kuantitas Porsi & Nama Pemesan**: *Exact Match* (nilai integer porsi harus presisi 100%).
+   - **Ekstraksi Nama Menu (*Open-Vocabulary*)**: Kombinasi *Normalized Exact Match* + *Fuzzy Matching* (misal *Levenshtein / Token Set Ratio*) dan/atau *Semantic Embedding Similarity*, mengingat variasi ejaan seperti `Oreg Tempe` vs `Orek Tempe` atau `Cap Cay` vs `Capcay` dapat muncul pada data produksi.
+
+#### Untuk Tim Full-Stack Web
+1. **Modul *Daily Active Menu***: Admin dapat menginput atau mem-parsing pesan *broadcast* `Katalog_Menu_Harian` tiap pagi untuk menjadi daftar referensi/autocompletion harian tanpa membatasi parser untuk membuat item *ad-hoc*.
+2. **Fitur *Proxy Ordering* (Pesanan Titipan)**: Sediakan kolom terpisah antara **Akun Pengirim/Penerus** (`Pengirim_Bersih`, misal staf kantin) dan **Nama Pemesan Aktual** (`nama_pemesan`), dilengkapi daftar pilihan cepat/autocomplete pelanggan titipan rutin yang teridentifikasi di data (seperti `Bu Lita`, `Melina`, `Ma Naqvi`, `Bu Grace`, `Bu Anna Sevila`).
+3. **Pilihan Cepat Titik Antar & Metode Logistik**: Sediakan *tag/chip* pilihan cepat untuk lokasi pengiriman dan catatan logistik berulang di klaster perumahan & sekolah sekitar: `MBR` (termasuk format blok seperti `MBR F9/33`), `Sevila`, `Takeshi`, `Bensi`, `Titip Satpam`, `Gantung Pagar`, dan `Diambil Sore`.
+4. **Antrean *Needs Review* (Human-in-the-Loop)**: Halaman khusus bagi admin untuk memvalidasi pesanan berbendera `"needs_review": true` (pesanan nominal rupiah seperti `10k`/`20k`, pesanan kondisional `jika masih ada`, atau pesan dengan referensi lintas *bubble*) sebelum masuk ke rekap omzet/dapur.
+
+---
+
+## 6. Panduan Memuat & Memvalidasi Dataset (Python)
+
+Skrip berikut telah diuji langsung terhadap berkas aktual pada repositori ini untuk memuat kedua dataset utama, membersihkan karakter Unicode `\u202f` pada kolom `Waktu`, memvalidasi integritas pemisah `|`, serta mengonversi setiap baris *ground truth* menjadi struktur *dictionary*/JSON terstandardisasi.
+
+```python
+import json
+import pandas as pd
+
+# 1. Memuat dataset bersih penuh dan ground truth final
+df_full = pd.read_csv("Dataset_Pesanan_Bersih_Full.csv")
+df_gt = pd.read_csv("Dataset_Ground_Truth_Final.csv")
+
+# 2. Normalisasi karakter Narrow No-Break Space (\u202f) sebelum konversi datetime
+for df_target in (df_full, df_gt):
+    df_target["Waktu_Clean"] = (
+        df_target["Waktu"]
+        .astype(str)
+        .str.replace("\u202f", " ", regex=False)
+        .str.strip()
+    )
+    df_target["Timestamp"] = pd.to_datetime(
+        df_target["Tanggal"].astype(str).str.strip() + " " + df_target["Waktu_Clean"],
+        format="%m/%d/%y %I:%M %p",
+        errors="raise",
+    )
+
+
+def validate_ground_truth(df: pd.DataFrame) -> None:
+    """Memvalidasi dimensi, kelengkapan nilai, kesejajaran pemisah '|', dan tipe porsi."""
+    expected_cols = [
+        "Tanggal", "Waktu", "Pengirim_Bersih", "Kategori_Pesan", "Pesan_Gabungan",
+        "Target_Nama_Pemesan", "Target_Menu", "Target_Jumlah_Porsi",
+        "Target_Catatan_Khusus", "Tingkat_Kesulitan_Teks",
+    ]
+    assert list(df[expected_cols].columns) == expected_cols, "Skema kolom tidak sesuai!"
+    assert df.shape[0] == 350, f"Jumlah baris seharusnya 350, ditemukan {df.shape[0]}"
+    assert int(df[expected_cols].isna().sum().sum()) == 0, "Ditemukan sel NaN!"
+
+    for idx, row in df.iterrows():
+        excel_row = idx + 2
+        menus = [m.strip() for m in str(row["Target_Menu"]).split("|")]
+        qtys = [q.strip() for q in str(row["Target_Jumlah_Porsi"]).split("|")]
+        notes = [n.strip() for n in str(row["Target_Catatan_Khusus"]).split("|")]
+
+        if not (len(menus) == len(qtys) == len(notes)):
+            raise ValueError(
+                f"Baris Excel {excel_row} tidak sejajar: "
+                f"menu={len(menus)}, porsi={len(qtys)}, catatan={len(notes)}"
+            )
+
+        if str(row["Target_Menu"]).strip() != "-":
+            for q in qtys:
+                if not q.isdigit() or int(q) <= 0:
+                    raise ValueError(
+                        f"Baris Excel {excel_row} memiliki porsi tidak valid: '{q}'"
+                    )
+
+
+def parse_gt_row(row: pd.Series) -> dict:
+    """Mengonversi satu baris Dataset_Ground_Truth_Final menjadi dictionary/JSON terstruktur."""
+    menu_str = str(row["Target_Menu"]).strip()
+    nama_raw = str(row["Target_Nama_Pemesan"]).strip()
+
+    if menu_str == "-":
+        return {
+            "is_order": False,
+            "nama_pemesan": None if nama_raw == "-" else nama_raw,
+            "items": [],
+            "tingkat_kesulitan": str(row["Tingkat_Kesulitan_Teks"]).strip(),
+        }
+
+    menus = [m.strip() for m in menu_str.split("|")]
+    qtys = [int(q.strip()) for q in str(row["Target_Jumlah_Porsi"]).split("|")]
+    notes = [n.strip() for n in str(row["Target_Catatan_Khusus"]).split("|")]
+
+    if not (len(menus) == len(qtys) == len(notes)):
+        raise ValueError("Jumlah elemen pemisah '|' tidak sejajar pada baris input.")
+
+    items = [
+        {
+            "nama_menu": menu,
+            "jumlah_porsi": qty,
+            "catatan_item": None if note == "-" else note,
+        }
+        for menu, qty, note in zip(menus, qtys, notes)
+    ]
+
+    return {
+        "is_order": True,
+        "nama_pemesan": nama_raw,
+        "items": items,
+        "tingkat_kesulitan": str(row["Tingkat_Kesulitan_Teks"]).strip(),
+    }
+
+
+if __name__ == "__main__":
+    validate_ground_truth(df_gt)
+    print(f"Dataset_Pesanan_Bersih_Full : {len(df_full)} baris dimuat.")
+    print(f"Dataset_Ground_Truth_Final  : {len(df_gt)} baris tervalidasi 100%.")
+    print(json.dumps(parse_gt_row(df_gt.iloc[3]), indent=2, ensure_ascii=False))
+```
+
+---
+
+*Dokumentasi ini disusun berdasarkan verifikasi langsung terhadap seluruh berkas pipeline dan dataset pada direktori utama proyek Capstone Kantin Baiiq MBR.*
