@@ -27,7 +27,7 @@ Cah sawi bihun 1",Pelanggan_147,Ayam Penyet Cabe Ijo | Sambal Goreng Kentang | C
 1. Udang saos padang 3 porsi
 2. Sop bakso 1
 3. Martabak 5
-Terimakasih",Pelanggan_13,Udang Saos Padang | Sop Bakso | Martabak,3 | 1 | 5,- | - | -,Sedang
+Terimakasih",Pelanggan_13,Udang Saus Padang | Sop Bakso | Martabak,3 | 1 | 5,- | - | -,Sedang
 9/9/25,9:00 AM,Pelanggan_8,Pesanan_Pelanggan,"Balado ikan pakang 2
 Sayur asem 1
 Perkedel jagung 6",Pelanggan_8,Balado Ikan Pakang | Sayur Asem | Perkedel Jagung,2 | 1 | 6,- | - | -,Sedang
@@ -134,7 +134,7 @@ pindang tongkol balado",Pelanggan_143,Ayam Kalio | Pindang Tongkol Balado,2 | 1,
 10/29/25,9:29 AM,Pelanggan_19,Pesanan_Pelanggan,"Ayam garang asem 1
 Balado terong 1
 Cumi asin saos tiram 1
-Balado telor 2",Pelanggan_19,Ayam Garang Asem | Balado Terong | Cumi Asin Saos Tiram | Balado Telur,1 | 1 | 1 | 2,- | - | - | -,Sulit
+Balado telor 2",Pelanggan_19,Ayam Garang Asem | Balado Terong | Cumi Asin Saus Tiram | Balado Telur,1 | 1 | 1 | 2,- | - | - | -,Sulit
 11/12/26,9:06 AM,Pelanggan_100,Pesanan_Pelanggan,"Tumis jantung pisang 2, tumis pare 2, tahu isi 3",Pelanggan_100,Tumis Jantung Pisang | Tumis Pare | Tahu Isi,2 | 2 | 3,- | - | -,Sedang
 8/15/25,9:10 AM,Pelanggan_20,Pesanan_Pelanggan,"Sambel grg kentang 1
 Tumis ceciwis 1
@@ -277,7 +277,7 @@ Bu lita👆",Bu Lita,Martabak Telur | Opor Ayam,6 | 2,- | paha bawah,Sulit
 11/2/26,11:52 AM,Pelanggan_36,Pesanan_Pelanggan,Pesen:sopbakso 2,Pelanggan_36,Sop Bakso,2,-,Mudah
 8/23/26,9:06 AM,Pelanggan_147,Basa_Basi_atau_Tanya,Bu masih ada gak,-,-,-,-,Mudah
 4/22/26,8:59 AM,Pelanggan_14,Pesanan_Pelanggan,"Pesan
-Cumi asin saos tiram 2",Pelanggan_14,Cumi Asin Saos Tiram,2,-,Mudah
+Cumi asin saos tiram 2",Pelanggan_14,Cumi Asin Saus Tiram,2,-,Mudah
 3/21/26,6:24 AM,Pelanggan_90,Pesanan_Pelanggan,"Selamat menyambut kemenangan dengan penuh sukacita. *Selamat Hari Raya Idul Fitri 1447 H*.
 Semoga Idul Fitri ini membawa berkah, kebahagiaan dan kedamaian yang tak terbatas.",-,-,-,-,Mudah
 2/25/26,4:55 PM,Pelanggan_13,Pesanan_Pelanggan,Tumis pare 1pack ada bu?,-,-,-,-,Sedang
@@ -290,7 +290,7 @@ Sop ceker baso 1
 Opor ayam 1
 Balado ikan Salem 1
 Bobor daun singkong 1
-Bakwan jagung 4",Pelanggan_31,Ayam Bakar Madu | Sop Ceker Baso | Opor Ayam | Balado Ikan Salem | Bobor Daun Singkong | Bakwan Jagung,1 | 1 | 1 | 1 | 1 | 4,- | - | - | - | - | -,Sulit
+Bakwan jagung 4",Pelanggan_31,Ayam Bakar Madu | Sop Ceker Bakso | Opor Ayam | Balado Ikan Salem | Bobor Daun Singkong | Bakwan Jagung,1 | 1 | 1 | 1 | 1 | 4,- | - | - | - | - | -,Sulit
 8/25/25,10:49 AM,Pelanggan_26,Basa_Basi_atau_Tanya,Cah toge ganti opor tahu,-,-,-,-,Mudah
 10/2/25,9:20 AM,Pelanggan_45,Pesanan_Pelanggan,"Ayam gule paha 1
 Ayam bakar paha 1
@@ -300,7 +300,7 @@ Tempe 2",Pelanggan_45,Ayam Gulai | Ayam Bakar | Opor Tahu | Soto Ayam | Tempe,1 
 6/30/26,9:07 AM,Pelanggan_50,Pesanan_Pelanggan,"*Melina*
 Soto ayam (1)
 Opor tahu (1)
-Cumi saos tiram (1)",Melina,Soto Ayam | Opor Tahu | Cumi Saos Tiram,1 | 1 | 1,- | - | -,Sulit
+Cumi saos tiram (1)",Melina,Soto Ayam | Opor Tahu | Cumi Saus Tiram,1 | 1 | 1,- | - | -,Sulit
 3/3/26,2:58 PM,Pelanggan_5,Pesanan_Titipan_Staf,"Teh, mau soto ayam 3 (pisah kuah), ayam serundeng dada daging 3, bala² 6, ulukutek 1",Bu Lita,Soto Ayam | Ayam Goreng Serundeng | Bakwan Udang | Ulukutek,3 | 3 | 6 | 1,pisah kuah | dada daging | - | -,Sulit
 2/13/26,8:58 AM,Pelanggan_12,Basa_Basi_atau_Tanya,Bun menu hari ini,-,-,-,-,Mudah
 11/9/26,6:14 AM,Pelanggan_53,Basa_Basi_atau_Tanya,bu @⁨Afri Kantin Baiiq MBR⁩ mau nasi kuninh rempah msh ada g ?kl ada mau d antar skr ya ..nuhun,-,-,-,-,Mudah
@@ -348,7 +348,7 @@ Tempe mendoan (1)
 Jus mangga gula sedikit (1)
 Jus alpukat gula sedikit (1)
 Ma naqvi👆",Ma Naqvi,Ayam Bakar Madu | Dadar Telur | Cah Toge Tahu | Sop Bakso | Perkedel Kentang | Tempe Mendoan | Jus Mangga | Jus Alpukat,5 | 1 | 1 | 1 | 3 | 1 | 1 | 1,paha | - | - | - | - | - | gula sedikit | gula sedikit,Sulit
-8/22/25,11:36 AM,Pelanggan_1,Pesanan_Pelanggan,"ok, opor tahu kuah bnyk, ayam grng srundeng 3, nila pesmol 1, opor ayam 2, ikan kembung bakar kecap",Pelanggan_1,Opor Tahu | Ayam Goreng Serundeng | Nila Pesmol | Opor Ayam | Ikan Kembung Bakar Kecap,1 | 3 | 1 | 2 | 1,kuah banyak | - | - | - | -,Sulit
+8/22/25,11:36 AM,Pelanggan_1,Pesanan_Pelanggan,"ok, opor tahu kuah bnyk, ayam grng srundeng 3, nila pesmol 1, opor ayam 2, ikan kembung bakar kecap",Pelanggan_1,Opor Tahu | Ayam Goreng Serundeng | Nila Pesmol | Opor Ayam | Kembung Bakar Kecap,1 | 3 | 1 | 2 | 1,kuah banyak | - | - | - | -,Sulit
 8/25/26,10:13 AM,Pelanggan_8,Pesanan_Pelanggan,"Ayam gongso paha 4
 Balado ati ampla 2
 Sop kimlo 1",Pelanggan_8,Ayam Gongso | Balado Ati Ampla | Sop Kimlo,4 | 2 | 1,paha | - | -,Sulit
@@ -504,7 +504,7 @@ Bu lita👆",Bu Lita,Beef Bulgogi | Bandeng Goreng Telur | Perkedel Kentang | Tu
 Cah ceciwis (1)
 Cumi asin saos tiram (1)
 Orek tempe (1)
-Opor tahu (1)",Melina,Cah Ceciwis | Cumi Asin Saos Tiram | Orek Tempe | Opor Tahu,1 | 1 | 1 | 1,- | - | - | -,Sulit
+Opor tahu (1)",Melina,Cah Ceciwis | Cumi Asin Saus Tiram | Orek Tempe | Opor Tahu,1 | 1 | 1 | 1,- | - | - | -,Sulit
 10/16/26,10:11 AM,Pelanggan_8,Pesanan_Pelanggan,"Soto bandung 1
 Ayam penyet 2 paha
 Ayam goreng 1 paha tanpa serundeng
@@ -520,7 +520,7 @@ Ayam bakar padang 2",Pelanggan_142,Tumis Daun Singkong | Kembung Bakar | Ayam Ba
 11/18/26,11:05 AM,Pelanggan_50,Pesanan_Pelanggan,"*Melina*
 Cap cay (1)
 Bandeng goreng telor (2)
-Ayam penyet cabe ijo (paha 2)",Melina,Cap Cay | Bandeng Goreng Telur | Ayam Penyet Cabe Ijo,1 | 2 | 2,- | - | paha,Sulit
+Ayam penyet cabe ijo (paha 2)",Melina,Capcay | Bandeng Goreng Telur | Ayam Penyet Cabe Ijo,1 | 2 | 2,- | - | paha,Sulit
 1/26/26,9:02 AM,Pelanggan_48,Pesanan_Pelanggan,"*Melina*
 Sop bakso (1)
 Perkedel kentang (1)
@@ -541,7 +541,7 @@ Nasi putih (2)
 Tumis sawi tahu (1)
 Balado terong (1)
 Ayam rica (1)
-Ayam bakar madu (paha 2)",Melina,Nasi Putih | Sop Kimlo | Balado Kembung | Opor Tahu | Nasi Putih | Tumis Sawi Tahu | Balado Terong | Ayam Rica | Ayam Bakar Madu,2 | 1 | 1 | 1 | 2 | 1 | 1 | 1 | 2,"antar ke rumah | antar ke rumah | antar ke rumah | antar ke rumah | grab ke rs | grab ke rs | grab ke rs | grab ke rs | paha, grab ke rs",Sulit
+Ayam bakar madu (paha 2)",Melina,Nasi Putih | Sop Kimlo | Balado Kembung | Opor Tahu | Nasi Putih | Tumis Sawi Tahu | Balado Terong | Ayam Rica-Rica | Ayam Bakar Madu,2 | 1 | 1 | 1 | 2 | 1 | 1 | 1 | 2,"antar ke rumah | antar ke rumah | antar ke rumah | antar ke rumah | grab ke rs | grab ke rs | grab ke rs | grab ke rs | paha, grab ke rs",Sulit
 7/17/26,10:43 AM,Pelanggan_19,Pesanan_Pelanggan,"Ayam grg serundeng 2
 Martabak telor 4
 Perkedel 4
@@ -645,7 +645,7 @@ Ayam bakar madu paha (3)
 Bakwan jagung (3)
 Semur tahu (1)
 Tumis kacang panjang (1)
-Ma naqvi👆",Ma Naqvi,Ayam Rica² | Ayam Bakar Madu | Bakwan Jagung | Semur Tahu | Tumis Kacang Panjang,1 | 3 | 3 | 1 | 1,- | paha | - | - | -,Sulit
+Ma naqvi👆",Ma Naqvi,Ayam Rica-Rica | Ayam Bakar Madu | Bakwan Jagung | Semur Tahu | Tumis Kacang Panjang,1 | 3 | 3 | 1 | 1,- | paha | - | - | -,Sulit
 4/7/26,9:22 AM,Pelanggan_1,Pesanan_Pelanggan,"mau pindang telor, ayam grng 3,nila goreng 2, semur 3 , ayam  nuhun",Pelanggan_1,Pindang Telur | Ayam Goreng | Nila Goreng | Semur Ayam,1 | 3 | 2 | 3,- | - | - | -,Sedang
 9/17/26,9:46 AM,Pelanggan_12,Pesanan_Pelanggan,"Pesan
 Soto ayam 2
@@ -655,7 +655,7 @@ Balado ikan pakung 1",Pelanggan_12,Soto Ayam | Tumis Terong Bulat | Ikan Asin Cu
 7/7/26,10:55 AM,Pelanggan_19,Pesanan_Pelanggan,"Cumi asin saos tiram 1
 Tumis daun paya 1
 tempe mendoan 2
-perkedel kentang 2",Pelanggan_19,Cumi Asin Saos Tiram | Tumis Daun Paya | Tempe Mendoan | Perkedel Kentang,1 | 1 | 2 | 2,- | - | - | -,Sulit
+perkedel kentang 2",Pelanggan_19,Cumi Asin Saus Tiram | Tumis Daun Paya | Tempe Mendoan | Perkedel Kentang,1 | 1 | 2 | 2,- | - | - | -,Sulit
 1/22/26,8:53 AM,Pelanggan_11,Pesanan_Pelanggan,"Bu mau
 Kembung bakar padang 2
 Tahu isi 4",Pelanggan_11,Kembung Bakar Padang | Tahu Isi,2 | 4,- | -,Sedang
@@ -695,7 +695,7 @@ Udang saos padang 1
 Ayam penyet cabe ijo 1
 Opor ayam 2
 Daun singkong 1
-Martabak telur 5",Pelanggan_12,Udang Saos Padang | Ayam Penyet Cabe Ijo | Opor Ayam | Daun Singkong | Martabak Telur,1 | 1 | 2 | 1 | 5,- | - | - | - | -,Sulit
+Martabak telur 5",Pelanggan_12,Udang Saus Padang | Ayam Penyet Cabe Ijo | Opor Ayam | Daun Singkong | Martabak Telur,1 | 1 | 2 | 1 | 5,- | - | - | - | -,Sulit
 8/25/26,9:21 AM,Pelanggan_79,Pesanan_Pelanggan,"Order ya mamiiq :
 - Sop kimplo 2
 - Bakwan jagung 4
@@ -713,7 +713,7 @@ Martabak telur 5",Pelanggan_12,Udang Saos Padang | Ayam Penyet Cabe Ijo | Opor A
 7/22/26,12:22 PM,Pelanggan_5,Pesanan_Titipan_Staf,"Mau 1 paha
 Martabak telor
 Oreg tempe 1
-Ma salsa👆",Ma Salsa,Ayam | Martabak Telur | Oreg Tempe,1 | 1 | 1,paha | - | -,Sulit
+Ma salsa👆",Ma Salsa,Ayam | Martabak Telur | Orek Tempe,1 | 1 | 1,paha | - | -,Sulit
 11/25/25,8:42 AM,Pelanggan_12,Pesanan_Pelanggan,"Pesan
 Soto Betawi 2
 Ayam lada hitam 2
@@ -724,7 +724,7 @@ Pepes ayam presto paha@3
 Tolong digantung dipager aja teh.
 Saya trf. Nuhun",Pelanggan_4,Pepes Ayam Presto,3,"paha, digantung di pagar, bayar transfer",Sulit
 2/9/26,9:25 AM,Pelanggan_14,Pesanan_Pelanggan,"Pesan
-Cumi saos tiram 2",Pelanggan_14,Cumi Saos Tiram,2,-,Mudah
+Cumi saos tiram 2",Pelanggan_14,Cumi Saus Tiram,2,-,Mudah
 6/23/26,5:07 AM,Pelanggan_43,Pesanan_Pelanggan,Tambah dadar gulung 4 ya bu🙏🙏,Pelanggan_43,Dadar Gulung,4,-,Mudah
 12/1/25,9:12 AM,Pelanggan_11,Pesanan_Pelanggan,"Bu mau
 Soto ayam 1
@@ -1025,7 +1025,7 @@ balado terong
 tempe mendoan 5",Pelanggan_7,Sop Tetelan | Capcay | Balado Terong | Tempe Mendoan,1 | 1 | 1 | 5,- | - | - | -,Sulit
 10/21/25,8:37 AM,Pelanggan_14,Pesanan_Pelanggan,"Pesan
 Balado kembung 1
-Cumi asin saos tiram 3",Pelanggan_14,Balado Kembung | Cumi Asin Saos Tiram,1 | 3,- | -,Sedang
+Cumi asin saos tiram 3",Pelanggan_14,Balado Kembung | Cumi Asin Saus Tiram,1 | 3,- | -,Sedang
 5/12/26,9:47 AM,Pelanggan_33,Pesanan_Pelanggan,"Bu, mau :
 1. Bakwan udang = 4
 2. Tumis toge tahu = 1",Pelanggan_33,Bakwan Udang | Tumis Toge Tahu,4 | 1,- | -,Sedang
@@ -1037,7 +1037,7 @@ opor tahu
 nila bakar kecap 1",Pelanggan_143,Ayam Garang Asem | Cah Buncis | Opor Tahu | Nila Bakar Kecap,2 | 1 | 1 | 1,- | - | - | -,Sulit
 9/19/25,12:34 PM,Pelanggan_53,Basa_Basi_atau_Tanya,terimakasih ..,-,-,-,-,Mudah
 10/13/26,2:03 PM,Pelanggan_8,Pesanan_Pelanggan,"Ayam rica paha 4
-Balado telor 1 porsi",Pelanggan_8,Ayam Rica | Balado Telur,4 | 1,paha | -,Sulit
+Balado telor 1 porsi",Pelanggan_8,Ayam Rica-Rica | Balado Telur,4 | 1,paha | -,Sulit
 8/25/26,10:25 AM,Pelanggan_5,Pesanan_Titipan_Staf,"Bawan jagung 4, ayam serundeng 2 (paha atas), cah brokoli 1, balado ati ampela 1
 Bu lita👆",Bu Lita,Bakwan Jagung | Ayam Goreng Serundeng | Cah Brokoli | Balado Ati Ampela,4 | 2 | 1 | 1,- | paha atas | - | -,Sulit
 8/12/25,9:34 AM,Pelanggan_141,Pesanan_Pelanggan,"Cumi asin 1
@@ -1073,7 +1073,7 @@ Bandeng sambel ijo (2)
 Cah kangkung (1)
 Tahu isi (4)
 Oreg tempe (1)
-Chicken Katsu (2)",Melina,Bandeng Goreng Telur | Bandeng Sambal Ijo | Cah Kangkung | Tahu Isi | Oreg Tempe | Chicken Katsu,2 | 2 | 1 | 4 | 1 | 2,alamat mbr f9/33 | - | - | - | - | -,Sulit
+Chicken Katsu (2)",Melina,Bandeng Goreng Telur | Bandeng Sambal Ijo | Cah Kangkung | Tahu Isi | Orek Tempe | Chicken Katsu,2 | 2 | 1 | 4 | 1 | 2,alamat mbr f9/33 | - | - | - | - | -,Sulit
 1/5/26,12:52 PM,Pelanggan_47,Basa_Basi_atau_Tanya,bu tinggal apa lauknya bu 🙏,-,-,-,-,Mudah
 7/31/26,8:48 AM,Pelanggan_77,Pesanan_Pelanggan,"Bu pesan :
 1 sambal goreng ati ampela (minta bagian ampela lebih banyak )
@@ -1104,6 +1104,6 @@ Mangut Lele (1)
 Sop Kimlo (1)
 Perkedel Kentang (3)
 Ayam Bakar Madu (Paha 1)
-Bu melina👆",Bu Melina,Mangut Lele | Sop Kimlo | Perkedel Kentang | Ayam Bakar Madu,1 | 1 | 3 | 1,- | - | - | paha,Sulit
+Bu melina👆",Melina,Mangut Lele | Sop Kimlo | Perkedel Kentang | Ayam Bakar Madu,1 | 1 | 3 | 1,- | - | - | paha,Sulit
 7/30/25,12:58 PM,Pelanggan_1,Basa_Basi_atau_Tanya,sayur tahu masi ga,-,-,-,-,Mudah
 9/22/25,10:49 AM,Pelanggan_141,Pesanan_Pelanggan,"Ok gpapa, yg lain tetep pesen ya",-,-,-,-,Sulit
