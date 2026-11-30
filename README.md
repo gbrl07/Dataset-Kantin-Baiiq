@@ -31,21 +31,25 @@ Implikasi arsitektural lintas tim dari karakteristik *long-tail* tersebut:
 ## 2. Struktur Direktori Root & Tata Kelola Privasi Data
 
 ### 2.1 Struktur Direktori Root
-Direktori utama workspace terdiri dari 9 berkas data/kode aktual ditambah dokumentasi `README.md` dan konfigurasi `.gitignore` yang dikelompokkan sebagai berikut:
+Direktori utama workspace dikelompokkan berdasarkan peran masing-masing berkas:
 
 ```text
 Capstone_KantinBaiiq/
 │
 ├── # [1] Dataset Final Siap Distribusi (Aman untuk Tim Internal)
-├── Dataset_Pesanan_Bersih_Full.csv      # 3.956 baris × 5 kolom (transaksi bersih untuk EDA)
+├── Dataset_Pesanan_Bersih_Full.csv      # 3.949 baris × 5 kolom (transaksi bersih bebas PII untuk EDA)
 ├── Dataset_Pesanan_Bersih_Full.xlsx     # Salinan format Excel dari Dataset_Pesanan_Bersih_Full.csv
 ├── Dataset_Ground_Truth_Final.csv       # 350 baris × 10 kolom (benchmark teranotasi untuk Tim AI)
 ├── Dataset_Ground_Truth_Final.xlsx      # Salinan format Excel dari Dataset_Ground_Truth_Final.csv
+├── train_ground_truth.csv               # 280 baris × 10 kolom (split latih 80% zero-leakage)
+├── test_ground_truth.csv                # 70 baris × 10 kolom (split uji 20% zero-leakage)
 │
-├── # [2] Notebook Pipeline Pemrosesan (Berurutan End-to-End)
+├── # [2] Notebook Pipeline Pemrosesan & Skrip Analisis (End-to-End)
 ├── preprocessing_data.ipynb             # Tahap 1: Parsing log mentah WA -> dataset_wa.csv
-├── cleaning_dan_kategorisasi.ipynb      # Tahap 2: Anonimisasi lanjutan, klasifikasi 8 kelas, merging bubble
+├── cleaning_dan_kategorisasi.ipynb      # Tahap 2: Anonimisasi lanjutan, klasifikasi 8 kelas, filter PII, merging bubble
 ├── 2b_prelabeling_ground_truth.ipynb    # Tahap 3: Sampling terstratifikasi, auto pre-labeling, audit skema
+├── 3_exploratory_data_analysis.ipynb    # Tahap 4: EDA komprehensif Q1–Q5, retensi MoM, & market basket analysis
+├── split_ground_truth.py                # Utilitas group-aware stratified 80:20 split (zero data leakage)
 │
 ├── # [3] Data Sensitif Lokal (DILARANG PUSH / SHARE — Dikecualikan via .gitignore)
 ├── chat_mentah.txt                      # 67.830 baris log ekspor chat WhatsApp mentah
@@ -69,7 +73,7 @@ Capstone_KantinBaiiq/
 
 ## 3. Alur Data Wrangling Pipeline (End-to-End)
 
-Seluruh proses transformasi data dikerjakan secara berurutan melalui tiga *Jupyter Notebook* berikut:
+Seluruh proses transformasi hingga analisis data dikerjakan secara berurutan melalui empat *Jupyter Notebook* (serta skrip split data) berikut:
 
 ```text
 chat_mentah.txt (67.830 baris teks mentah)
@@ -78,12 +82,16 @@ chat_mentah.txt (67.830 baris teks mentah)
 dataset_wa.csv (13.736 baris pesan × 4 kolom)
    │
    ▼ [2] cleaning_dan_kategorisasi.ipynb
-   ├──► Dataset_Pesanan_Bersih_Full.csv & .xlsx (3.956 baris transaksi × 5 kolom)
+   ├──► Dataset_Pesanan_Bersih_Full.csv & .xlsx (3.949 baris transaksi × 5 kolom)
    └──► Template_Ground_Truth_Aris.csv (artefak perantara: 350 baris terstratifikasi)
            │
            ▼ [3] 2b_prelabeling_ground_truth.ipynb + Audit Manual 350/350 Baris
            ├──► Draft_Ground_Truth_PreLabeled.csv & .xlsx (artefak draf review)
            └──► Dataset_Ground_Truth_Final.csv & .xlsx (350 baris × 10 kolom)
+                   │
+                   ├──► split_ground_truth.py ──► train_ground_truth.csv (280) & test_ground_truth.csv (70)
+                   ▼ [4] 3_exploratory_data_analysis.ipynb
+                   └──► Insight Bisnis Q1–Q5, Retensi MoM, & Rekomendasi Fitur Full-Stack/AI
 ```
 
 ### Tahap 1 — `preprocessing_data.ipynb`
@@ -102,26 +110,26 @@ dataset_wa.csv (13.736 baris pesan × 4 kolom)
      - Mengimputasi 1 nilai `NaN` pada `Pengirim_Anonim` menjadi `Pelanggan_Anonim_Null`.
      - Mengunci 3 identitas akun operasional/staf kantin pada `akun_staf`: `['Afri Kantin Baiiq MBR', 'Pelanggan_5', 'Pelanggan_15']`.
      - Memetakan sisa 10 kontak bernama non-numerik menjadi ID pseudonim lanjutan mulai dari `Pelanggan_140` ke atas ke dalam kolom `Pengirim_Bersih`, menghasilkan **140 pengirim unik** di seluruh korpus 13.736 pesan.
-  2. **Klasifikasi Fungsional 8 Kategori (`klasifikasi_pesan`)**:
-     Memetakan seluruh 13.736 pesan ke dalam 8 kategori berbasis aturan heuristik dan Regex:
+  2. **Klasifikasi Fungsional 8 Kategori (`klasifikasi_pesan`) & Penyaringan PII/Non-Order**:
+     Memetakan seluruh 13.736 pesan ke dalam 8 kategori berbasis aturan heuristik dan Regex (termasuk `pola_filter_pii_non_order` untuk menyaring nomor telepon, tautan eksternal, undangan pernikahan, serta ucapan Idul Fitri):
      | Kategori Pesan | Jumlah Baris | Kesesuaian Audit | Keterangan |
      | :--- | ---: | ---: | :--- |
-     | `Respon_atau_Info_Staf` | 4.058 | 4.039/4.058 (99,53%) | Info stok, jam buka/tutup, konfirmasi dari `akun_staf` |
-     | `Pesanan_Pelanggan` | 3.651 | 3.522/3.651 (96,47%) | Pesanan aktif langsung dari pelanggan |
+     | `Respon_atau_Info_Staf` | 4.059 | 4.040/4.059 (99,53%) | Info stok, jam buka/tutup, konfirmasi dari `akun_staf` |
+     | `Pesanan_Pelanggan` | 3.645 | 3.522/3.645 (96,63%) | Pesanan aktif langsung dari pelanggan |
      | `Noise_Media_atau_Hapus` | 3.192 | 3.192/3.192 (100,00%) | `<Media omitted>` dan pesan terhapus |
      | `List_Estafet_Sarapan` | 1.186 | 1.186/1.186 (100,00%) | Pesan berantai *copy-paste* PO sarapan |
-     | `Basa_Basi_atau_Tanya` | 744 | 720/744 (96,77%) | Salam, pertanyaan non-transaksi, obrolan sosial |
-     | `Pesanan_Titipan_Staf` | 305 | 293/305 (96,07%) | Pesanan titipan yang diteruskan oleh `akun_staf` |
+     | `Basa_Basi_atau_Tanya` | 750 | 726/750 (96,80%) | Salam, pertanyaan non-transaksi, PII/URL/ucapan sosial |
+     | `Pesanan_Titipan_Staf` | 304 | 293/304 (96,38%) | Pesanan titipan yang diteruskan oleh `akun_staf` |
      | `Katalog_Menu_Harian` | 303 | 303/303 (100,00%) | *Broadcast* daftar menu harian oleh `akun_staf` |
      | `Tag_Nama_Titipan` | 297 | 295/297 (99,33%) | *Bubble* pendek penanda nama pemesan (`👆`, `< 40` karakter) |
-     | **Total Korpus** | **13.736** | **13.550/13.736 (98,65%)** | Total janggal heuristik: 186 baris (1,35%) |
+     | **Total Korpus** | **13.736** | **13.557/13.736 (98,70%)** | Total janggal heuristik: 179 baris (1,30%) |
   3. **Pembersihan Artefak & *Chat Bubble Merging***:
      - Menghapus teks sistem `<This message was edited>` dari payload pesan.
      - Menggabungkan **264 pasangan baris berurutan** (`shift(-1)`) di mana `Pesanan_Titipan_Staf` diikuti langsung oleh `Tag_Nama_Titipan` menjadi satu sel utuh pada kolom `Pesan_Gabungan`.
   4. **Penyaringan & Ekspor**:
-     - Menyaring hanya `Pesanan_Pelanggan` (3.651 baris) + `Pesanan_Titipan_Staf` (305 baris) menjadi **3.956 baris transaksi bersih** (tercatat dari `7/29/25` s.d. `11/18/26`, mencakup **119 `Pengirim_Bersih` unik**).
+     - Menyaring hanya `Pesanan_Pelanggan` (3.645 baris) + `Pesanan_Titipan_Staf` (304 baris) yang bebas PII & *non-order* menjadi **3.949 baris transaksi bersih** (tercatat dari `7/29/25` s.d. `11/18/26`, mencakup **119 `Pengirim_Bersih` unik**: 116 pelanggan langsung + 3 akun staf).
      - Menarik sampel terstratifikasi awal 350 baris (`random_state=42`) dengan 5 kolom target kosong ke artefak perantara `Template_Ground_Truth_Aris.csv`.
-- **Output Utama**: `Dataset_Pesanan_Bersih_Full.csv` & `Dataset_Pesanan_Bersih_Full.xlsx` (**3.956 baris × 5 kolom**).
+- **Output Utama**: `Dataset_Pesanan_Bersih_Full.csv` & `Dataset_Pesanan_Bersih_Full.xlsx` (**3.949 baris × 5 kolom**).
 
 ### Tahap 3 — `2b_prelabeling_ground_truth.ipynb`
 - **Input**: Artefak perantara `Template_Ground_Truth_Aris.csv` (350 baris terstratifikasi: `250 Pesanan_Pelanggan`, `50 Pesanan_Titipan_Staf`, `50 Basa_Basi_atau_Tanya`).
@@ -138,23 +146,33 @@ dataset_wa.csv (13.736 baris pesan × 4 kolom)
      - Memvalidasi dimensi `(350, 10)`, **0 sel `NaN`**, **0 ketidaksejajaran pemisah `|`**, dan **0 nilai porsi non-bilangan bulat**.
 - **Output Utama**: `Dataset_Ground_Truth_Final.csv` & `Dataset_Ground_Truth_Final.xlsx` (**350 baris × 10 kolom**).
 
+### Tahap 4 — `3_exploratory_data_analysis.ipynb`
+- **Input**: `Dataset_Pesanan_Bersih_Full.csv` (`3.949` baris) dan `Dataset_Ground_Truth_Final.csv` (`350` baris, `283` pesanan valid).
+- **Proses Analisis & Visualisasi (Q1 – Q5)**:
+  - **Q1 (Pola Waktu & Musiman)**: Distribusi jam puncak pagi (`08:00–09:59 WIB` = `61,28%`), hari terpadat (`Senin` = `15,10` tx/hari aktif), dan pergeseran pesanan sore pukul `15:00 WIB` pada Ramadan Feb–Mar 2026 (`137` dari `138` kasus jam 15).
+  - **Q2 (Pareto & Titipan Staf)**: Analisis kontribusi Top 10 (`42,63%` *direct*) & Top 20 (`63,37%` *direct*) dari 116 pelanggan langsung, serta ekstraksi penerima pesanan titipan staf dari tag `👆`.
+  - **Q3 (Keranjang & Kustomisasi)**: Penguraian delimiter `|` (`3,24` jenis item & `6,41` porsi per order), Top 12 menu berdasarkan porsi, dan proporsi catatan khusus per elemen slot (`129/283 = 45,58%`).
+  - **Q4 (Pertumbuhan & Retensi MoM)**: Tren transaksi bulanan (`2025-07` s.d. `2026-11`), retensi *Month-over-Month*, dan distribusi *tenure* pelanggan (indeks numerik `np.arange(len(months))` + `twinx().plot()`).
+  - **Q5 (*Market Basket Analysis*)**: Pemetaan 8 kategori kuliner, metrik *Support/Confidence/Lift* *2-itemset* & *3-itemset*, serta matriks *co-occurrence*.
+- **Output Utama**: `3_exploratory_data_analysis.ipynb` (insight bisnis terverifikasi + pemetaan fitur Full-Stack & Applied AI).
+
 ---
 
 ## 4. Data Dictionary Lengkap (Skema Kolom)
 
-### 4.1 Tabel Skema `Dataset_Pesanan_Bersih_Full.csv` & `.xlsx` (3.956 baris × 5 kolom)
+### 4.1 Tabel Skema `Dataset_Pesanan_Bersih_Full.csv` & `.xlsx` (3.949 baris × 5 kolom)
 
 | Nama Kolom | Tipe Data | Contoh Nilai | Deskripsi & Aturan Teknis |
 | :--- | :--- | :--- | :--- |
 | `Tanggal` | `string` (`M/D/YY`) | `7/29/25` | Tanggal pengiriman pesan WhatsApp dalam format Amerika tanpa *zero-padding* (`%m/%d/%y`, rentang `7/29/25` s.d. `11/18/26`). |
 | `Waktu` | `string` | `8:38\u202fAM` | Waktu pengiriman pesan dalam format 12 jam (`AM`/`PM`). **Lihat peringatan `\u202f` di bawah.** |
 | `Pengirim_Bersih` | `string` | `Pelanggan_4` / `Pelanggan_5` | Identitas pengirim teranonimisasi (119 identitas unik pada subset bersih ini). Akun staf kantin tercatat sebagai `Afri Kantin Baiiq MBR`, `Pelanggan_5`, atau `Pelanggan_15`. |
-| `Kategori_Pesan` | `string` (kategorikal) | `Pesanan_Pelanggan` | Kelas fungsional pesan hasil pipeline pembersihan: `Pesanan_Pelanggan` (3.651 baris) atau `Pesanan_Titipan_Staf` (305 baris). |
+| `Kategori_Pesan` | `string` (kategorikal) | `Pesanan_Pelanggan` | Kelas fungsional pesan hasil pipeline pembersihan: `Pesanan_Pelanggan` (3.645 baris) atau `Pesanan_Titipan_Staf` (304 baris). |
 | `Pesan_Gabungan` | `string` (multiline) | `Pesan\nSop ayam jamur 1\n...` | Teks pesan bersih setelah penghapusan `<This message was edited>` dan penggabungan *bubble* `Tag_Nama_Titipan` (`👆`) pada pesanan titipan staf. |
 
 > [!WARNING]
 > **PERINGATAN WAJIB PARSING KOLOM `Waktu` (`\u202f`):**
-> Seluruh **3.956 baris** di `Dataset_Pesanan_Bersih_Full.*` dan **350 baris** di `Dataset_Ground_Truth_Final.*` mengandung karakter Unicode ***Narrow No-Break Space*** (`\u202f`) tepat sebelum `AM` atau `PM` (bawaan ekspor WhatsApp modern). Pemanggilan `pd.to_datetime()` secara langsung tanpa normalisasi spasi dapat gagal pada format ketat. **Wajib** lakukan pembersihan terlebih dahulu:
+> Seluruh **3.949 baris** di `Dataset_Pesanan_Bersih_Full.*` dan **350 baris** di `Dataset_Ground_Truth_Final.*` mengandung karakter Unicode ***Narrow No-Break Space*** (`\u202f`) tepat sebelum `AM` atau `PM` (bawaan ekspor WhatsApp modern). Pemanggilan `pd.to_datetime()` secara langsung tanpa normalisasi spasi dapat gagal pada format ketat. **Wajib** lakukan pembersihan terlebih dahulu:
 > ```python
 > df['Waktu'] = df['Waktu'].astype(str).str.replace('\u202f', ' ', regex=False)
 > ```
