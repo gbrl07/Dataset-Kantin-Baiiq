@@ -1,0 +1,415 @@
+{
+  "bio_alignment_dev": {
+    "total_valid_items": 740,
+    "matched_valid_items": 738,
+    "item_coverage": 0.9973,
+    "incomplete_rows_count": 2,
+    "incomplete_rows_sample": [
+      [
+        229,
+        "Mau 1 paha\nMartabak telor\nOreg tempe 1\nMa salsa👆",
+        0.6666666666666666
+      ],
+      [
+        322,
+        "Mau ya kalau ada nanti diambil sama pergedel 1",
+        0.5
+      ]
+    ]
+  },
+  "selected_model": "model2_indobert",
+  "composite_scores": {
+    "model1_baseline_crf": 0.9767,
+    "model2_indobert": 0.9777
+  },
+  "models": {
+    "model1_baseline_crf": {
+      "cv": {
+        "cv_summary_mean_std": {
+          "binary_f1": {
+            "mean": 0.987,
+            "std": 0.0044
+          },
+          "binary_precision": {
+            "mean": 0.9827,
+            "std": 0.0088
+          },
+          "binary_recall": {
+            "mean": 0.9914,
+            "std": 0.0105
+          },
+          "hard_negative_fpr": {
+            "mean": 0.2,
+            "std": 0.1944
+          },
+          "buyer_exact_acc": {
+            "mean": 0.9788,
+            "std": 0.0193
+          },
+          "proxy_buyer_exact_acc": {
+            "mean": 0.948,
+            "std": 0.0432
+          },
+          "menu_exact_f1": {
+            "mean": 0.9213,
+            "std": 0.0257
+          },
+          "menu_fuzzy_f1": {
+            "mean": 0.9817,
+            "std": 0.0066
+          },
+          "unseen_menu_fuzzy_recall": {
+            "mean": 0.9592,
+            "std": 0.0257
+          },
+          "qty_exact_acc": {
+            "mean": 0.9919,
+            "std": 0.0049
+          },
+          "order_total_qty_exact": {
+            "mean": 0.9046,
+            "std": 0.0191
+          },
+          "item_note_f1": {
+            "mean": 0.8422,
+            "std": 0.0301
+          },
+          "tx_logistic_f1": {
+            "mean": 0.9178,
+            "std": 0.0674
+          }
+        },
+        "oof_overall": {
+          "n_samples": 281,
+          "cross_bubble_rows_present": [
+            10,
+            322
+          ],
+          "binary_order": {
+            "precision": 0.9828,
+            "recall": 0.9913,
+            "f1": 0.987,
+            "accuracy": 0.9786,
+            "tp": 228,
+            "fp": 4,
+            "tn": 47,
+            "fn": 2,
+            "hard_negative_total": 15,
+            "hard_negative_fp": 3,
+            "hard_negative_fpr": 0.2
+          },
+          "buyer_name": {
+            "exact_accuracy": 0.9783,
+            "proxy_exact_accuracy": 0.9434,
+            "proxy_total": 53
+          },
+          "menu_extraction": {
+            "gt_items_total": 740,
+            "pred_items_total": 743,
+            "exact_precision": 0.9192,
+            "exact_recall": 0.923,
+            "exact_f1": 0.9211,
+            "fuzzy_precision": 0.9798,
+            "fuzzy_recall": 0.9838,
+            "fuzzy_f1": 0.9818,
+            "unseen_gt_items": 0,
+            "unseen_exact_recall": null,
+            "unseen_fuzzy_recall": null
+          },
+          "quantity": {
+            "matched_item_qty_exact_acc": 0.9918,
+            "order_total_qty_exact_acc": 0.9043
+          },
+          "notes_and_review": {
+            "item_note_f1": 0.8412,
+            "tx_logistic_f1": 0.9057,
+            "edge2_needs_review_recall": 0.6667,
+            "edge2_total": 6
+          },
+          "by_difficulty": {
+            "Mudah": {
+              "n": 52,
+              "order_acc": 0.9615,
+              "menu_fuzzy_recall": 1.0
+            },
+            "Sedang": {
+              "n": 68,
+              "order_acc": 0.9853,
+              "menu_fuzzy_recall": 0.9821
+            },
+            "Sulit": {
+              "n": 161,
+              "order_acc": 0.9814,
+              "menu_fuzzy_recall": 0.984
+            }
+          }
+        },
+        "fold_train_seconds_mean": 3.2,
+        "latency_ms_p50": 8.22,
+        "latency_ms_p95": 13.45
+      },
+      "locked_test": {
+        "train_seconds": 3.556,
+        "test_metrics": {
+          "n_samples": 69,
+          "cross_bubble_rows_present": [],
+          "binary_order": {
+            "precision": 0.9815,
+            "recall": 1.0,
+            "f1": 0.9907,
+            "accuracy": 0.9855,
+            "tp": 53,
+            "fp": 1,
+            "tn": 15,
+            "fn": 0,
+            "hard_negative_total": 2,
+            "hard_negative_fp": 1,
+            "hard_negative_fpr": 0.5
+          },
+          "buyer_name": {
+            "exact_accuracy": 0.9623,
+            "proxy_exact_accuracy": 0.8182,
+            "proxy_total": 11
+          },
+          "menu_extraction": {
+            "gt_items_total": 178,
+            "pred_items_total": 178,
+            "exact_precision": 0.9382,
+            "exact_recall": 0.9382,
+            "exact_f1": 0.9382,
+            "fuzzy_precision": 0.9831,
+            "fuzzy_recall": 0.9831,
+            "fuzzy_f1": 0.9831,
+            "unseen_gt_items": 30,
+            "unseen_exact_recall": 0.8333,
+            "unseen_fuzzy_recall": 0.9667
+          },
+          "quantity": {
+            "matched_item_qty_exact_acc": 0.9886,
+            "order_total_qty_exact_acc": 0.9811
+          },
+          "notes_and_review": {
+            "item_note_f1": 0.875,
+            "tx_logistic_f1": 0.8333,
+            "edge2_needs_review_recall": 1.0,
+            "edge2_total": 1
+          },
+          "by_difficulty": {
+            "Mudah": {
+              "n": 17,
+              "order_acc": 1.0,
+              "menu_fuzzy_recall": 1.0
+            },
+            "Sedang": {
+              "n": 13,
+              "order_acc": 1.0,
+              "menu_fuzzy_recall": 1.0
+            },
+            "Sulit": {
+              "n": 39,
+              "order_acc": 0.9744,
+              "menu_fuzzy_recall": 0.979
+            }
+          }
+        },
+        "latency_ms_p50": 7.85,
+        "latency_ms_p95": 12.05,
+        "saved_path": "artifacts/models/model1_baseline_crf"
+      }
+    },
+    "model2_indobert": {
+      "cv": {
+        "cv_summary_mean_std": {
+          "binary_f1": {
+            "mean": 0.9777,
+            "std": 0.0195
+          },
+          "binary_precision": {
+            "mean": 0.9738,
+            "std": 0.0217
+          },
+          "binary_recall": {
+            "mean": 0.9817,
+            "std": 0.0184
+          },
+          "hard_negative_fpr": {
+            "mean": 0.2667,
+            "std": 0.2261
+          },
+          "buyer_exact_acc": {
+            "mean": 0.9691,
+            "std": 0.012
+          },
+          "proxy_buyer_exact_acc": {
+            "mean": 0.923,
+            "std": 0.042
+          },
+          "menu_exact_f1": {
+            "mean": 0.9235,
+            "std": 0.0256
+          },
+          "menu_fuzzy_f1": {
+            "mean": 0.9775,
+            "std": 0.0048
+          },
+          "unseen_menu_fuzzy_recall": {
+            "mean": 0.9605,
+            "std": 0.0294
+          },
+          "qty_exact_acc": {
+            "mean": 0.993,
+            "std": 0.0041
+          },
+          "order_total_qty_exact": {
+            "mean": 0.8767,
+            "std": 0.0532
+          },
+          "item_note_f1": {
+            "mean": 0.8611,
+            "std": 0.0527
+          },
+          "tx_logistic_f1": {
+            "mean": 0.9421,
+            "std": 0.0894
+          }
+        },
+        "oof_overall": {
+          "n_samples": 281,
+          "cross_bubble_rows_present": [
+            10,
+            322
+          ],
+          "binary_order": {
+            "precision": 0.9741,
+            "recall": 0.9826,
+            "f1": 0.9784,
+            "accuracy": 0.9644,
+            "tp": 226,
+            "fp": 6,
+            "tn": 45,
+            "fn": 4,
+            "hard_negative_total": 15,
+            "hard_negative_fp": 4,
+            "hard_negative_fpr": 0.2667
+          },
+          "buyer_name": {
+            "exact_accuracy": 0.9696,
+            "proxy_exact_accuracy": 0.9245,
+            "proxy_total": 53
+          },
+          "menu_extraction": {
+            "gt_items_total": 740,
+            "pred_items_total": 745,
+            "exact_precision": 0.9208,
+            "exact_recall": 0.927,
+            "exact_f1": 0.9239,
+            "fuzzy_precision": 0.9745,
+            "fuzzy_recall": 0.9811,
+            "fuzzy_f1": 0.9778,
+            "unseen_gt_items": 0,
+            "unseen_exact_recall": null,
+            "unseen_fuzzy_recall": null
+          },
+          "quantity": {
+            "matched_item_qty_exact_acc": 0.9931,
+            "order_total_qty_exact_acc": 0.8783
+          },
+          "notes_and_review": {
+            "item_note_f1": 0.8655,
+            "tx_logistic_f1": 0.9259,
+            "edge2_needs_review_recall": 0.6667,
+            "edge2_total": 6
+          },
+          "by_difficulty": {
+            "Mudah": {
+              "n": 52,
+              "order_acc": 0.9231,
+              "menu_fuzzy_recall": 0.8
+            },
+            "Sedang": {
+              "n": 68,
+              "order_acc": 0.9853,
+              "menu_fuzzy_recall": 0.9821
+            },
+            "Sulit": {
+              "n": 161,
+              "order_acc": 0.9689,
+              "menu_fuzzy_recall": 0.984
+            }
+          }
+        },
+        "fold_train_seconds_mean": 32.46,
+        "latency_ms_p50": 21.37,
+        "latency_ms_p95": 26.86
+      },
+      "locked_test": {
+        "train_seconds": 38.489,
+        "test_metrics": {
+          "n_samples": 69,
+          "cross_bubble_rows_present": [],
+          "binary_order": {
+            "precision": 0.9464,
+            "recall": 1.0,
+            "f1": 0.9725,
+            "accuracy": 0.9565,
+            "tp": 53,
+            "fp": 3,
+            "tn": 13,
+            "fn": 0,
+            "hard_negative_total": 2,
+            "hard_negative_fp": 2,
+            "hard_negative_fpr": 1.0
+          },
+          "buyer_name": {
+            "exact_accuracy": 0.9811,
+            "proxy_exact_accuracy": 0.9091,
+            "proxy_total": 11
+          },
+          "menu_extraction": {
+            "gt_items_total": 178,
+            "pred_items_total": 180,
+            "exact_precision": 0.9667,
+            "exact_recall": 0.9775,
+            "exact_f1": 0.9721,
+            "fuzzy_precision": 0.9778,
+            "fuzzy_recall": 0.9888,
+            "fuzzy_f1": 0.9832,
+            "unseen_gt_items": 30,
+            "unseen_exact_recall": 0.9667,
+            "unseen_fuzzy_recall": 1.0
+          },
+          "quantity": {
+            "matched_item_qty_exact_acc": 0.983,
+            "order_total_qty_exact_acc": 0.9245
+          },
+          "notes_and_review": {
+            "item_note_f1": 0.973,
+            "tx_logistic_f1": 0.8333,
+            "edge2_needs_review_recall": 1.0,
+            "edge2_total": 1
+          },
+          "by_difficulty": {
+            "Mudah": {
+              "n": 17,
+              "order_acc": 0.9412,
+              "menu_fuzzy_recall": 1.0
+            },
+            "Sedang": {
+              "n": 13,
+              "order_acc": 1.0,
+              "menu_fuzzy_recall": 1.0
+            },
+            "Sulit": {
+              "n": 39,
+              "order_acc": 0.9487,
+              "menu_fuzzy_recall": 0.986
+            }
+          }
+        },
+        "latency_ms_p50": 17.06,
+        "latency_ms_p95": 22.63,
+        "saved_path": "artifacts/models/model2_indobert"
+      }
+    }
+  }
+}

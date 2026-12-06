@@ -1,6 +1,8 @@
 # Dokumentasi Teknis & Serah Terima Data — Sistem Manajemen & Ekstraksi Pesanan Otomatis UMKM Kantin Baiiq MBR
 
-> **Program Capstone ASAH** | **Dokumentasi Serah Terima Lintas Tim (Data Science, Applied AI, dan Full-Stack Web)**
+> **Program Capstone ASAH (A26-CS265)** | **Dokumentasi Serah Terima Lintas Tim (Data Science, Applied AI, dan Full-Stack Web)**
+>
+> 🗺️ **Roadmap Kolaborasi & Timeline MVP**: [`ROADMAP.md`](ROADMAP.md) · [`ds/ROADMAP_DS.md`](ds/ROADMAP_DS.md) · [`ae/ROADMAP_AE.md`](ae/ROADMAP_AE.md) · [`fs/ROADMAP_FS.md`](fs/ROADMAP_FS.md)
 
 Dokumen ini merupakan referensi teknis utama (*Single Source of Truth*) untuk ekosistem data proyek **Sistem Manajemen & Ekstraksi Pesanan Otomatis UMKM Kantin Baiiq MBR**. Seluruh skema kolom, metrik statistik, alur *pipeline*, aturan *edge case*, serta kontrak integrasi di dalam dokumen ini telah diverifikasi langsung terhadap berkas aktual pada direktori utama (*root*) repositori.
 
@@ -30,32 +32,53 @@ Implikasi arsitektural lintas tim dari karakteristik *long-tail* tersebut:
 
 ## 2. Struktur Direktori Root & Tata Kelola Privasi Data
 
-### 2.1 Struktur Direktori Root
-Direktori utama repositori dikelompokkan berdasarkan peran masing-masing berkas aktual yang siap digunakan lintas tim:
+### 2.1 Struktur Direktori Root (Monorepo Lintas Tim)
+Direktori utama repositori dikelompokkan ke dalam 3 folder *learning path* (`ds/`, `ae/`, `fs/`) agar eksperimen tiap tim terisolasi rapi sementara artefak siap pakai untuk integrasi tetap terpusat:
 
 ```text
-Capstone_KantinBaiiq/
+Dataset-Kantin-Baiiq/
 │
-├── # [1] Dataset Final Siap Distribusi (Aman untuk Tim Internal)
-├── Dataset_Pesanan_Bersih_Full.csv          # 3.949 baris × 5 kolom (transaksi bersih untuk EDA)
-├── Dataset_Pesanan_Bersih_Full.xlsx         # Salinan format Excel dari Dataset_Pesanan_Bersih_Full.csv
-├── Dataset_Ground_Truth_Final.csv           # 350 baris × 10 kolom (benchmark teranotasi untuk Tim AI)
-├── Dataset_Ground_Truth_Final.xlsx          # Salinan format Excel dari Dataset_Ground_Truth_Final.csv
+├── ds/                                      # [Data Science] Notebook wrangling, EDA, & dataset tunggal (SSOT)
+│   ├── ROADMAP_DS.md                        # Draf roadmap & tindak lanjut tim DS (Gabriel & Aristya)
+│   ├── preprocessing_data.ipynb             # Tahap 1: Parsing log mentah WA -> dataset_wa.csv
+│   ├── cleaning_dan_kategorisasi.ipynb      # Tahap 2: Anonimisasi lanjutan, klasifikasi 8 kelas, filter PII
+│   ├── 2b_prelabeling_ground_truth.ipynb    # Tahap 3: Sampling terstratifikasi, auto pre-labeling, audit skema
+│   ├── 3_exploratory_data_analysis.ipynb    # Tahap 4: EDA komprehensif Q1–Q5, retensi MoM, & market basket
+│   ├── Dataset_Pesanan_Bersih_Full.{csv,xlsx} # 3.949 baris × 5 kolom (transaksi bersih untuk EDA)
+│   └── Dataset_Ground_Truth_Final.{csv,xlsx}  # 350 baris × 10 kolom (Single Source of Truth, termasuk perbaikan 3 baris)
 │
-├── # [2] Notebook Pipeline Pemrosesan (End-to-End)
-├── preprocessing_data.ipynb                 # Tahap 1: Parsing log mentah WA -> dataset_wa.csv
-├── cleaning_dan_kategorisasi.ipynb          # Tahap 2: Anonimisasi lanjutan, klasifikasi 8 kelas, filter PII, merging bubble
-├── 2b_prelabeling_ground_truth.ipynb        # Tahap 3: Sampling terstratifikasi, auto pre-labeling, audit skema
-├── 3_exploratory_data_analysis.ipynb        # Tahap 4: EDA komprehensif Q1–Q5, retensi MoM, & market basket analysis
+├── ae/                                      # [Applied AI] Eksperimen individu & layanan produksi FastAPI
+│   ├── ROADMAP_AE.md                        # Pembagian ruang lingkup Naufal vs Fatiyya, aturan Git, & roadmap integrasi
+│   ├── naufal/                              # Eksperimen Deep Learning (IndoBERT Colab) & laporan evaluasi
+│   │   ├── 4_modeling_and_evaluation_colab.ipynb
+│   │   └── evaluation_report.json
+│   ├── fatiyya/                             # Eksperimen Stacking CRF, data_ner/, hasil_eksperimen/, & analisis error
+│   │   ├── 4_konversi_ner_dan_split.ipynb .. 7_model_indobert.ipynb
+│   │   ├── parser_crf.py & evaluasi.py
+│   │   ├── data_ner/, hasil_eksperimen/, model/model1_crf.joblib
+│   │   └── Knowledge_Capstone_AI_Parser_A26-CS265.md & laporan_analisis_teknis.md
+│   └── production/                          # Modul produksi & FastAPI microservice siap konsumsi tim FS
+│       ├── api/main.py                      # Endpoint /health, /api/v1/parse-order, /api/v1/parse-batch
+│       ├── src/                             # schema.py, preprocess.py, bio_aligner.py, postprocess.py, evaluate.py, models/
+│       ├── scripts/                         # split_data.py, train_eval.py, export_model.py
+│       ├── tests/test_parser_edges.py       # Unit & integration tests (4 edge cases + FastAPI)
+│       ├── data/splits/                     # dev.csv, test.csv, split_summary.json
+│       ├── artifacts/                       # evaluation_report.json & order_parser_v1/ (di-ignore Git jika >100MB)
+│       └── requirements.txt
 │
-├── # [3] Dokumentasi & Konfigurasi Repositori
-├── README.md                                # Dokumentasi serah terima teknis lintas tim (dokumen ini)
-├── .gitignore                               # Pengecualian berkas sensitif lokal & artefak sementara
+├── fs/                                      # [Full-Stack Web] Ruang kerja tim Samuel & Jelita
+│   ├── ROADMAP_FS.md                        # Draf roadmap MVP & kontrak JSON untuk tim FS
+│   └── README.md                            # Panduan kontrak API & cara menjalankan microservice FastAPI
 │
-└── # [4] Data Sensitif Lokal (DILARANG PUSH / SHARE — Dikecualikan via .gitignore)
-    ├── chat_mentah.txt                      # Log ekspor chat WhatsApp mentah (67.830 baris; memuat nomor HP & nama asli)
-    └── dataset_wa.csv                       # 13.736 baris × 4 kolom (masih memuat sisa kontak bernama & 1 NaN)
+├── ROADMAP.md                               # Roadmap kolaborasi lintas tim & timeline hingga Des 2026
+├── README.md                                # Dokumentasi utama repositori (dokumen ini)
+├── .gitignore                               # Pengecualian PII lokal, *.zip, *.safetensors, & artefak bobot besar
+└── # Data Sensitif Lokal (DILARANG PUSH — dikecualikan via .gitignore): chat_mentah.txt, dataset_wa.csv
 ```
+
+> [!NOTE]
+> **Pembaruan Dataset Ground Truth (`ds/Dataset_Ground_Truth_Final.{csv,xlsx}`)**:
+> Dataset ground truth telah diperbarui konsistensinya pada 3 baris dari hasil audit tim AE (baris Excel `5` menambahkan catatan logistik `diambil jam 11.30`, serta baris Excel `123` dan `283` menyelaraskan kuantitas porsi `Ayam Bakar` menjadi `2` dengan catatan `pedas, dada`). Semua skrip dan notebook merujuk ke lokasi tunggal di `ds/`.
 
 ### 2.2 Peringatan Kepatuhan Privasi Data (Standar Program ASAH)
 > [!CAUTION]
@@ -425,4 +448,54 @@ if __name__ == "__main__":
 
 ---
 
-*Dokumentasi ini disusun berdasarkan verifikasi langsung terhadap seluruh berkas pipeline dan dataset pada direktori utama proyek Capstone Kantin Baiiq MBR.*
+## 8. Ringkasan Benchmark Applied AI & Panduan Menjalankan FastAPI (`ae/production/`)
+
+### 8.1 Perbandingan Hasil Benchmark Model 1 vs Model 2
+
+Evaluasi dilakukan secara *group-aware* anti-leakage terhadap `Dataset_Ground_Truth_Final.csv` (350 baris). Berikut ringkasan hasil aktual pada masing-masing *pipeline* eksperimen tim AE:
+
+#### A. Pipeline Produksi (`ae/naufal/evaluation_report.json` — Dev 281 / Locked Test 69)
+
+| Metrik Evaluasi | Model 1: TF-IDF + LinearSVC + BIO-CRF | Model 2: IndoBERT Two-Stage (`indobert-base-p1`) |
+| :--- | :---: | :---: |
+| **Order Detection F1 (CV 5-Fold / Locked Test)** | `0.9870 ± 0.0044` / **`0.9907`** | `0.9777 ± 0.0195` / `0.9725` |
+| **Hard-Negative FPR (Locked Test)** | **`0.5000` (`1/2`)** | `1.0000` (`2/2`) |
+| **Menu Normalized Exact F1 (Locked Test)** | `0.9382` | **`0.9721`** |
+| **Menu Fuzzy F1 >= 85 (Locked Test)** | `0.9831` | **`0.9832`** |
+| **Unseen Menu Fuzzy Recall (Locked Test)** | `0.9667` | **`1.0000`** |
+| **Quantity Exact Acc (Locked Test)** | **`0.9886`** | `0.9830` |
+| **Item Note F1 / Tx Logistic F1 (Locked Test)** | `0.8750` / `0.8333` | **`0.9730`** / `0.8333` |
+| **Latensi CPU P50 / P95 (Locked Test)** | **`7.85 / 12.05 ms`** | `17.06 / 22.63 ms` |
+| **Composite Score (Seleksi Otomatis)** | `0.9767` | **`0.9777`** |
+
+#### B. Pipeline Stacking CRF Ringan (`ae/fatiyya/hasil_eksperimen/tabel_perbandingan.csv` — Dev 279, 5-Fold OOF)
+
+| Model | `is_order` F1 | Hard-Negative Lolos | `ITEM_F1` (Menu + Porsi) | Pesanan Sempurna |
+| :--- | :---: | :---: | :---: | :---: |
+| Baseline Rule-Based (mode adil) | `0.898` | `14/14` | `0.774` | `0.533` |
+| **Model 1 FINAL: Stacking TF-IDF+Fitur CRF + CRF Lengkap** (`296 KB`) | **`0.982`** | **`2/14`** | **`0.974 ± 0.012`** | **`0.916`** |
+| Model 2: IndoBERT NER + IndoBERT Classifier | `0.976` | `3/14` | `0.954 ± 0.012` | `0.853` |
+
+> [!TIP]
+> Rencana penggabungan kelebihan Model 1 Stacking CRF (ringan di CPU, < 1 MB) dengan kontrak JSON produksi (`ae/production/`) didokumentasikan secara rinci pada [`ae/ROADMAP_AE.md`](ae/ROADMAP_AE.md).
+
+### 8.2 Cara Menjalankan FastAPI Microservice & Pengujian (`ae/production/`)
+
+1. **Jalankan server FastAPI dari direktori `ae/production/`**:
+   ```bash
+   cd ae/production
+   # Gunakan virtual environment proyek di root (.venv)
+   ../../.venv/bin/uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
+   ```
+   Variabel lingkungan opsional:
+   - `ORDER_PARSER_MODEL_DIR`: path ke direktori artefak model (default: `ae/production/artifacts/order_parser_v1`).
+   - `QUANTIZE_CPU=true`: mengaktifkan *dynamic INT8 quantization* di CPU untuk model IndoBERT.
+
+2. **Jalankan seluruh unit & integration test**:
+   ```bash
+   .venv/bin/python -m pytest ae/production/tests/test_parser_edges.py -v
+   ```
+
+---
+
+*Dokumentasi ini disusun berdasarkan verifikasi langsung terhadap seluruh berkas pipeline dan dataset pada direktori proyek Capstone Kantin Baiiq MBR.*

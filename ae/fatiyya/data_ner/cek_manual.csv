@@ -1,0 +1,52 @@
+baris_excel,teks,masalah,hasil_otomatis
+6,"Bu mau
+Semur telor 2 porsi
+Mie Gr bakso 1
+Cah buncis jagung 1
+Di titip pak satpam ya, uang ny d Tf..",LOGISTIC tidak ketemu: 'uangnya ditransfer',"Bu mau Semur/B-MENU telor/I-MENU 2/B-QTY porsi Mie/B-MENU Gr/I-MENU bakso/I-MENU 1/B-QTY Cah/B-MENU buncis/I-MENU jagung/I-MENU 1/B-QTY Di/B-LOGISTIC titip/I-LOGISTIC pak/I-LOGISTIC satpam/I-LOGISTIC ya , uang ny d Tf . ."
+10,"Ya ibu , apa ada yang antar ibu ,, ayam bakarnya  agag gosong 2 paha bu + sambelnya.",NOTE tidak ketemu: 'paha agak gosong' ; MENU tidak ketemu: 'Sambal' (skor 67),"Ya ibu , apa ada yang antar ibu , , ayam/B-MENU bakarnya/I-MENU agag gosong 2/B-QTY paha bu + sambelnya ."
+63,"C14 bandeng goreng telur 2
+Sup kimlo 1",LOGISTIC tidak ketemu: 'alamat c14',C 14 bandeng/B-MENU goreng/I-MENU telur/I-MENU 2/B-QTY Sup/B-MENU kimlo/I-MENU 1/B-QTY
+142,"Tumis sawi 1
+Ayam bakar Padang dada 1 paha 1",QTY 2 untuk 'Ayam Bakar Padang' tidak ketemu,Tumis/B-MENU sawi/I-MENU 1/B-QTY Ayam/B-MENU bakar/I-MENU Padang/I-MENU dada/B-NOTE 1/I-NOTE paha/B-NOTE 1/I-NOTE
+153,"Nasi kebulinya msh ada kah Bu 🙏🙏 Kl ada, mau 3 ya yg ayam 🙏🙏",NOTE tidak ketemu: 'jika masih ada',"Nasi/B-MENU kebulinya/I-MENU msh ada kah Bu 🙏 🙏 Kl ada , mau 3/B-QTY ya yg ayam 🙏 🙏"
+161,Kalo masih mau ya nasi liwetnya 2,NOTE tidak ketemu: 'jika masih ada',Kalo masih mau ya nasi/B-MENU liwetnya/I-MENU 2/B-QTY
+163,"Mamiiq Order ya :
+- Opor ayam paha bawah 2 + paha atas 1
+- Mangut patin 1 (bag.tengah)
+- Bakwan sayur 2
+- Cah kangkung 1
+Nuhun 🙏💕",QTY 3 untuk 'Opor Ayam' tidak ketemu,Mamiiq Order ya : - Opor/B-MENU ayam/I-MENU paha/B-NOTE bawah/I-NOTE 2/I-NOTE + paha/B-NOTE atas/I-NOTE 1/I-NOTE - Mangut/B-MENU patin/I-MENU 1/B-QTY ( bag . tengah/B-NOTE ) - Bakwan/B-MENU sayur/I-MENU 2/B-QTY - Cah/B-MENU kangkung/I-MENU 1/B-QTY Nuhun 🙏 💕
+212,"Pesan
+Sopiga 1
+Ayam lada hitam 1
+Tolong antar kerumah siang ya teh, digantung dipagar. Nanti ditrf. Nuhun🙏🏻",MENU tidak ketemu: 'Sop Iga' (skor 69),"Pesan Sopiga 1 Ayam/B-MENU lada/I-MENU hitam/I-MENU 1/B-QTY Tolong antar/B-LOGISTIC kerumah/I-LOGISTIC siang/I-LOGISTIC ya teh , digantung/B-LOGISTIC dipagar/I-LOGISTIC . Nanti/B-LOGISTIC ditrf/I-LOGISTIC . Nuhun 🙏 🏻"
+214,"mau pindang telor, ayam grng 3,nila goreng 2, semur 3 , ayam  nuhun",QTY 3 untuk 'Semur Ayam' tidak ketemu,"mau pindang/B-MENU telor/I-MENU , ayam/B-MENU grng/I-MENU 3/B-QTY , nila/B-MENU goreng/I-MENU 2/B-QTY , semur/B-MENU 3/I-MENU ,/I-MENU ayam/I-MENU nuhun"
+229,"Mau 1 paha
+Martabak telor
+Oreg tempe 1
+Ma salsa👆",MENU tidak ketemu: 'Ayam' (skor 50),Mau 1 paha Martabak/B-MENU telor/I-MENU Oreg/B-MENU tempe/I-MENU 1/B-QTY Ma/B-NAME salsa/I-NAME 👆
+231,"Pesen
+Pepes ayam presto paha@3
+Tolong digantung dipager aja teh.
+Saya trf. Nuhun",LOGISTIC tidak ketemu: 'bayar transfer',Pesen Pepes/B-MENU ayam/I-MENU presto/I-MENU paha/B-NOTE @ 3/B-QTY Tolong digantung/B-LOGISTIC dipager/I-LOGISTIC aja teh . Saya trf . Nuhun
+242,"Bu mau
+Sop kimlo 1
+Perkedel kentang 3
+Nanti d titip pak satpam yaa, uang ny d Tf, makasih..",LOGISTIC tidak ketemu: 'uangnya ditransfer',"Bu mau Sop/B-MENU kimlo/I-MENU 1/B-QTY Perkedel/B-MENU kentang/I-MENU 3/B-QTY Nanti d/B-LOGISTIC titip/I-LOGISTIC pak/I-LOGISTIC satpam/I-LOGISTIC yaa , uang ny d Tf , makasih . ."
+284,"Bu mau
+Ayam bk padang 1
+Semur telor 1 porsi
+Ulukutek leunca 1
+Nanti d titip pak satpam yaa.. Uang ny d tf",LOGISTIC tidak ketemu: 'uangnya ditransfer',Bu mau Ayam/B-MENU bk/I-MENU padang/I-MENU 1/B-QTY Semur/B-MENU telor/I-MENU 1/B-QTY porsi Ulukutek/B-MENU leunca/I-MENU 1/B-QTY Nanti d/B-LOGISTIC titip/I-LOGISTIC pak/I-LOGISTIC satpam/I-LOGISTIC yaa . . Uang ny d tf
+306,"Klo msh mau :
+- Sayur tahu krecek
+- Ayam penyet cb ijo (paha atas 1 + paha bawah 1)
+- Ayam bkr pedas paha 1
+bu juli👆",QTY 2 untuk 'Ayam Penyet Cabe Ijo' tidak ketemu,Klo msh mau : - Sayur/B-MENU tahu/I-MENU krecek/I-MENU - Ayam/B-MENU penyet/I-MENU cb/I-MENU ijo/I-MENU ( paha/B-NOTE atas/I-NOTE 1/I-NOTE + paha/B-NOTE bawah/I-NOTE 1/I-NOTE ) - Ayam/B-MENU bkr/I-MENU pedas/B-NOTE paha/B-NOTE 1/B-QTY bu/B-NAME juli/I-NAME 👆
+307,"Bu pesan cah jamur jagung, kembung pedas bakar 2",NOTE tidak ketemu: 'pedas',"Bu pesan cah/B-MENU jamur/I-MENU jagung/I-MENU , kembung/B-MENU pedas/I-MENU bakar/I-MENU 2/B-QTY"
+320,"mau perkedel 4
+sop kimlo 1
+sayur tahu krecek 1
+bisa d antar skr ibu ?",LOGISTIC tidak ketemu: 'diantar sekarang',mau perkedel/B-MENU 4/B-QTY sop/B-MENU kimlo/I-MENU 1/B-QTY sayur/B-MENU tahu/I-MENU krecek/I-MENU 1/B-QTY bisa d antar skr ibu ?
+322,Mau ya kalau ada nanti diambil sama pergedel 1,MENU tidak ketemu: 'Dori Asam Manis' (skor 50),Mau ya kalau ada nanti diambil/B-LOGISTIC sama pergedel/B-MENU 1/B-QTY

@@ -2,6 +2,9 @@
 chat_mentah.txt
 dataset_wa.csv
 
+# Catatan lokal agen
+CLAUDE.md
+
 # Artefak sementara / cache Python & Jupyter
 __pycache__/
 *.pyc
@@ -9,3 +12,19 @@ __pycache__/
 Template_Ground_Truth_Aris.csv
 Draft_Ground_Truth_PreLabeled.csv
 Draft_Ground_Truth_PreLabeled.xlsx
+
+# Virtual environment & cache test
+.venv/
+.pytest_cache/
+
+# Arsip besar & metadata Windows
+*.zip
+*:Zone.Identifier
+
+# Model weights & exported serving binaries (generate via scripts/train_eval.py & scripts/export_model.py)
+**/order_parser_v1/
+**/artifacts/models/
+*.pt
+*.bin
+*.onnx
+*.safetensors
