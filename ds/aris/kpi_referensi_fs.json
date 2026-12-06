@@ -1,0 +1,272 @@
+{
+  "sumber_data": {
+    "dataset_bersih": "ds/Dataset_Pesanan_Bersih_Full.csv",
+    "dataset_ground_truth": "ds/Dataset_Ground_Truth_Final.csv",
+    "total_transaksi_bersih": 3949,
+    "total_hari_aktif": 325,
+    "jumlah_order_valid_gt": 283
+  },
+  "indikator_operasional": {
+    "jam_puncak_reguler_wib": "08:00-09:59",
+    "persentase_order_jam_puncak": 61.28,
+    "jam_puncak_ramadan_wib": "15:00",
+    "rata_rata_transaksi_per_hari_aktif": 12.15,
+    "rata_rata_porsi_per_transaksi": 6.41
+  },
+  "kategori_kuliner_8": [
+    {
+      "kategori": "Lauk Ayam",
+      "jumlah_order_gt": 174,
+      "persentase_kehadiran_order": 61.48,
+      "top_5_menu_populer": [
+        {
+          "nama_menu": "Ayam Goreng Serundeng",
+          "total_porsi_gt": 57
+        },
+        {
+          "nama_menu": "Opor Ayam",
+          "total_porsi_gt": 55
+        },
+        {
+          "nama_menu": "Ayam Bakar Madu",
+          "total_porsi_gt": 47
+        },
+        {
+          "nama_menu": "Ayam Bakar",
+          "total_porsi_gt": 35
+        },
+        {
+          "nama_menu": "Soto Ayam",
+          "total_porsi_gt": 30
+        }
+      ]
+    },
+    {
+      "kategori": "Sayur & Kuah",
+      "jumlah_order_gt": 160,
+      "persentase_kehadiran_order": 56.54,
+      "top_5_menu_populer": [
+        {
+          "nama_menu": "Sop Kimlo",
+          "total_porsi_gt": 33
+        },
+        {
+          "nama_menu": "Capcay",
+          "total_porsi_gt": 16
+        },
+        {
+          "nama_menu": "Tumis Pare",
+          "total_porsi_gt": 11
+        },
+        {
+          "nama_menu": "Sayur Lodeh",
+          "total_porsi_gt": 11
+        },
+        {
+          "nama_menu": "Soto Bandung",
+          "total_porsi_gt": 9
+        }
+      ]
+    },
+    {
+      "kategori": "Gorengan/Pendamping",
+      "jumlah_order_gt": 142,
+      "persentase_kehadiran_order": 50.18,
+      "top_5_menu_populer": [
+        {
+          "nama_menu": "Martabak Telur",
+          "total_porsi_gt": 71
+        },
+        {
+          "nama_menu": "Bakwan Jagung",
+          "total_porsi_gt": 71
+        },
+        {
+          "nama_menu": "Bakwan",
+          "total_porsi_gt": 66
+        },
+        {
+          "nama_menu": "Perkedel Kentang",
+          "total_porsi_gt": 66
+        },
+        {
+          "nama_menu": "Perkedel",
+          "total_porsi_gt": 60
+        }
+      ]
+    },
+    {
+      "kategori": "Lauk Ikan/Seafood",
+      "jumlah_order_gt": 127,
+      "persentase_kehadiran_order": 44.88,
+      "top_5_menu_populer": [
+        {
+          "nama_menu": "Bakwan Udang",
+          "total_porsi_gt": 41
+        },
+        {
+          "nama_menu": "Lele Goreng",
+          "total_porsi_gt": 17
+        },
+        {
+          "nama_menu": "Balado Kembung",
+          "total_porsi_gt": 13
+        },
+        {
+          "nama_menu": "Bandeng Goreng Telur",
+          "total_porsi_gt": 11
+        },
+        {
+          "nama_menu": "Mangut Lele",
+          "total_porsi_gt": 10
+        }
+      ]
+    },
+    {
+      "kategori": "Tahu/Tempe/Telur",
+      "jumlah_order_gt": 80,
+      "persentase_kehadiran_order": 28.27,
+      "top_5_menu_populer": [
+        {
+          "nama_menu": "Opor Tahu",
+          "total_porsi_gt": 22
+        },
+        {
+          "nama_menu": "Pepes Tahu",
+          "total_porsi_gt": 16
+        },
+        {
+          "nama_menu": "Orek Tempe",
+          "total_porsi_gt": 13
+        },
+        {
+          "nama_menu": "Semur Telur",
+          "total_porsi_gt": 11
+        },
+        {
+          "nama_menu": "Semur Tahu",
+          "total_porsi_gt": 8
+        }
+      ]
+    },
+    {
+      "kategori": "Lauk Daging",
+      "jumlah_order_gt": 52,
+      "persentase_kehadiran_order": 18.37,
+      "top_5_menu_populer": [
+        {
+          "nama_menu": "Rendang",
+          "total_porsi_gt": 17
+        },
+        {
+          "nama_menu": "Beef Teriyaki",
+          "total_porsi_gt": 13
+        },
+        {
+          "nama_menu": "Sop Bakso",
+          "total_porsi_gt": 11
+        },
+        {
+          "nama_menu": "Gepuk",
+          "total_porsi_gt": 7
+        },
+        {
+          "nama_menu": "Paru Goreng",
+          "total_porsi_gt": 5
+        }
+      ]
+    },
+    {
+      "kategori": "Nasi/Mie/Bihun",
+      "jumlah_order_gt": 23,
+      "persentase_kehadiran_order": 8.13,
+      "top_5_menu_populer": [
+        {
+          "nama_menu": "Nasi Putih",
+          "total_porsi_gt": 7
+        },
+        {
+          "nama_menu": "Bihun Goreng",
+          "total_porsi_gt": 6
+        },
+        {
+          "nama_menu": "Martabak Bihun",
+          "total_porsi_gt": 4
+        },
+        {
+          "nama_menu": "Cah Sawi Bihun",
+          "total_porsi_gt": 3
+        },
+        {
+          "nama_menu": "Nasi",
+          "total_porsi_gt": 3
+        }
+      ]
+    },
+    {
+      "kategori": "Minuman & Jus",
+      "jumlah_order_gt": 16,
+      "persentase_kehadiran_order": 5.65,
+      "top_5_menu_populer": [
+        {
+          "nama_menu": "Jus Alpukat",
+          "total_porsi_gt": 11
+        },
+        {
+          "nama_menu": "Jus Mangga",
+          "total_porsi_gt": 11
+        },
+        {
+          "nama_menu": "Jus Sirsak",
+          "total_porsi_gt": 3
+        },
+        {
+          "nama_menu": "Jus Naga",
+          "total_porsi_gt": 2
+        },
+        {
+          "nama_menu": "Jus Jambu",
+          "total_porsi_gt": 1
+        }
+      ]
+    }
+  ],
+  "estimasi_kuota_harian_awal": {
+    "Jumat": {
+      "estimasi_transaksi": 12.2,
+      "estimasi_total_porsi_dasar": 78,
+      "estimasi_total_porsi_buffer_10_persen": 86
+    },
+    "Kamis": {
+      "estimasi_transaksi": 11.8,
+      "estimasi_total_porsi_dasar": 76,
+      "estimasi_total_porsi_buffer_10_persen": 83
+    },
+    "Minggu": {
+      "estimasi_transaksi": 4.0,
+      "estimasi_total_porsi_dasar": 26,
+      "estimasi_total_porsi_buffer_10_persen": 28
+    },
+    "Rabu": {
+      "estimasi_transaksi": 12.6,
+      "estimasi_total_porsi_dasar": 81,
+      "estimasi_total_porsi_buffer_10_persen": 89
+    },
+    "Sabtu": {
+      "estimasi_transaksi": 4.0,
+      "estimasi_total_porsi_dasar": 26,
+      "estimasi_total_porsi_buffer_10_persen": 28
+    },
+    "Selasa": {
+      "estimasi_transaksi": 12.0,
+      "estimasi_total_porsi_dasar": 77,
+      "estimasi_total_porsi_buffer_10_persen": 85
+    },
+    "Senin": {
+      "estimasi_transaksi": 15.1,
+      "estimasi_total_porsi_dasar": 97,
+      "estimasi_total_porsi_buffer_10_persen": 106
+    }
+  },
+  "catatan_penggunaan": "Angka estimasi kuota merupakan pendukung keputusan (decision support) berbasis histori WhatsApp dan tetap memerlukan konfirmasi pemilik Kantin Baiiq MBR."
+}

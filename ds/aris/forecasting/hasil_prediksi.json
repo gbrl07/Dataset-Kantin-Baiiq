@@ -1,0 +1,75 @@
+{
+  "periode_train": {
+    "mulai": "2025-07-30",
+    "akhir": "2026-08-20",
+    "jumlah_hari": 259
+  },
+  "periode_test": {
+    "mulai": "2026-08-21",
+    "akhir": "2026-11-18",
+    "jumlah_hari": 65
+  },
+  "model_terbaik": "1. Baseline (Rata-rata per Hari)",
+  "tabel_evaluasi": [
+    {
+      "Model": "1. Baseline (Rata-rata per Hari)",
+      "Set_Fitur": "Hari dalam Minggu",
+      "MAE": 2.65,
+      "RMSE": 3.42
+    },
+    {
+      "Model": "3. Random Forest Regressor (Fitur Lengkap)",
+      "Set_Fitur": "Kalender + Lag & Rolling (7 fitur)",
+      "MAE": 2.67,
+      "RMSE": 3.39
+    },
+    {
+      "Model": "2A. Ridge Regression (Tanpa Lag/Rolling)",
+      "Set_Fitur": "Kalender (4 fitur)",
+      "MAE": 3.0,
+      "RMSE": 3.73
+    },
+    {
+      "Model": "2B. Ridge Regression (Fitur Lengkap)",
+      "Set_Fitur": "Kalender + Lag & Rolling (7 fitur)",
+      "MAE": 3.06,
+      "RMSE": 3.84
+    }
+  ],
+  "koefisien_ridge_lengkap": {
+    "intercept": 11.2043,
+    "koefisien": {
+      "hari_ke": -0.6919,
+      "bulan": 0.3398,
+      "is_akhir_pekan": -4.6619,
+      "is_ramadan": 0.1332,
+      "lag_1": 0.117,
+      "rolling_3": 0.0925,
+      "rolling_7": -0.1696
+    }
+  },
+  "rata_transaksi_per_hari": {
+    "Jumat": 12.2,
+    "Kamis": 11.8,
+    "Minggu": 4.0,
+    "Rabu": 12.6,
+    "Sabtu": 4.0,
+    "Selasa": 12.0,
+    "Senin": 15.1
+  },
+  "referensi_porsi_gt": {
+    "jumlah_order_valid_gt": 283,
+    "rata_rata_porsi_per_transaksi": 6.41,
+    "proporsi_kategori_utama": {
+      "Lauk Ayam": 0.615,
+      "Sayur & Kuah": 0.565,
+      "Gorengan/Pendamping": 0.502,
+      "Lauk Ikan/Seafood": 0.449
+    }
+  },
+  "keterbatasan_model": [
+    "Model memprediksi jumlah transaksi harian dari pola kalender & tren 7 hari terakhir, belum memasukkan variasi daftar menu harian spesifik (rotating daily menu).",
+    "Belum memasukkan faktor eksternal seperti cuaca hujan di Bogor atau tanggal merah nasional.",
+    "Hasil estimasi bersifat pendukung keputusan (decision support) dan tetap memerlukan konfirmasi pemilik Kantin Baiiq MBR sebelum menentukan kuota masak final."
+  ]
+}

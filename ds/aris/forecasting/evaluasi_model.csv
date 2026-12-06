@@ -1,0 +1,5 @@
+Model,Set_Fitur,MAE,RMSE
+1. Baseline (Rata-rata per Hari),Hari dalam Minggu,2.65,3.42
+3. Random Forest Regressor (Fitur Lengkap),Kalender + Lag & Rolling (7 fitur),2.67,3.39
+2A. Ridge Regression (Tanpa Lag/Rolling),Kalender (4 fitur),3.0,3.73
+2B. Ridge Regression (Fitur Lengkap),Kalender + Lag & Rolling (7 fitur),3.06,3.84
