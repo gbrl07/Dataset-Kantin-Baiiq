@@ -118,3 +118,36 @@ Memastikan layanan AI siap menerima permintaan:
 - **15–16 Des 2026**: Uji coba skenario demo untuk bahan rekaman video 10 menit & panduan pengguna.
 - **18–19 Des 2026**: Pengujian menyeluruh (termasuk 4 *edge cases*: header `*Nama - Alamat*`, nominal rupiah/bersyarat, paket `+`, serta *proxy ordering* tanpa tag `👆`) dan deployment *free-tier*.
 - **24–31 Des 2026**: Demo langsung di depan PIC UMKM Kantin Baiiq MBR.
+
+---
+
+## 4. Status & Log Progres Tim FS
+
+### Checklist Implementasi (ubah aja kalo ga sesuai)
+- **Database & Kontrak API**
+  - [x] Desain skema PostgreSQL v1.0 (`schema.dbml`, `init.sql`, `ERD.png`) & verifikasi tabel (`hasil_tabel.png`)
+  - [x] Dokumen kontrak REST API Backend (`ERD_AND_API_CONTRACT.md`)
+- **Backend (Express + PostgreSQL)**
+  - [ ] Setup project Express, koneksi PostgreSQL (`init.sql`), & `GET /api/health`
+  - [ ] Endpoint status operasional & menu harian (`PUT /api/operational/:tanggal`, CRUD `/api/menus`)
+  - [ ] Bridge AI parser (`POST /api/orders/parse` → FastAPI `POST /api/v1/parse-order` & `menu_alias`)
+  - [ ] Transaksi order, konfirmasi HITL, review, & batal (`POST /api/orders/confirm`, `PUT /api/orders/:id/confirm`, `GET /api/orders`, `POST /api/orders/:id/cancel`)
+  - [ ] Endpoint ringkasan dapur (`GET /api/dashboard/summary`)
+- **Frontend (React Mobile Web)**
+  - [ ] Halaman manajemen status operasional & *Daily Active Menu* + kuota pagi
+  - [ ] Form paste chat WA → preview hasil parsing & koreksi HITL
+  - [ ] Antrean & filter `needs_review` (termasuk *proxy ordering* & `alasan_review`)
+  - [ ] Dashboard rekap dapur *real-time* (total porsi, sisa kuota, catatan khusus)
+- **Integrasi & Deployment**
+  - [ ] Uji *end-to-end* (4 *edge cases*: `*Nama - Alamat*`, nominal rupiah/bersyarat, paket `+`, *proxy ordering*)
+  - [ ] Deployment *free-tier* (Frontend, Backend Express, & FastAPI) siap demo
+
+### Log Progres
+
+#### 6 Des 2026
+- ✅ **Kontrak REST API & Arsitektur Backend** ([`docs/ERD_AND_API_CONTRACT.md`](docs/ERD_AND_API_CONTRACT.md)): Merinci alur komunikasi Frontend (React.js) ↔ Backend (Node.js + Express) ↔ PostgreSQL ↔ AI Service, format response standar (`success`/`data`/`error`), serta spesifikasi endpoint (`/api/health`, `/api/operational/:tanggal`, `/api/menus`, `/api/orders/parse`, `/api/orders/confirm`, `/api/orders/:id/confirm`, `/api/orders`, `/api/orders/:id`, `/api/orders/:id/cancel`, `/api/dashboard/summary`).
+- ✅ **Skema Database PostgreSQL v1.0** ([`docs/schema.dbml`](docs/schema.dbml) & [`docs/init.sql`](docs/init.sql)): Mendefinisikan 5 tabel (`daily_operational`, `daily_menus`, `orders`, `order_items`, `menu_alias`) lengkap dengan *constraints*, *indexes*, ekstensi `pgcrypto`, dan trigger `set_updated_at()`. Pada versi final `init.sql` / `schema.dbml` ini, kolom boolean `needs_review` pada `orders` disederhanakan menjadi bagian dari kolom `status` (`needs_review | confirmed | cancelled`) dan ditambahkan tabel `menu_alias` untuk resolusi nama menu.
+- ✅ **Diagram ERD & Bukti Implementasi Tabel** ([`docs/ERD.png`](docs/ERD.png) & [`docs/hasil_tabel.png`](docs/hasil_tabel.png)): Visualisasi relasi antar tabel dan verifikasi hasil pembuatan tabel di PostgreSQL.
+
+> [!NOTE]
+> **Catatan Penyelarasan Integrasi**: Pada implementasi pemanggilan AI Service dari Backend Express nanti, sesuaikan payload dan path endpoint dengan kontrak aktif `ae/production/api/main.py` pada Bagian 2 dokumen ini (`POST /api/v1/parse-order` dengan field `pesan`, `pengirim`, `daily_active_menu`, `context_messages`).
