@@ -1,0 +1,881 @@
+baris_excel,teks,gold_order,pred_order,hard_negative,n_item_gold,n_item_pred,cocok_menu,cocok_menu_qty,pesanan_sempurna,gold_items,pred_items,strata
+2,"Pesan:
+Sayur krecek 2 bungkus
+nuhun🙏🙏",True,True,False,1,1,1,1,True,Sayur Krecek x2,Sayur Krecek x2,order_Mudah
+3,"Bu,
+Takut nggak kebaca 😁🙏",False,True,False,0,1,0,0,,,Takut Nggak Kebaca 😁🙏 x1,non_basabasi
+4,Ok yg ada aja bu,False,True,False,0,1,0,0,,,Ok Yg Ada Aja Bu x1,non_basabasi
+5,"Ayam bakar madu 4 paha
+Balado telor 4 pcs
+Sop kimlo 2
+Bakwan 5
+Diambil jm 11.30",True,True,False,4,4,4,4,True,Ayam Bakar Madu x4 | Balado Telur x4 | Sop Kimlo x2 | Bakwan x5,Ayam Bakar Madu x4 | Balado Telur x4 | Sop Kimlo x2 | Bakwan x5,order_Sulit
+6,"Bu mau
+Semur telor 2 porsi
+Mie Gr bakso 1
+Cah buncis jagung 1
+Di titip pak satpam ya, uang ny d Tf..",True,True,False,3,5,3,3,False,Semur Telur x2 | Mie Goreng Bakso x1 | Cah Buncis Jagung x1,Bu Mau x1 | Semur Telur x2 | Mie Gr Bakso x1 | Cah Buncis Jagung x1 | Uang Ny D Tf.. x1,order_Sulit
+7,yg no 9 sambrl grg kentang ati ampla🙏,False,True,True,0,1,0,0,,,Yg No 9 Sambrl Goreng Kentang Ati Ampla🙏 x1,non_hardneg
+8,ini teh,False,True,False,0,1,0,0,,,Ini Teh x1,non_basabasi
+9,Jm 12.30 di siiha,False,True,True,0,1,0,0,,,Jm 12.30 Di Siiha x1,non_hardneg
+11,"Bu pesan usus bumbu kuning 2, orek tempe 1, semua tahu 1",True,True,False,3,3,3,3,True,Usus Bumbu Kuning x2 | Orek Tempe x1 | Semur Tahu x1,Usus Bumbu Kuning x2 | Orek Tempe x1 | Semua Tahu x1,order_Sedang
+12,"Bu mau ayam penyet 4,
+Sambel goreng kentang 1
+Cah sawi bihun 1",True,True,False,3,3,3,3,True,Ayam Penyet Cabe Ijo x4 | Sambal Goreng Kentang x1 | Cah Sawi Bihun x1,Bu Mau Ayam Penyet Cabe Ijo x4 | Sambal Goreng Kentang x1 | Cah Sawi Bihun x1,order_Sedang
+13,"Bu, pesan :
+1. Udang saos padang 3 porsi
+2. Sop bakso 1
+3. Martabak 5
+Terimakasih",True,True,False,3,3,3,3,True,Udang Saus Padang x3 | Sop Bakso x1 | Martabak x5,Udang Saus Padang x3 | Sop Bakso x1 | Martabak x5,order_Sedang
+14,"Balado ikan pakang 2
+Sayur asem 1
+Perkedel jagung 6",True,True,False,3,3,3,3,True,Balado Ikan Pakang x2 | Sayur Asem x1 | Perkedel Jagung x6,Balado Ikan Pakang x2 | Sayur Asem x1 | Perkedel Jagung x6,order_Sedang
+15,"Bu mau :
+Ayam serundeng 2 (yang 1 jangan dada)
+Perkedel kentang 2
+Mau diantarnya jam 1an ya Bu, mau yang anget. Makasih 🙏🏻🙏🏻",True,True,False,2,5,2,2,False,Ayam Goreng Serundeng x2 | Perkedel Kentang x2,Bu Mau x1 | Ayam Goreng Serundeng x2 | Perkedel Kentang x2 | Mau Diantarnya Jam 1An Ya Bu x1 | Mau Yang Anget. Makasih 🙏🏻🙏🏻 x1,order_Sulit
+16,"Sy mau
+Ayam madu 1
+Sayur krecek tahu 1
+Tumis teri terong 1",True,True,False,3,4,3,3,False,Ayam Madu x1 | Sayur Krecek Tahu x1 | Tumis Teri Terong x1,Sy Mau x1 | Ayam Madu x1 | Sayur Krecek Tahu x1 | Tumis Teri Terong x1,order_Sedang
+17,"Tumis asin cucut
+Tempe mendoan 4
+Aja teh",True,True,False,2,3,2,2,False,Tumis Asin Cucut x1 | Tempe Mendoan x4,Tumis Asin Cucut x1 | Tempe Mendoan x4 | Aja Teh x1,order_Sedang
+18,"Ayam serundeng 4 (paha bawah 2, dada daging 2), tahu isi 5, balado terong 1
+Bu lita👆",True,True,False,3,3,3,3,True,Ayam Goreng Serundeng x4 | Tahu Isi x5 | Balado Terong x1,Ayam Goreng Serundeng x4 | Tahu Isi x5 | Balado Terong x1,order_Sulit
+19,"Tee
+Sayur tahu y 2,
+Tahu goreng 3
+Salem 1",True,True,False,3,4,3,3,False,Sayur Tahu x2 | Tahu Goreng x3 | Salem x1,Tee x1 | Sayur Tahu Y x2 | Tahu Goreng x3 | Salem x1,order_Sedang
+20,"bu, mau pesan:
+ayam goreng serundeng 2
+balado kembung 2
+sayur asem
+perkedel kentang 3
+tahu isi 3
+terima kasih🙏",True,True,False,5,5,4,4,False,Ayam Goreng Serundeng x2 | Balado Kembung x2 | Sayur Asem x1 | Perkedel Kentang x3 | Tahu Isi x3,Ayam Goreng Ayam Goreng Serundeng x2 | Balado Kembung x2 | Sayur Asem x1 | Perkedel Kentang x3 | Tahu Isi x3,order_Sulit
+21,"Opor ayam 5 paha
+Sambel kentang 2
+Bakwan udang 4
+Jam 11.30 di siiha",True,True,False,3,4,3,3,False,Opor Ayam x5 | Sambal Kentang x2 | Bakwan Udang x4,Opor Ayam x5 | Sambal Kentang x2 | Bakwan Udang x4 | Jam 11.30 Di Siiha x1,order_Sulit
+22,"ayam garang asem paha 2
+tumis pare 1
+tempe mendoan 5",True,True,False,3,3,3,3,True,Ayam Garang Asem x2 | Tumis Pare x1 | Tempe Mendoan x5,Ayam Garang Asem x2 | Tumis Pare x1 | Tempe Mendoan x5,order_Sulit
+23,"Salam kenal Ibu2 semuanya.. Sy Sifa, GP Blok C15🙏🏻😇😁",False,True,True,0,2,0,0,,,Salam Kenal Ibu2 Semuanya.. Sy Sifa x1 | Gp Blok C15🙏🏻😇😁 x1,non_hardneg
+24,"Bu mau
+Sop Iga 1",True,True,False,1,2,1,1,False,Sop Iga x1,Bu Mau x1 | Sop Iga x1,order_Mudah
+25,Jd 3 ? Apa jadi 2 bu?,False,True,True,0,1,0,0,,,Jd 3 ? Apa Jadi 2 Bu? x1,non_hardneg
+26,"Bu pesan pepes tahu 3, cah kangkung 2, balado ikan asin 2",True,True,False,3,3,3,3,True,Pepes Tahu x3 | Cah Kangkung x2 | Balado Ikan Asin x2,Pepes Tahu x3 | Cah Kangkung x2 | Balado Ikan Asin x2,order_Sedang
+27,pesen soto Bandung 20k,True,True,False,1,1,1,1,True,Soto Bandung x1,Soto Bandung 20K x1,order_Sedang
+29,Tth msih bisa pesan gak,False,True,True,0,1,0,0,,,Tth Msih Bisa Pesan Gak x1,non_hardneg
+30,"#Soto ayam 1
+#bihun goreng 1
+#bakwan 3",True,True,False,3,3,3,3,True,Soto Ayam x1 | Bihun Goreng x1 | Bakwan x3,#Soto Ayam x1 | #Bihun Goreng x1 | #Bakwan x3,order_Sedang
+31,"Bu, mau makan siang ayam serundeng paha titip di takeshi untuk Kynan 1A ya bu",True,True,False,1,1,0,0,False,Ayam Goreng Serundeng x1,Mau Makan Siang Ayam Goreng Serundeng x1,order_Sulit
+32,"Tongkol bumbu santen 2, beef teriyaki 3, ayam bakar madu 3,  mendoan 4
+Bu lita👆",True,True,False,4,4,4,4,True,Tongkol Bumbu Santen x2 | Beef Teriyaki x3 | Ayam Bakar Madu x3 | Mendoan x4,Tongkol Bumbu Santen x2 | Beef Teriyaki x3 | Ayam Bakar Madu x3 | Mendoan x4,order_Sulit
+33,Kalo masih ada mau ibu 1 aja. Bisa dianter ?,False,True,True,0,1,0,0,,,Kalo Masih Ada Mau Ibu 1 Aja. Bisa Dianter ? x1,non_hardneg
+34,"Bu, pesan :
+1. Opor ayam 3 (kuah
+2. Opor telur 3
+3. Mangut lele 3
+Terimakasih",True,True,False,3,3,3,2,False,Opor Ayam x3 | Opor Telur x3 | Mangut Lele x3,Opor Ayam 3 ( x1 | Opor Telur x3 | Mangut Lele x3,order_Sulit
+35,"Sayur nangka
+Bala2 4
+Cumi asin",True,True,False,3,3,3,3,True,Sayur Nangka x1 | Bakwan Udang x4 | Cumi Asin x1,Sayur Nangka x1 | Bakwan Udang x4 | Cumi Asin x1,order_Sedang
+37,"ayam serundeng (dada) : 2
+perkedel kentang : 4
+kembung goreng : 1
+makasih bu",True,True,False,3,3,3,3,True,Ayam Goreng Serundeng x2 | Perkedel Kentang x4 | Kembung Goreng x1,Ayam Goreng Serundeng x2 | Perkedel Kentang x4 | Kembung Goreng x1,order_Sulit
+38,"Teh pesen
+Rendang ayam 2",True,True,False,1,1,1,1,True,Rendang Ayam x2,Rendang Ayam x2,order_Mudah
+39,"Bu mau
+Opor ayam 2
+Opor tahu 1
+Tekwan 2",True,True,False,3,4,3,3,False,Opor Ayam x2 | Opor Tahu x1 | Tekwan x2,Bu Mau x1 | Opor Ayam x2 | Opor Tahu x1 | Tekwan x2,order_Sedang
+40,"Mau pesen:
+Mangut lele (1)
+Urab sayur (1)
+Ayam bakar madu (2)
+Semur telor (2)
+Soto ayam (1)
+Tempe mendoan (3)
+Jus alpukat (1)",True,True,False,7,7,7,4,False,Mangut Lele x1 | Urab Sayur x1 | Ayam Bakar Madu x2 | Semur Telur x2 | Soto Ayam x1 | Tempe Mendoan x3 | Jus Alpukat x1,Mangut Lele x1 | Urab Sayur x1 | Ayam Bakar Madu x1 | Semur Telur x1 | Soto Ayam x1 | Tempe Mendoan x1 | Jus Alpukat x1,order_Sulit
+41,Mba aku minta dianter kerumah ya 🙏,False,True,False,0,1,0,0,,,Mba Aku Minta Dianter Kerumah Ya 🙏 x1,non_basabasi
+42,"ayam kaleo aja teh 2  ..paha
+pindang tongkol balado",True,True,False,2,2,1,1,False,Ayam Kalio x2 | Pindang Tongkol Balado x1,Ayam Kaleo Aja Teh 2 .. x1 | Pindang Tongkol Balado x1,order_Sulit
+43,"Assalamu'alaikum bu pesen : cumi asin 1, balado telur 3, semur jengkol 1, martabak telor 4",True,True,False,4,4,3,3,False,Cumi Asin x1 | Balado Telur x3 | Semur Jengkol x1 | Martabak Telur x4,Assalamu'Alaikum Bu Pesen : Cumi Asin x1 | Balado Telur x3 | Semur Jengkol x1 | Martabak Telur x4,order_Sulit
+44,"Ok, nuhun teh",False,False,False,0,0,0,0,,,,non_basabasi
+45,"Ayam garang asem 1
+Balado terong 1
+Cumi asin saos tiram 1
+Balado telor 2",True,True,False,4,4,4,4,True,Ayam Garang Asem x1 | Balado Terong x1 | Cumi Asin Saus Tiram x1 | Balado Telur x2,Ayam Garang Asem x1 | Balado Terong x1 | Cumi Asin Saus Tiram x1 | Balado Telur x2,order_Sulit
+46,"Tumis jantung pisang 2, tumis pare 2, tahu isi 3",True,True,False,3,3,3,3,True,Tumis Jantung Pisang x2 | Tumis Pare x2 | Tahu Isi x3,Tumis Jantung Pisang x2 | Tumis Pare x2 | Tahu Isi x3,order_Sedang
+47,"Sambel grg kentang 1
+Tumis ceciwis 1
+Ulukuteuk 1
+Sop 1",True,True,False,4,4,4,4,True,Sambal Goreng Kentang x1 | Tumis Ceciwis x1 | Ulukuteuk x1 | Sop x1,Sambal Goreng Kentang x1 | Tumis Ceciwis x1 | Ulukuteuk x1 | Sop x1,order_Sulit
+48,"Teh pesen sop kimlo 1
+Lele goreng 1
+Lele asam pedes 1
+Kerecek  thu 1",True,True,False,4,4,3,3,False,Sop Kimlo x1 | Lele Goreng x1 | Lele Asam Pedas x1 | Krecek Tahu x1,Sop Kimlo x1 | Lele Goreng x1 | Lele Asam x1 | Kerecek Thu x1,order_Sulit
+49,"Tumis labu diam (1)
+Tongkol goreng (3)
+Ayam bakar madu paha (5)
+Bakwan jagung (3)
+Jus alpukat (1)
+Jus mangga (1)
+Ma naqvi👆",True,True,False,6,6,6,3,False,Tumis Labu Diam x1 | Tongkol Goreng x3 | Ayam Bakar Madu x5 | Bakwan Jagung x3 | Jus Alpukat x1 | Jus Mangga x1,Tumis Labu Diam x1 | Tongkol Goreng x1 | Ayam Bakar Madu x1 | Bakwan Jagung x1 | Jus Alpukat x1 | Jus Mangga x1,order_Sulit
+51,Ini menu sabtu apa minggu mam?,False,True,False,0,1,0,0,,,Ini Menu Sabtu Apa Minggu Mam? x1,non_basabasi
+52,ikan salem nya ada yg ga pake sambel nya kah bu ?,False,True,False,0,1,0,0,,,Ikan Salem Nya Ada Yg Ga Pake Sambal Nya Kah Bu ? x1,non_basabasi
+53,"Bu pesen :
+Beef teriyaki 1
+Tumis pare 1
+Martabak 2
+Ayam gongso 2",True,True,False,4,4,4,4,True,Beef Teriyaki x1 | Tumis Pare x1 | Martabak x2 | Ayam Gongso x2,Beef Teriyaki x1 | Tumis Pare x1 | Martabak x2 | Ayam Gongso x2,order_Sulit
+55,"Sayur lodeh 1
+Tahu isi 4",True,True,False,2,2,2,2,True,Sayur Lodeh x1 | Tahu Isi x4,Sayur Lodeh x1 | Tahu Isi x4,order_Sedang
+56,"Sop iga 2
+Semur telor 2 porsi
+Tumis pare 1
+Oreg tempe 1",True,True,False,4,4,4,4,True,Sop Iga x2 | Semur Telur x2 | Tumis Pare x1 | Orek Tempe x1,Sop Iga x2 | Semur Telur x2 | Tumis Pare x1 | Orek Tempe x1,order_Sulit
+57,"Lele goreng 1, soto ayam 2 (pisah kuah), ayam serundeng dada 2,  bala2 5, bihun 1
+Bu lita👆",True,True,False,5,5,5,5,True,Lele Goreng x1 | Soto Ayam x2 | Ayam Goreng Serundeng x2 | Bakwan Udang x5 | Bihun x1,Lele Goreng x1 | Soto Ayam x2 | Ayam Goreng Serundeng x2 | Bakwan Udang x5 | Bihun x1,order_Sulit
+58,"Pesan
+Bandeng sambel ijo 2
+Rendang telor 2 porsi
+Opor tahu 1
+Capcay 1
+Bakwan udang 4",True,True,False,5,5,5,5,True,Bandeng Sambal Ijo x2 | Rendang Telur x2 | Opor Tahu x1 | Capcay x1 | Bakwan Udang x4,Bandeng Sambal Ijo x2 | Rendang Telur x2 | Opor Tahu x1 | Capcay x1 | Bakwan Udang x4,order_Sulit
+59,"Opor Ayam paha bawah 1
+Ayam bakar ga pedes paha 1
+Ayam bakar ga pedes dada 1
+Bandeng goreng 1
+Nanti diambil ke rumah ya Dzuhur... Terima kasih",True,True,False,4,5,4,4,False,Opor Ayam x1 | Ayam Bakar x1 | Ayam Bakar x1 | Bandeng Goreng x1,Opor Ayam x1 | Ayam Bakar Ga x1 | Ayam Bakar Ga x1 | Bandeng Goreng x1 | Nanti ... Terima Kasih x1,order_Sulit
+60,"Order ya mamiiq :
+- jengkol 2 Porsi (2 bks)
+- Bakwan udang 2
+- Semur daging 3 potong
+jengkolnya enak 😁👍",True,True,False,3,5,3,3,False,Jengkol x2 | Bakwan Udang x2 | Semur Daging x3,Ya Mamiiq x1 | Jengkol x2 | Bakwan Udang x2 | Semur Daging x3 | Jengkolnya Enak 😁👍 x1,order_Sulit
+61,"Sayur lodeh
+Tumis sawit bihun
+Ayam garang asem 3",True,True,False,3,3,3,3,True,Sayur Lodeh x1 | Tumis Sawit Bihun x1 | Ayam Garang Asem x3,Sayur Lodeh x1 | Tumis Sawit Bihun x1 | Ayam Garang Asem x3,order_Sedang
+62,"Gule cumi 3
+Kembung bakar 3
+Tumis jamur 1",True,True,False,3,3,3,3,True,Gule Cumi x3 | Kembung Bakar x3 | Tumis Jamur x1,Gule Cumi x3 | Kembung Bakar x3 | Tumis Jamur x1,order_Sedang
+63,"C14 bandeng goreng telur 2
+Sup kimlo 1",True,True,False,2,2,2,2,True,Bandeng Goreng Telur x2 | Sup Kimlo x1,C14 Bandeng Goreng Telur x2 | Sup Kimlo x1,order_Sedang
+64,"Bu pesan Sayur krecek tahu 1, opor ayam 1",True,True,False,2,2,2,2,True,Sayur Krecek Tahu x1 | Opor Ayam x1,Sayur Krecek Tahu x1 | Opor Ayam x1,order_Sedang
+66,"Order ya :
+- rendang 3
+- pesmol nila 1",True,True,False,2,2,2,2,True,Rendang x3 | Pesmol Nila x1,Rendang x3 | Pesmol Nila x1,order_Sedang
+68,"Mam , mau 2",False,True,True,0,2,0,0,,,Mam x1 | Mau x2,non_hardneg
+70,"bu psn
+ayam bakar padang 2
+balado tongkol  1
+cah buncis 1
+bakwan jagung 3",True,True,False,4,5,4,4,False,Ayam Bakar Padang x2 | Balado Tongkol x1 | Cah Buncis x1 | Bakwan Jagung x3,Bu Psn x1 | Ayam Bakar Padang x2 | Balado Tongkol x1 | Cah Buncis x1 | Bakwan Jagung x3,order_Sulit
+71,Teh sama tumis asin cucut,False,True,False,0,1,0,0,,,Teh Sama Tumis Asin Cucut x1,non_basabasi
+73,Ya sudah ngga apa pepes tahu nya 3,True,True,False,1,1,0,0,False,Pepes Tahu x3,Ya Sudah Ngga Apa Pepes Tahu Nya x3,order_Mudah
+74,"Pesan:
+Cah ceciwis 2
+Balado ati ampela
+Nuhun🙏",True,True,False,2,2,2,2,True,Cah Ceciwis x2 | Balado Ati Ampela x1,Cah Ceciwis x2 | Balado Ati Ampela x1,order_Sedang
+75,"bu pesan : nasi 1, balado kembung 1, tumis sawi tahu, perkedel kentang 1 (dikirim ke kantor bbia jl. juanda jam 11.00)",True,True,False,4,4,4,4,True,Nasi x1 | Balado Kembung x1 | Tumis Sawi Tahu x1 | Perkedel Kentang x1,Nasi x1 | Balado Kembung x1 | Tumis Sawi Tahu x1 | Perkedel Kentang x1,order_Sulit
+76,"Pesan
+Pesmol 3
+Diambil sore",True,True,False,1,1,1,1,True,Pesmol x3,Pesmol x3,order_Sedang
+77,"Soto ayam kuah pisah tidak pakai kol dan tomat (2)
+Bakwan jagung (3)
+Perkedel kentang (3)
+Ayam bakar madu paha (3)
+Ma naqvi👆",True,True,False,4,4,3,0,False,Soto Ayam x2 | Bakwan Jagung x3 | Perkedel Kentang x3 | Ayam Bakar Madu x3,Soto Ayam Tidak Pakai Kol Dan Tomat x1 | Bakwan Jagung x1 | Perkedel Kentang x1 | Ayam Bakar Madu x1,order_Sulit
+79,"bu psn
+udang asam manis 1
+sayur nangka 1
+martabak telur 5
+jus sirsak 1",True,True,False,4,5,4,4,False,Udang Asam Manis x1 | Sayur Nangka x1 | Martabak Telur x5 | Jus Sirsak x1,Bu Psn x1 | Udang Asam Manis x1 | Sayur Nangka x1 | Martabak Telur x5 | Jus Sirsak x1,order_Sulit
+80,"Ayam penyet 5 paha
+Cumi asin 1
+Cah jamur 1
+Sop 1",True,True,False,4,4,4,4,True,Ayam Penyet Cabe Ijo x5 | Cumi Asin x1 | Cah Jamur x1 | Sop x1,Ayam Penyet Cabe Ijo x5 | Cumi Asin x1 | Cah Jamur x1 | Sop x1,order_Sulit
+81,Alhamdulillah...nuhun mam,False,True,False,0,1,0,0,,,Alhamdulillah...Nuhun Mam x1,non_basabasi
+83,"*Melina*
+Tumis jantung pisang teri (1)
+Lele goreng (3)
+Opor tahu (1)",True,True,False,3,4,3,2,False,Tumis Jantung Pisang Teri x1 | Lele Goreng x3 | Opor Tahu x1,Melina* x1 | Tumis Jantung Pisang Teri x1 | Lele Goreng x1 | Opor Tahu x1,order_Sulit
+84,"Lele goreng 1
+Opor ayam 1 mau kuah",True,True,False,2,2,1,1,False,Lele Goreng x1 | Opor Ayam x1,Lele Goreng x1 | Opor Ayam 1 Mau x1,order_Sedang
+85,"Sayur lodeh 2
+Ayam gongso dada 2
+Martabak telor 4
+Semur tahu 1 porsi",True,True,False,4,4,4,4,True,Sayur Lodeh x2 | Ayam Gongso x2 | Martabak Telur x4 | Semur Tahu x1,Sayur Lodeh x2 | Ayam Gongso x2 | Martabak Telur x4 | Semur Tahu x1,order_Sulit
+86,"Pepes ayam 3, lele goreng 2, balado terong 1, ayam serundeng 3 (paha bawah 2, dada 1)
+Bu lita👆",True,True,False,4,4,4,4,True,Pepes Ayam x3 | Lele Goreng x2 | Balado Terong x1 | Ayam Goreng Serundeng x3,Pepes Ayam x3 | Lele Goreng x2 | Balado Terong x1 | Ayam Goreng Serundeng x3,order_Sulit
+87,"*Melina*
+Cah jamur kancing bakso (1)
+Semur telur (2)
+Semur tahu (2)
+Ayam rica-rica (dada 2)",True,True,False,4,5,4,1,False,Cah Jamur Kancing Bakso x1 | Semur Telur x2 | Semur Tahu x2 | Ayam Rica-Rica x2,Melina* x1 | Cah Jamur Kancing Bakso x1 | Semur Telur x1 | Semur Tahu x1 | Ayam Rica-Rica x1,order_Sulit
+88,Bu nila goreng sama.nila.pesmol ada ga ?,False,True,False,0,1,0,0,,,Bu Nila Goreng Sama.Nila.Pesmol Ada Ga ? x1,non_basabasi
+90,"Martabak telor 6, opor ayam paha bawah 2
+Bu lita👆",True,True,False,2,2,2,2,True,Martabak Telur x6 | Opor Ayam x2,Martabak Telur x6 | Opor Ayam x2,order_Sulit
+91,Pesen:sopbakso 2,True,True,False,1,1,0,0,False,Sop Bakso x2,Sopbakso x2,order_Mudah
+92,Bu masih ada gak,False,True,False,0,1,0,0,,,Bu Masih Ada Gak x1,non_basabasi
+96,Siap,False,True,False,0,1,0,0,,,Siap x1,non_basabasi
+99,"Ayam bakar madu 1
+Sop ceker baso 1
+Opor ayam 1
+Balado ikan Salem 1
+Bobor daun singkong 1
+Bakwan jagung 4",True,True,False,6,6,6,6,True,Ayam Bakar Madu x1 | Sop Ceker Bakso x1 | Opor Ayam x1 | Balado Ikan Salem x1 | Bobor Daun Singkong x1 | Bakwan Jagung x4,Ayam Bakar Madu x1 | Sop Ceker Bakso x1 | Opor Ayam x1 | Balado Ikan Salem x1 | Bobor Daun Singkong x1 | Bakwan Jagung x4,order_Sulit
+100,Cah toge ganti opor tahu,False,True,False,0,1,0,0,,,Cah Toge Ganti Opor Tahu x1,non_basabasi
+101,"Ayam gule paha 1
+Ayam bakar paha 1
+Opor tahu kuah bnyak 1
+Soto ayam
+Tempe 2",True,True,False,5,5,3,3,False,Ayam Gulai x1 | Ayam Bakar x1 | Opor Tahu x1 | Soto Ayam x1 | Tempe x2,Ayam Gule x1 | Ayam Bakar x1 | Opor Tahu Bnyak x1 | Soto Ayam x1 | Tempe x2,order_Sulit
+102,"*Melina*
+Soto ayam (1)
+Opor tahu (1)
+Cumi saos tiram (1)",True,True,False,3,4,3,3,False,Soto Ayam x1 | Opor Tahu x1 | Cumi Saus Tiram x1,Melina* x1 | Soto Ayam x1 | Opor Tahu x1 | Cumi Saus Tiram x1,order_Sulit
+104,Bun menu hari ini,False,True,False,0,1,0,0,,,Bun Menu Hari Ini x1,non_basabasi
+105,bu @⁨Afri Kantin Baiiq MBR⁩ mau nasi kuninh rempah msh ada g ?kl ada mau d antar skr ya ..nuhun,False,True,False,0,1,0,0,,,Bu @⁨Afri Kantin Baiiq Mbr⁩ Mau Nasi Kuninh Rempah Msh Ada G ?Kl Ada Mau D Antar Skr Ya ..Nuhun x1,non_basabasi
+107,"Rendang 3
+Ayam penyet 1 paha
+Opor ayam 1 paha
+Nila goreng 2
+Sayur asem 1",True,True,False,5,5,5,5,True,Rendang x3 | Ayam Penyet Cabe Ijo x1 | Opor Ayam x1 | Nila Goreng x2 | Sayur Asem x1,Rendang x3 | Ayam Penyet Cabe Ijo x1 | Opor Ayam x1 | Nila Goreng x2 | Sayur Asem x1,order_Sulit
+108,"Pesan
+. Lada hitam dada 2
+. Tumis terong   2
+. Tumis toge tahu 1
+. Balado pakang  1
+. Bakwan jagung  6",True,True,False,5,5,5,5,True,Lada Hitam x2 | Tumis Terong x2 | Tumis Toge Tahu x1 | Balado Pakang x1 | Bakwan Jagung x6,Lada Hitam x2 | Tumis Terong x2 | Tumis Toge Tahu x1 | Balado Pakang x1 | Bakwan Jagung x6,order_Sulit
+109,"Pesan :
+Tumis terong teri 2
+Nila pesmol 1
+Bala-bala 2
+Nuhun🙏🙏",True,True,False,3,3,3,3,True,Tumis Terong Teri x2 | Nila Pesmol x1 | Bakwan Udang x2,Tumis Terong Teri x2 | Nila Pesmol x1 | Bakwan Udang x2,order_Sedang
+110,"Pesan :
+1. Sayur bening 2
+2. Kembung balado 2
+3. Nila pesmol 2
+Terimakasih",True,True,False,3,3,3,3,True,Sayur Bening x2 | Kembung Balado x2 | Nila Pesmol x2,Sayur Bening x2 | Kembung Balado x2 | Nila Pesmol x2,order_Sedang
+112,"Bu pesan sayur lodeh, balado telor, bakwan jagung 2",True,True,False,3,3,3,3,True,Sayur Lodeh x1 | Balado Telur x1 | Bakwan Jagung x2,Sayur Lodeh x1 | Balado Telur x1 | Bakwan Jagung x2,order_Sedang
+113,"soto ayam 2 (pisah kuah), kikil 1, pepes tahu 4, bakwan jagung 4, tongkol balado 1
+Bu lita👆",True,True,False,5,5,5,5,True,Soto Ayam x2 | Kikil x1 | Pepes Tahu x4 | Bakwan Jagung x4 | Tongkol Balado x1,Soto Ayam x2 | Kikil x1 | Pepes Tahu x4 | Bakwan Jagung x4 | Tongkol Balado x1,order_Sulit
+114,"Bobor daun singkong 1
+Ayam grg serundeng 1
+Bakwan jagung 4",True,True,False,3,3,2,2,False,Bobor Daun Singkong x1 | Ayam Goreng Serundeng x1 | Bakwan Jagung x4,Bobor Daun Singkong x1 | Ayam Goreng Ayam Goreng Serundeng x1 | Bakwan Jagung x4,order_Sedang
+115,"Ayam bakar madu paha (5)
+Dadar telor (1)
+Cah toge tahu (1)
+Sop baso (1)
+Perkedel kentang (3)
+Tempe mendoan (1)
+Jus mangga gula sedikit (1)
+Jus alpukat gula sedikit (1)
+Ma naqvi👆",True,True,False,8,8,5,3,False,Ayam Bakar Madu x5 | Dadar Telur x1 | Cah Toge Tahu x1 | Sop Bakso x1 | Perkedel Kentang x3 | Tempe Mendoan x1 | Jus Mangga x1 | Jus Alpukat x1,Ayam Bakar Madu x1 | R Telur x1 | Cah Toge Tahu x1 | Sop Bakso x1 | Perkedel Kentang x1 | Tempe Mendoan x1 | Jus Mangga Gula Sedikit x1 | Jus Alpukat Gula Sedikit x1,order_Sulit
+116,"ok, opor tahu kuah bnyk, ayam grng srundeng 3, nila pesmol 1, opor ayam 2, ikan kembung bakar kecap",True,True,False,5,5,4,4,False,Opor Tahu x1 | Ayam Goreng Serundeng x3 | Nila Pesmol x1 | Opor Ayam x2 | Kembung Bakar Kecap x1,Opor Tahu Bnyk x1 | Ayam Grng Srundeng x3 | Nila Pesmol x1 | Opor Ayam x2 | Kembung Bakar Kecap x1,order_Sulit
+119,Pakang,False,True,False,0,1,0,0,,,Pakang x1,non_basabasi
+121,"Gepuk daging sapi = 5
+Capcay = 2",True,True,False,2,2,2,2,True,Gepuk Daging Sapi x5 | Capcay x2,Gepuk Daging Sapi = x5 | Capcay = x2,order_Sedang
+122,"Bu, pesan :
+1. Mangut lele 3
+2. Sop kimlo 1
+3. Lele goreng 3
+4. Tumis labu 1
+Terimakasih",True,True,False,4,4,4,4,True,Mangut Lele x3 | Sop Kimlo x1 | Lele Goreng x3 | Tumis Labu x1,Mangut Lele x3 | Sop Kimlo x1 | Lele Goreng x3 | Tumis Labu x1,order_Sulit
+123,"*Melina*
+Sayur lodeh (1)
+Tumis kacang tempe (1)
+Ayam bakar pedas (dada 2)
+Pepes ikan mas (1)",True,True,False,4,5,4,3,False,Sayur Lodeh x1 | Tumis Kacang Tempe x1 | Ayam Bakar x2 | Pepes Ikan Mas x1,Melina* x1 | Sayur Lodeh x1 | Tumis Kacang Tempe x1 | Ayam Bakar x1 | Pepes Ikan Mas x1,order_Sulit
+124,"*Pesan lontong sayur*
+1. Bu lela 3
+2. Ma kevin 2
+3. Ma cello 2
+Mangga di lanjut",False,True,True,0,5,0,0,,,Pesan Lontong Sayur* x1 | Bu Lela x3 | Ma Kevin x2 | Ma Cello x2 | Mangga Di Lanjut x1,non_hardneg
+125,"*Melina - MBR F9/33*
+Ayam penyet cabe ijo (paha - 2)
+Kembung balado (2)
+Sop kimlo (1)
+Martabak telur (3)",True,True,False,4,5,4,1,False,Ayam Penyet Cabe Ijo x2 | Kembung Balado x2 | Sop Kimlo x1 | Martabak Telur x3,Melina - Mbr F9/33* x1 | Ayam Penyet Cabe Ijo x1 | Kembung Balado x1 | Sop Kimlo x1 | Martabak Telur x1,order_Sulit
+126,"pesan: rendang daging sapi 1, udang asam manis 1, ayam bakar madu (paha) 2, sop bakso 1, jus naga 1, jus mangga 1, diambil sore",True,True,False,6,6,6,6,True,Rendang Daging Sapi x1 | Udang Asam Manis x1 | Ayam Bakar Madu x2 | Sop Bakso x1 | Jus Naga x1 | Jus Mangga x1,Rendang Daging Sapi x1 | Udang Asam Manis x1 | Ayam Bakar Madu x2 | Sop Bakso x1 | Jus Naga x1 | Jus Mangga x1,order_Sulit
+127,"tumis terong 1
+bawal bakar 2",True,True,False,2,2,2,2,True,Tumis Terong x1 | Bawal Bakar x2,Tumis Terong x1 | Bawal Bakar x2,order_Sedang
+128,"Bu pesan cah genjer sambel tempe 3, opor tahu 1",True,True,False,2,2,2,2,True,Cah Genjer Sambal Tempe x3 | Opor Tahu x1,Cah Genjer Sambal Tempe x3 | Opor Tahu x1,order_Sedang
+129,"*Melina - MBR F9/33*
+Soto betawi (1)
+Balado kembung (2)
+Opor tahu (1)",True,True,False,3,4,3,2,False,Soto Betawi x1 | Balado Kembung x2 | Opor Tahu x1,Melina - Mbr F9/33* x1 | Soto Betawi x1 | Balado Kembung x1 | Opor Tahu x1,order_Sulit
+130,"Soto bandung 2, cah toge 1, balado telor 2
+Bu lita👆",True,True,False,3,3,3,3,True,Soto Bandung x2 | Cah Toge x1 | Balado Telur x2,Soto Bandung x2 | Cah Toge x1 | Balado Telur x2,order_Sulit
+131,"Ayam bakar 5
+Tempe 5",True,True,False,2,2,2,2,True,Ayam Bakar x5 | Tempe x5,Ayam Bakar x5 | Tempe x5,order_Sedang
+132,Bu mau mangut lele 1 sop bakso 1 ayam bakar 1,True,True,False,3,1,0,0,False,Mangut Lele x1 | Sop Bakso x1 | Ayam Bakar x1,Bu Mau Mangut Lele 1 Sop Bakso 1 Ayam Bakar x1,order_Sedang
+134,"Beef bulgogi 1, opor ayam 3 (paha bawah semua), balado kembung 1, dadar telor 2, orak arik tahu 1
+Bu lita👆",True,True,False,5,5,4,4,False,Beef Bulgogi x1 | Opor Ayam x3 | Balado Kembung x1 | Dadar Telur x2 | Orak Arik Tahu x1,Beef Bulgogi x1 | Opor Ayam x3 | Balado Kembung x1 | R Telur x2 | Orak Arik Tahu x1,order_Sulit
+135,"Ayam goreng 4 paha
+Cumi asin 2
+Balado telor 3 porsi
+Sayur asem 1
+Cah jamur 1
+Tumis labu 2",True,True,False,6,6,6,6,True,Ayam Goreng x4 | Cumi Asin x2 | Balado Telur x3 | Sayur Asem x1 | Cah Jamur x1 | Tumis Labu x2,Ayam Goreng x4 | Cumi Asin x2 | Balado Telur x3 | Sayur Asem x1 | Cah Jamur x1 | Tumis Labu x2,order_Sulit
+137,"bu mau ayam grng 4, rendang ceplok telor,nuhun",True,True,False,3,2,0,0,False,Ayam Goreng x4 | Rendang x1 | Telur Ceplok x1,Bu Mau Ayam Grng x4 | Rendang Ceplok Telur x1,order_Sedang
+138,"Bu mau :
+- tumis pete asin sepat 2
+- ⁠tahu isi 2",True,True,False,2,3,2,2,False,Tumis Pete Asin Sepat x2 | Tahu Isi x2,Bu Mau x1 | Tumis Pete Asin Sepat x2 | ⁠Tahu Isi x2,order_Sedang
+139,teh tambah ayam gulai 2 paha,True,True,False,1,1,1,1,True,Ayam Gulai x2,Ayam Gulai x2,order_Sulit
+140,"nasi putih : 3
+perkedel kentang : 3
+lele goreng : 1
+ayam goreng telor (dada) : 1
+makasih bu",True,True,False,4,4,4,4,True,Nasi Putih x3 | Perkedel Kentang x3 | Lele Goreng x1 | Ayam Goreng Telur x1,Nasi Putih x3 | Perkedel Kentang x3 | Lele Goreng x1 | Ayam Goreng Telur x1,order_Sulit
+142,"Tumis sawi 1
+Ayam bakar Padang dada 1 paha 1",True,True,False,2,2,2,1,False,Tumis Sawi x1 | Ayam Bakar Padang x2,Tumis Sawi x1 | Ayam Bakar Padang 1 x1,order_Sulit
+143,"Pesan:
+Beef teriyaki 1
+Oreg tempe 1",True,True,False,2,2,2,2,True,Beef Teriyaki x1 | Orek Tempe x1,Beef Teriyaki x1 | Orek Tempe x1,order_Sedang
+144,Boleh diantar skrng bu,False,True,False,0,1,0,0,,,Boleh Diantar Skrng Bu x1,non_basabasi
+146,"Ayam lada hitam paha atas 1
+Ayam bakar madu paha atas 1",True,True,False,2,2,2,2,True,Ayam Lada Hitam x1 | Ayam Bakar Madu x1,Ayam Lada Hitam x1 | Ayam Bakar Madu x1,order_Sulit
+147,"Beef teriyaki 2, soto ayam 2 (pisah kuah)
+Bu lita👆",True,True,False,2,2,2,2,True,Beef Teriyaki x2 | Soto Ayam x2,Beef Teriyaki x2 | Soto Ayam x2,order_Sulit
+150,"Ayam lada hitam 4 paha
+Balado kembung 1
+Semur telor 1 porsi
+Sop kimlo 1
+Tumis kc pjg 1",True,True,False,5,5,4,4,False,Ayam Lada Hitam x4 | Balado Kembung x1 | Semur Telur x1 | Sop Kimlo x1 | Tumis Kacang Panjang x1,Ayam Lada Hitam x4 | Balado Kembung x1 | Semur Telur x1 | Sop Kimlo x1 | Tumis Kc Pjg x1,order_Sulit
+151,"Bu, pesan :
+1. Ayam gule padang 3 (paha bawah)
+2. Perkdel 4
+3. Sayur nangka 1
+Terimakasih",True,True,False,3,3,3,3,True,Ayam Gule Padang x3 | Perkedel x4 | Sayur Nangka x1,Ayam Gule Padang x3 | Perkdel x4 | Sayur Nangka x1,order_Sulit
+152,"Rendang sapi 2
+Tahu isi 3
+Tumis daun paya 1
+Nila pesmol 1
+Perkedel kentang 2",True,True,False,5,5,5,5,True,Rendang Sapi x2 | Tahu Isi x3 | Tumis Daun Paya x1 | Nila Pesmol x1 | Perkedel Kentang x2,Rendang Sapi x2 | Tahu Isi x3 | Tumis Daun Paya x1 | Nila Pesmol x1 | Perkedel Kentang x2,order_Sulit
+153,"Nasi kebulinya msh ada kah Bu 🙏🙏 Kl ada, mau 3 ya yg ayam 🙏🙏",True,True,False,1,2,0,0,False,Nasi Kebuli Ayam x3,Nasi Kebulinya Msh Ada Kah Bu 🙏🙏 Kl Ada x1 | Mau 3 Ya Yg Ayam 🙏🙏 x1,order_Sedang
+154,"tumis kacang panjang
+bala bala 3
+ayam goreng serundeng 3",True,True,False,3,3,2,2,False,Tumis Kacang Panjang x1 | Bala Bala x3 | Ayam Goreng Serundeng x3,Tumis Kacang Panjang x1 | Bala Bala x3 | Ayam Goreng Ayam Goreng Serundeng x3,order_Sedang
+155,"Bu, sy pesan :
+1. Sop kimlo 2
+2. Nila goreng 3
+3. Cah buncis 1
+Terimakasih",True,True,False,3,4,3,3,False,Sop Kimlo x2 | Nila Goreng x3 | Cah Buncis x1,Sy Pesan x1 | Sop Kimlo x2 | Nila Goreng x3 | Cah Buncis x1,order_Sedang
+156,"bu vika
+Salem goreng 2
+Jantung pisang 1
+Salem balado 1
+Titip bensi pas iqlima pulang, nuhun",True,True,False,3,4,3,3,False,Salem Goreng x2 | Jantung Pisang x1 | Salem Balado x1,Bu Vika x1 | Salem Goreng x2 | Jantung Pisang x1 | Salem Balado x1,order_Sulit
+157,"Bu pesan :
+Fuyunghai (3)
+Ayam goreng serundeng paha( 3)
+Jus jambu (1)
+Jus alpukat (1)
+Ma naqvi👆",True,True,False,4,4,3,2,False,Fuyunghai x3 | Ayam Goreng Serundeng x3 | Jus Jambu x1 | Jus Alpukat x1,Fuyunghai x1 | Ayam Goreng Ayam Goreng Serundeng x1 | Jus Jambu x1 | Jus Alpukat x1,order_Sulit
+158,"Tumis labu 2
+Martabak telor 2
+Semur tahu 1 porsi (isi 4)
+Perkedel kentang 3
+Antar ke Bu Grace ya teh. Sevila C8/1
+Tks",True,True,False,4,5,4,4,False,Tumis Labu x2 | Martabak Telur x2 | Semur Tahu x1 | Perkedel Kentang x3,Tumis Labu x2 | Martabak Telur x2 | Semur Tahu x1 | Perkedel Kentang x3 | Tks x1,order_Sulit
+159,Tumis terong saus tiram nya 2 porsi yaa,True,True,False,1,1,0,0,False,Tumis Terong Saus Tiram x2,Tumis Terong Saus Tiram Nya 2 Porsi Yaa x1,order_Mudah
+160,"Pesannya
+. Balado tongkol  2
+. Cah jamur
+. Cah sawi
+. Soto ayam   2
+. Mendoan     6",True,True,False,5,5,5,5,True,Balado Tongkol x2 | Cah Jamur x1 | Cah Sawi x1 | Soto Ayam x2 | Mendoan x6,Balado Tongkol x2 | Cah Jamur x1 | Cah Sawi x1 | Soto Ayam x2 | Mendoan x6,order_Sulit
+161,Kalo masih mau ya nasi liwetnya 2,True,True,False,1,1,0,0,False,Nasi Liwet x2,Kalo Masih Mau Ya Nasi Liwetnya x2,order_Mudah
+163,"Mamiiq Order ya :
+- Opor ayam paha bawah 2 + paha atas 1
+- Mangut patin 1 (bag.tengah)
+- Bakwan sayur 2
+- Cah kangkung 1
+Nuhun 🙏💕",True,True,False,4,5,3,3,False,Opor Ayam x3 | Mangut Patin x1 | Bakwan Sayur x2 | Cah Kangkung x1,Mamiiq Order Ya x1 | Opor Ayam 2 + x1 | Mangut Patin x1 | Bakwan Sayur x2 | Cah Kangkung x1,order_Sulit
+164,"bandeng goreng telor 2, opor ayam 2, capcay 1, perkedel  5
+Bu lita👆",True,True,False,4,4,4,4,True,Bandeng Goreng Telur x2 | Opor Ayam x2 | Capcay x1 | Perkedel x5,Bandeng Goreng Telur x2 | Opor Ayam x2 | Capcay x1 | Perkedel x5,order_Sulit
+165,"Bu masih bisa pesan?
+Ayam bakar pedas 4
+Tumis terong bulat 1
+Martabak telor 3",True,True,False,3,4,3,3,False,Ayam Bakar x4 | Tumis Terong Bulat x1 | Martabak Telur x3,Bu Masih Bisa Pesan? x1 | Ayam Bakar x4 | Tumis Terong Bulat x1 | Martabak Telur x3,order_Sulit
+166,"Beef bulgogi 2, bandeng goreng telor 2, perkedel kentang 4, tumis labu teri 1
+Bu lita👆",True,True,False,4,4,4,4,True,Beef Bulgogi x2 | Bandeng Goreng Telur x2 | Perkedel Kentang x4 | Tumis Labu Teri x1,Beef Bulgogi x2 | Bandeng Goreng Telur x2 | Perkedel Kentang x4 | Tumis Labu Teri x1,order_Sulit
+168,Punten teh.. uangnya 100rb ya.. nuhun🙏🙏,False,True,True,0,1,0,0,,,Punten Teh.. Uangnya 100Rb Ya.. Nuhun🙏🙏 x1,non_hardneg
+169,"*Melina*
+Cah ceciwis (1)
+Cumi asin saos tiram (1)
+Orek tempe (1)
+Opor tahu (1)",True,True,False,4,5,4,4,False,Cah Ceciwis x1 | Cumi Asin Saus Tiram x1 | Orek Tempe x1 | Opor Tahu x1,Melina* x1 | Cah Ceciwis x1 | Cumi Asin Saus Tiram x1 | Orek Tempe x1 | Opor Tahu x1,order_Sulit
+170,"Soto bandung 1
+Ayam penyet 2 paha
+Ayam goreng 1 paha tanpa serundeng
+Bihun goreng 2",True,True,False,4,4,3,3,False,Soto Bandung x1 | Ayam Penyet Cabe Ijo x2 | Ayam Goreng x1 | Bihun Goreng x2,Soto Bandung x1 | Ayam Penyet Cabe Ijo x2 | Ayam Goreng 1 Tanpa Ayam Goreng Serundeng x1 | Bihun Goreng x2,order_Sulit
+171,"Ayam lada hitam 3
+Orak arik tahu 2
+Tahu isi pedas 5
+Perkedel jagung 5
+Sop kimlo",True,True,False,5,5,5,5,True,Ayam Lada Hitam x3 | Orak Arik Tahu x2 | Tahu Isi x5 | Perkedel Jagung x5 | Sop Kimlo x1,Ayam Lada Hitam x3 | Orak Arik Tahu x2 | Tahu Isi x5 | Perkedel Jagung x5 | Sop Kimlo x1,order_Sulit
+172,"Tumis daun singkong 1
+Kembung bakar 1
+Ayam bakar padang 2",True,True,False,3,3,3,3,True,Tumis Daun Singkong x1 | Kembung Bakar x1 | Ayam Bakar Padang x2,Tumis Daun Singkong x1 | Kembung Bakar x1 | Ayam Bakar Padang x2,order_Sedang
+173,"*Melina*
+Cap cay (1)
+Bandeng goreng telor (2)
+Ayam penyet cabe ijo (paha 2)",True,True,False,3,4,3,1,False,Capcay x1 | Bandeng Goreng Telur x2 | Ayam Penyet Cabe Ijo x2,Melina* x1 | Capcay x1 | Bandeng Goreng Telur x1 | Ayam Penyet Cabe Ijo x1,order_Sulit
+175,"*Melina*
+Soto ayam (1)
+Perkedel kentang (3)
+Kembung bakar kecap (2)",True,True,False,3,4,3,1,False,Soto Ayam x1 | Perkedel Kentang x3 | Kembung Bakar Kecap x2,Melina* x1 | Soto Ayam x1 | Perkedel Kentang x1 | Kembung Bakar Kecap x1,order_Sulit
+176,"*Melina*
+A. Antar ke Rumah
+Nasi putih 2
+Sop kimlo (1)
+Balado kembung (1)
+Opor tahu (1)
+B. Grab ke RS
+Nasi putih (2)
+Tumis sawi tahu (1)
+Balado terong (1)
+Ayam rica (1)
+Ayam bakar madu (paha 2)",True,True,False,9,12,9,7,False,Nasi Putih x2 | Sop Kimlo x1 | Balado Kembung x1 | Opor Tahu x1 | Nasi Putih x2 | Tumis Sawi Tahu x1 | Balado Terong x1 | Ayam Rica-Rica x1 | Ayam Bakar Madu x2,Melina* x1 | A. Antar Ke Rumah x1 | Nasi Putih x2 | Sop Kimlo x1 | Balado Kembung x1 | Opor Tahu x1 | B. Grab Ke Rs x1 | Nasi Putih x1 | Tumis Sawi Tahu x1 | Balado Terong x1 | Ayam Rica-Rica x1 | Ayam Bakar Madu x1,order_Sulit
+177,"Ayam grg serundeng 2
+Martabak telor 4
+Perkedel 4
+Cah buncis 1",True,True,False,4,4,3,3,False,Ayam Goreng Serundeng x2 | Martabak Telur x4 | Perkedel x4 | Cah Buncis x1,Ayam Goreng Ayam Goreng Serundeng x2 | Martabak Telur x4 | Perkedel x4 | Cah Buncis x1,order_Sulit
+178,"Pindang bandeng 1 (sambel pisah), bawal bakar 1, cah kangkung 1, ayam bakar pedas 3 (dada), opor telor 1
+Bu lita👆",True,True,False,5,5,5,5,True,Pindang Bandeng x1 | Bawal Bakar x1 | Cah Kangkung x1 | Ayam Bakar x3 | Opor Telur x1,Pindang Bandeng x1 | Bawal Bakar x1 | Cah Kangkung x1 | Ayam Bakar x3 | Opor Telur x1,order_Sulit
+179,"Nasi 2
+Semur jemgkol 1
+Ayam garang asem DADA 1
+Opor ayam paha bawah 2
+Balado telur 1
+Anter ke warung ya🙏🏼",True,True,False,5,6,5,5,False,Nasi x2 | Semur Jengkol x1 | Ayam Garang Asem x1 | Opor Ayam x2 | Balado Telur x1,Nasi x2 | Semur Jemgkol x1 | Ayam Garang Asem x1 | Opor Ayam x2 | Balado Telur x1 | Anter Ke Warung Ya🙏🏼 x1,order_Sulit
+180,Makasiii maiq 🥰🥰,False,True,False,0,1,0,0,,,Makasiii Maiq 🥰🥰 x1,non_basabasi
+181,"Soto betawi
+Cah jamur",False,True,False,0,2,0,0,,,Soto Betawi x1 | Cah Jamur x1,non_basabasi
+182,Ayam kalio msh ada?,False,True,False,0,1,0,0,,,Ayam Kalio Msh Ada? x1,non_basabasi
+183,ok gpp yg ada aja buu🙏,False,True,False,0,1,0,0,,,Ok Gpp Yg Ada Aja Buu🙏 x1,non_basabasi
+184,"Jus naga 1
+Jus alpukat 1",True,True,False,2,2,2,2,True,Jus Naga x1 | Jus Alpukat x1,Jus Naga x1 | Jus Alpukat x1,order_Sedang
+185,"Teh punten tambah opor ayam dada 2, bobor daun singkong 1
+Tambahan bu lita👆",True,True,False,2,2,1,1,False,Opor Ayam x2 | Bobor Daun Singkong x1,Teh Punten Tambah Opor Ayam x2 | Bobor Daun Singkong x1,order_Sulit
+186,"Izin bantu share,barangkali ada yg berminat 🙏",False,True,False,0,2,0,0,,,Izin Bantu Share x1 | Barangkali Ada Yg Berminat 🙏 x1,non_basabasi
+187,"*Melina - MBR F9/33*
+Kembung bakar Padang (2)
+Tumis daun singkong (1)
+Perkedel kentang (2)",True,True,False,3,4,3,1,False,Kembung Bakar Padang x2 | Tumis Daun Singkong x1 | Perkedel Kentang x2,Melina - Mbr F9/33* x1 | Kembung Bakar Padang x1 | Tumis Daun Singkong x1 | Perkedel Kentang x1,order_Sulit
+188,Mba ini maksudnya telornya 2 ya bukan 2 porsi,False,True,True,0,1,0,0,,,Mba Ini Maksudnya Telornya 2 Ya Bukan x2,non_hardneg
+190,"Sop kimlo 2, perkedel 2",True,True,False,2,2,2,2,True,Sop Kimlo x2 | Perkedel x2,Sop Kimlo x2 | Perkedel x2,order_Sedang
+191,"Pesan
+1. Ayam sadas 2
+2. Lele goreng 3",True,True,False,2,2,2,2,True,Ayam Sadas x2 | Lele Goreng x3,Ayam Sadas x2 | Lele Goreng x3,order_Sedang
+192,"Bu, pesan :
+1. Sayur asem 1
+2. Tahu isi 2
+3. Nasi+tumis kacang pnjng+salem balado 2bks
+Terimakasih",True,True,False,3,3,2,2,False,Sayur Asem x1 | Tahu Isi x2 | Nasi + Tumis Kacang Panjang + Salem Balado x2,Sayur Asem x1 | Tahu Isi x2 | Nasi+Tumis Kacang Pnjng+Salem Balado x2,order_Sedang
+194,"Sop bakso 1
+Opor ayam paha 1
+Gepuk daging 1",True,True,False,3,3,3,3,True,Sop Bakso x1 | Opor Ayam x1 | Gepuk Daging x1,Sop Bakso x1 | Opor Ayam x1 | Gepuk Daging x1,order_Sulit
+195,"ayam gule padang 4 (paha bawah 2, dada 2), pepes tahu 4, telor gule 3, jamur Enoki 1
+Bu lita👆",True,True,False,4,4,4,4,True,Ayam Gule Padang x4 | Pepes Tahu x4 | Telur Gule x3 | Jamur Enoki x1,Ayam Gule Padang x4 | Pepes Tahu x4 | Telur Gule x3 | Jamur Enoki x1,order_Sulit
+196,"#Sop bakso 1
+#Tumis toge tahu 1
+#Martbak telor 3",True,True,False,3,3,3,3,True,Sop Bakso x1 | Tumis Toge Tahu x1 | Martabak Telur x3,#Sop Bakso x1 | #Tumis Toge Tahu x1 | #Martbak Telur x3,order_Sedang
+198,"Pesmol 1
+Ayam serundeng 1
+Perkedel 3
+Bakwan jagung 4
+Cah jamur jagung 1",True,True,False,5,5,5,5,True,Pesmol x1 | Ayam Goreng Serundeng x1 | Perkedel x3 | Bakwan Jagung x4 | Cah Jamur Jagung x1,Pesmol x1 | Ayam Goreng Serundeng x1 | Perkedel x3 | Bakwan Jagung x4 | Cah Jamur Jagung x1,order_Sulit
+200,"opor ayam 4 (paha bawah 2, dada daging 2), acar kuning 1, bawan jagung, tumus tongkol 1
+Bu lita👆",True,True,False,4,4,4,4,True,Opor Ayam x4 | Acar Kuning x1 | Bakwan Jagung x1 | Tumis Tongkol x1,Opor Ayam x4 | Acar Kuning x1 | Bawan Jagung x1 | Tumus Tongkol x1,order_Sulit
+201,"Pesan
+Beef teriyaki
+Ayam bakar madu  3 (dua dada, satu paha atas)
+Perkedel kentang 2",True,True,False,3,3,3,3,True,Beef Teriyaki x1 | Ayam Bakar Madu x3 | Perkedel Kentang x2,Beef Teriyaki x1 | Ayam Bakar Madu x3 | Perkedel Kentang x2,order_Sulit
+203,"Assalamualaikum
+Mbak pesan..
+Opor Ayam Dada 1
+Perkedel kentang 2
+Jam 1 ya teh di bensi ...
+Bunda syifa
+Bunda syifa👆",True,True,False,2,5,2,2,False,Opor Ayam x1 | Perkedel Kentang x2,Mbak Pesan.. x1 | Opor Ayam x1 | Perkedel Kentang x2 | Jam 1 Ya Teh Di Bensi ... x1 | Bunda Syifa x1,order_Sulit
+204,"Sop ayam 2
+Bakwan 5 plus rawit
+Pndang bandeng 2
+Kerupuk putih 2 bks",True,True,False,4,4,3,3,False,Sop Ayam x2 | Bakwan x5 | Pindang Bandeng x2 | Kerupuk Putih x2,Sop Ayam x2 | Bakwan 5 Plus Rawit x1 | Pndang Bandeng x2 | Kerupuk Putih x2,order_Sulit
+205,"Pesan
+. Kembung balado 2
+. Buntil   2
+. Ayam cabe ijo dada 2
+. Lodeh  1
+. Tumis terong  2
+. Mendoan   6",True,True,False,6,6,6,6,True,Kembung Balado x2 | Buntil x2 | Ayam Cabe Ijo x2 | Lodeh x1 | Tumis Terong x2 | Mendoan x6,Kembung Balado x2 | Buntil x2 | Ayam Cabe Ijo x2 | Lodeh x1 | Tumis Terong x2 | Mendoan x6,order_Sulit
+206,"bu mau ayam lada hitam 3 kuah banyk, ayam goreng 3, capcay nuhun",True,True,False,3,3,1,1,False,Ayam Lada Hitam x3 | Ayam Goreng x3 | Capcay x1,Bu Mau Ayam Lada Hitam 3 Banyk x1 | Ayam Goreng x3 | Capcay Nuhun x1,order_Sulit
+207,"Bu pesan balado kembung 1, bihun goreng 1, bakwan jagung 1",True,True,False,3,3,3,3,True,Balado Kembung x1 | Bihun Goreng x1 | Bakwan Jagung x1,Balado Kembung x1 | Bihun Goreng x1 | Bakwan Jagung x1,order_Sedang
+208,mau ayam gongso 2 dada,True,True,False,1,1,0,0,False,Ayam Gongso x2,Mau Ayam Gongso x2,order_Sedang
+210,Te ayam goreng yg kemaren pesen di goreng aja yaa smuah nuhun,False,True,True,0,1,0,0,,,Te Ayam Goreng Yg Kemaren Pesen Di Goreng Aja Yaa Smuah Nuhun x1,non_hardneg
+211,"Innaalillaahi wainnaailaihi raajiuun Semoga almarhumah husnul khatimah, anak2 dan keluarga yg ditinggalkan diberi kesabaran dan ketabahan, Aamiin 🤲🤲",False,True,False,0,3,0,0,,,Innaalillaahi Wainnaailaihi Raajiuun Semoga Almarhumah Husnul Khatimah x1 | Anak2 Dan Keluarga Yg Ditinggalkan Diberi Kesabaran Dan Ketabahan x1 | Aamiin 🤲🤲 x1,non_basabasi
+212,"Pesan
+Sopiga 1
+Ayam lada hitam 1
+Tolong antar kerumah siang ya teh, digantung dipagar. Nanti ditrf. Nuhun🙏🏻",True,True,False,2,4,1,1,False,Sop Iga x1 | Ayam Lada Hitam x1,Sopiga x1 | Ayam Lada Hitam x1 | Tolong Antar Kerumah Siang Ya Teh x1 | Di. Nanti Ditrf. Nuhun🙏🏻 x1,order_Sulit
+213,"Ayam rica² (1)
+Ayam bakar madu paha (3)
+Bakwan jagung (3)
+Semur tahu (1)
+Tumis kacang panjang (1)
+Ma naqvi👆",True,True,False,5,5,5,3,False,Ayam Rica-Rica x1 | Ayam Bakar Madu x3 | Bakwan Jagung x3 | Semur Tahu x1 | Tumis Kacang Panjang x1,Ayam Rica-Rica x1 | Ayam Bakar Madu x1 | Bakwan Jagung x1 | Semur Tahu x1 | Tumis Kacang Panjang x1,order_Sulit
+214,"mau pindang telor, ayam grng 3,nila goreng 2, semur 3 , ayam  nuhun",True,True,False,4,5,3,3,False,Pindang Telur x1 | Ayam Goreng x3 | Nila Goreng x2 | Semur Ayam x3,Mau Pindang Telur x1 | Ayam Grng x3 | Nila Goreng x2 | Semur x3 | Ayam Nuhun x1,order_Sedang
+215,"Pesan
+Soto ayam 2
+Tumis terong bulat 1
+Ikan asin cucut 1
+Balado ikan pakung 1",True,True,False,4,4,4,4,True,Soto Ayam x2 | Tumis Terong Bulat x1 | Ikan Asin Cucut x1 | Balado Ikan Pakang x1,Soto Ayam x2 | Tumis Terong Bulat x1 | Ikan Asin Cucut x1 | Balado Ikan Pakung x1,order_Sulit
+216,"Cumi asin saos tiram 1
+Tumis daun paya 1
+tempe mendoan 2
+perkedel kentang 2",True,True,False,4,4,4,4,True,Cumi Asin Saus Tiram x1 | Tumis Daun Paya x1 | Tempe Mendoan x2 | Perkedel Kentang x2,Cumi Asin Saus Tiram x1 | Tumis Daun Paya x1 | Tempe Mendoan x2 | Perkedel Kentang x2,order_Sulit
+217,"Bu mau
+Kembung bakar padang 2
+Tahu isi 4",True,True,False,2,3,2,2,False,Kembung Bakar Padang x2 | Tahu Isi x4,Bu Mau x1 | Kembung Bakar Padang x2 | Tahu Isi x4,order_Sedang
+219,"Soto ayam 1, Kuah pisah
+Capcay
+Martabak 2
+Perkedel 2",True,True,False,4,4,4,4,True,Soto Ayam x1 | Capcay x1 | Martabak x2 | Perkedel x2,Soto Ayam x1 | Capcay x1 | Martabak x2 | Perkedel x2,order_Sulit
+220,"Ayam grg serundeng 2
+Tahu isi 4
+Sop ayam 1",True,True,False,3,3,2,2,False,Ayam Goreng Serundeng x2 | Tahu Isi x4 | Sop Ayam x1,Ayam Goreng Ayam Goreng Serundeng x2 | Tahu Isi x4 | Sop Ayam x1,order_Sedang
+221,"Bu, pesan :
+1. Beef teriyaki 1
+2. Semur telur 1 pack
+3. Soto ayam 1
+4. Martabak 3
+5. Nasi+tumis pare+telur 2bks
+Terimakasih",True,True,False,5,5,3,3,False,Beef Teriyaki x1 | Semur Telur x1 | Soto Ayam x1 | Martabak x3 | Nasi + Tumis Pare + Telur x2,Beef Teriyaki x1 | Semur Telur 1 Pack x1 | Soto Ayam x1 | Martabak x3 | Nasi+Tumis Pare+Telur x2,order_Sulit
+222,"Cah toge tahu 1
+Martabak bihun 4
+Dadar telor 2",True,True,False,3,3,2,2,False,Cah Toge Tahu x1 | Martabak Bihun x4 | Dadar Telur x2,Cah Toge Tahu x1 | Martabak Bihun x4 | R Telur x2,order_Sulit
+223,"Martabak telor (4)
+Cah ceciwis (1)
+Teh, tolong antar ke Bu Grace, Sevila C8/1.tks",True,True,False,2,5,2,1,False,Martabak Telur x4 | Cah Ceciwis x1,Martabak Telur x1 | Cah Ceciwis x1 | Teh x1 | Tolong Antar Ke Bu Grace x1 | Sevila C8/1.Tks x1,order_Sulit
+225,"Pesan
+Udang saos padang 1
+Ayam penyet cabe ijo 1
+Opor ayam 2
+Daun singkong 1
+Martabak telur 5",True,True,False,5,5,5,5,True,Udang Saus Padang x1 | Ayam Penyet Cabe Ijo x1 | Opor Ayam x2 | Daun Singkong x1 | Martabak Telur x5,Udang Saus Padang x1 | Ayam Penyet Cabe Ijo x1 | Opor Ayam x2 | Daun Singkong x1 | Martabak Telur x5,order_Sulit
+226,"Order ya mamiiq :
+- Sop kimplo 2
+- Bakwan jagung 4
+- Ayam gongso 3 (paha atas n ph bwh)",True,True,False,3,4,3,3,False,Sop Kimlo x2 | Bakwan Jagung x4 | Ayam Gongso x3,Ya Mamiiq x1 | Sop Kimplo x2 | Bakwan Jagung x4 | Ayam Gongso x3,order_Sulit
+228,"*Melina*
+1. Cah jamur jagung
+2. Balado telur (3)
+3. Ayam rica-rica (1)
+4. Martabak telur (2)",True,True,False,4,5,4,2,False,Cah Jamur Jagung x1 | Balado Telur x3 | Ayam Rica-Rica x1 | Martabak Telur x2,Melina* x1 | Cah Jamur Jagung x1 | Balado Telur x1 | Ayam Rica-Rica x1 | Martabak Telur x1,order_Sulit
+230,"Pesan
+Soto Betawi 2
+Ayam lada hitam 2
+Tumis terong bulat 2
+Jus mangga 2",True,True,False,4,4,4,4,True,Soto Betawi x2 | Ayam Lada Hitam x2 | Tumis Terong Bulat x2 | Jus Mangga x2,Soto Betawi x2 | Ayam Lada Hitam x2 | Tumis Terong Bulat x2 | Jus Mangga x2,order_Sulit
+231,"Pesen
+Pepes ayam presto paha@3
+Tolong digantung dipager aja teh.
+Saya trf. Nuhun",True,True,False,1,3,1,0,False,Pepes Ayam Presto x3,Pepes Ayam Presto @3 x1 | Tolong Di. x1 | Saya Trf. Nuhun x1,order_Sulit
+232,"Pesan
+Cumi saos tiram 2",True,True,False,1,1,1,1,True,Cumi Saus Tiram x2,Cumi Saus Tiram x2,order_Mudah
+234,"Bu mau
+Soto ayam 1
+Perkedel kentang 3
+Ayam bakar padang 2",True,True,False,3,4,3,3,False,Soto Ayam x1 | Perkedel Kentang x3 | Ayam Bakar Padang x2,Bu Mau x1 | Soto Ayam x1 | Perkedel Kentang x3 | Ayam Bakar Padang x2,order_Sedang
+235,Nuhun,False,False,False,0,0,0,0,,,,non_basabasi
+238,"Bu pesan
+. Sop kimlo   3
+. Balado terong   1
+. Buntil talas     2
+. Tempe mendoan  6",True,True,False,4,4,4,4,True,Sop Kimlo x3 | Balado Terong x1 | Buntil Talas x2 | Tempe Mendoan x6,Sop Kimlo x3 | Balado Terong x1 | Buntil Talas x2 | Tempe Mendoan x6,order_Sulit
+239,opor tahu nya minta dua porsie di pisa yaa,False,True,False,0,1,0,0,,,Opor Tahu Nya Minta Dua Porsie Di Pisa Yaa x1,non_basabasi
+240,"Ikan pari asap 5
+Ayam goreng 2 paha
+Balado telor 1 porsi
+Bakwan 5",True,True,False,4,4,4,4,True,Ikan Pari Asap x5 | Ayam Goreng x2 | Balado Telur x1 | Bakwan x5,Ikan Pari Asap x5 | Ayam Goreng x2 | Balado Telur x1 | Bakwan x5,order_Sulit
+241,"Pepes tahu (2)
+Opor tahu (1)
+Perkedel kentang (3)
+Ayam bakar padang paha (3)
+Ma naqvi👆",True,True,False,4,4,4,1,False,Pepes Tahu x2 | Opor Tahu x1 | Perkedel Kentang x3 | Ayam Bakar Padang x3,Pepes Tahu x1 | Opor Tahu x1 | Perkedel Kentang x1 | Ayam Bakar Padang x1,order_Sulit
+242,"Bu mau
+Sop kimlo 1
+Perkedel kentang 3
+Nanti d titip pak satpam yaa, uang ny d Tf, makasih..",True,True,False,2,5,2,2,False,Sop Kimlo x1 | Perkedel Kentang x3,Bu Mau x1 | Sop Kimlo x1 | Perkedel Kentang x3 | Nanti D x1 | Uang Ny D Tf x1,order_Sulit
+243,"Pesen:
+Opor tahu 1 porsi
+Ulukutek leunca 1
+Gepuk daging 1
+Cah genjer 1",True,True,False,4,4,4,4,True,Opor Tahu x1 | Ulukutek Leunca x1 | Gepuk Daging x1 | Cah Genjer x1,Opor Tahu x1 | Ulukutek Leunca x1 | Gepuk Daging x1 | Cah Genjer x1,order_Sulit
+244,Pake DC nih ???,False,True,False,0,1,0,0,,,Pake Dc Nih ??? x1,non_basabasi
+245,"Nasi ramesnya 1 ya ibu
+Bu anna sevila👆",True,True,False,1,1,0,0,False,Nasi Rames x1,Nasi Ramesnya 1 Ya Ibu x1,order_Sulit
+246,"Wa'alaikumussalam..
+Ok mamiq 👌",False,True,False,0,2,0,0,,,Wa'Alaikumussalam.. x1 | Ok Mamiq 👌 x1,non_basabasi
+249,"Sop ayam
+Tumis terong
+Perkedel 2",True,True,False,3,3,3,3,True,Sop Ayam x1 | Tumis Terong x1 | Perkedel x2,Sop Ayam x1 | Tumis Terong x1 | Perkedel x2,order_Sedang
+250,te bisa di anter jam 11,False,True,False,0,1,0,0,,,Te Bisa Di Anter Jam x11,non_basabasi
+255,"Ayam penyet 5 paha
+Sop kimlo 1
+Bobor daun singkong 1",True,True,False,3,3,3,3,True,Ayam Penyet Cabe Ijo x5 | Sop Kimlo x1 | Bobor Daun Singkong x1,Ayam Penyet Cabe Ijo x5 | Sop Kimlo x1 | Bobor Daun Singkong x1,order_Sulit
+256,"Bu, pesan :
+1. Sop Kimlo 2
+2. Bandeng telor 2
+3. Nasi+tumis terong+bakwan 2 bks
+4. Jus alpukat 3
+Terimakasih",True,True,False,4,4,3,3,False,Sop Kimlo x2 | Bandeng Telur x2 | Nasi + Tumis Terong + Bakwan x2 | Jus Alpukat x3,Sop Kimlo x2 | Bandeng Telur x2 | Nasi+Tumis Terong+Bakwan x2 | Jus Alpukat x3,order_Sulit
+258,"Pesan
+Pepes ayam presto paha 4
+Sambal goreng ati 1
+Jus mangga 2
+Diambil sore",True,True,False,3,3,3,3,True,Pepes Ayam Presto x4 | Sambal Goreng Ati x1 | Jus Mangga x2,Pepes Ayam Presto x4 | Sambal Goreng Ati x1 | Jus Mangga x2,order_Sulit
+259,"Nila bakar 2
+Nila goreng 2
+Ayam bakar padang 4
+Orek tempe
+Cah keciwis
+Rendang jengkol
+Sambal
+Kerupuk 2 bks",True,True,False,8,8,8,8,True,Nila Bakar x2 | Nila Goreng x2 | Ayam Bakar Padang x4 | Orek Tempe x1 | Cah Keciwis x1 | Rendang Jengkol x1 | Sambal x1 | Kerupuk x2,Nila Bakar x2 | Nila Goreng x2 | Ayam Bakar Padang x4 | Orek Tempe x1 | Cah Keciwis x1 | Rendang Jengkol x1 | Sambal x1 | Kerupuk x2,order_Sulit
+261,"Cak brokoli bakso
+Ayam goreng serundeng 3
+Bakwan jagung 4",True,True,False,3,3,2,2,False,Cah Brokoli Bakso x1 | Ayam Goreng Serundeng x3 | Bakwan Jagung x4,Cak Brokoli Bakso x1 | Ayam Goreng Ayam Goreng Serundeng x3 | Bakwan Jagung x4,order_Sedang
+262,ok gpp yg ada aja te,False,True,False,0,1,0,0,,,Ok Gpp Yg Ada Aja Te x1,non_basabasi
+263,Mam Baiq sy mau Nasi liwet komplit 3,True,True,False,1,1,0,0,False,Nasi Liwet Komplit x3,Mam Baiq Sy Mau Nasi Liwet Komplit x3,order_Mudah
+264,Insyaallah kl diambil ke rumah jam 6 sdh bisa diambil,False,True,True,0,1,0,0,,,Insyaallah Kl x1,non_hardneg
+265,"Dadar telor 2
+Tumis pare 1",True,True,False,2,2,1,1,False,Dadar Telur x2 | Tumis Pare x1,R Telur x2 | Tumis Pare x1,order_Sulit
+266,"cah toge 2, bening bayam 1, nila bakar 1, orek tempe 1
+Bu lita👆",True,True,False,4,4,4,4,True,Cah Toge x2 | Bening Bayam x1 | Nila Bakar x1 | Orek Tempe x1,Cah Toge x2 | Bening Bayam x1 | Nila Bakar x1 | Orek Tempe x1,order_Sulit
+267,Kembung bakar 2,True,True,False,1,1,1,1,True,Kembung Bakar x2,Kembung Bakar x2,order_Mudah
+268,"Jamur krispi 1, capcay 1, orek tempe 1, opor 2
+Bu lita👆",True,True,False,4,4,4,4,True,Jamur Krispi x1 | Capcay x1 | Orek Tempe x1 | Opor x2,Jamur Krispi x1 | Capcay x1 | Orek Tempe x1 | Opor x2,order_Sulit
+269,"Pesan
+Tumis daun paya 1
+Opor tahu 1
+Perkadel
+Ayam gongso 2",True,True,False,4,4,4,4,True,Tumis Daun Paya x1 | Opor Tahu x1 | Perkedel x1 | Ayam Gongso x2,Tumis Daun Paya x1 | Opor Tahu x1 | Perkedel x1 | Ayam Gongso x2,order_Sulit
+270,"Sayur kerecek tahu 1
+Tumis pare 1",True,True,False,2,2,2,2,True,Sayur Krecek Tahu x1 | Tumis Pare x1,Sayur Kerecek Tahu x1 | Tumis Pare x1,order_Sedang
+272,"Bu, pesan :
+1. Bandeng goreng 1
+2. Cumi asin 2
+3. Opor ayam 3 (paha bawah dan sayap)
+4. Martabak 4
+5. Jus alpukat tanpa susu 2
+6. Jus sirsak tanpa susu 2
+Terimakasih",True,True,False,6,6,4,4,False,Bandeng Goreng x1 | Cumi Asin x2 | Opor Ayam x3 | Martabak x4 | Jus Alpukat x2 | Jus Sirsak x2,Bandeng Goreng x1 | Cumi Asin x2 | Opor Ayam x3 | Martabak x4 | Jus Alpukat Tanpa Susu x2 | Jus Sirsak Tanpa Susu x2,order_Sulit
+273,"Semur 1
+Capcay 1",True,True,False,2,2,2,2,True,Semur x1 | Capcay x1,Semur x1 | Capcay x1,order_Sedang
+274,"Pesan
+Ayam kalio 3 (2 dada, 1 paha)
+Orek tempe
+Balado pindang tongkol 2",True,True,False,3,3,3,3,True,Ayam Kalio x3 | Orek Tempe x1 | Balado Pindang Tongkol x2,Ayam Kalio x3 | Orek Tempe x1 | Balado Pindang Tongkol x2,order_Sulit
+275,"Ayam opor 2
+Pesmol 1
+Sayur asem 1
+Tahu isi 4
+Perkedel kentang 4",True,True,False,5,5,5,5,True,Ayam Opor x2 | Pesmol x1 | Sayur Asem x1 | Tahu Isi x4 | Perkedel Kentang x4,Ayam Opor x2 | Pesmol x1 | Sayur Asem x1 | Tahu Isi x4 | Perkedel Kentang x4,order_Sulit
+276,"Teh mau :
+Sayur Nangka 1
+Martabak Telur 5
+Blok F 4 no 8
+Nuhun",True,True,False,2,3,2,2,False,Sayur Nangka x1 | Martabak Telur x5,Teh Mau x1 | Sayur Nangka x1 | Martabak Telur x5,order_Sulit
+277,"Pesan
+Kepala kakap 1
+Ikan kerapu 2
+Cah sawi bihun 1
+Sop tetelan sapi 1",True,True,False,4,4,3,3,False,Kepala Kakap x1 | Ikan Kerapu x2 | Cah Sawi Bihun x1 | Sop Tetelan Sapi x1,Kakap x1 | Ikan Kerapu x2 | Cah Sawi Bihun x1 | Sop Tetelan Sapi x1,order_Sulit
+278,Ganti sop kimlo aja,False,True,False,0,1,0,0,,,Ganti Sop Kimlo Aja x1,non_basabasi
+279,"Sambel goreng ati 1, sapo tahu 1, ayam goreng mentega 1
+Bu lita👆",True,True,False,3,3,3,3,True,Sambal Goreng Ati x1 | Sapo Tahu x1 | Ayam Goreng Mentega x1,Sambal Goreng Ati x1 | Sapo Tahu x1 | Ayam Goreng Mentega x1,order_Sulit
+280,"Pesen:
+Nila pesmol 1
+Chiken katsu 1
+Perkedel ktg 3",True,True,False,3,3,3,3,True,Nila Pesmol x1 | Chicken Katsu x1 | Perkedel Kentang x3,Nila Pesmol x1 | Chiken Katsu x1 | Perkedel Ktg x3,order_Sedang
+281,"Mba, masih ada kah",False,True,False,0,2,0,0,,,Mba x1 | Masih Ada Kah x1,non_basabasi
+282,"cah jamur 1
+ayam bakar madu paha 2
+jus mangga 1
+perkedel 4",True,True,False,4,4,4,4,True,Cah Jamur x1 | Ayam Bakar Madu x2 | Jus Mangga x1 | Perkedel x4,Cah Jamur x1 | Ayam Bakar Madu x2 | Jus Mangga x1 | Perkedel x4,order_Sulit
+283,"*Melina*
+Kembung bakar kecap (2)
+Kembung balado (2)
+Ayam bakar pedas (dada 2)",True,True,False,3,4,3,0,False,Kembung Bakar Kecap x2 | Kembung Balado x2 | Ayam Bakar x2,Melina* x1 | Kembung Bakar Kecap x1 | Kembung Balado x1 | Ayam Bakar x1,order_Sulit
+284,"Bu mau
+Ayam bk padang 1
+Semur telor 1 porsi
+Ulukutek leunca 1
+Nanti d titip pak satpam yaa.. Uang ny d tf",True,True,False,3,5,3,3,False,Ayam Bakar Padang x1 | Semur Telur x1 | Ulukutek Leunca x1,Bu Mau x1 | Ayam Bk Padang x1 | Semur Telur x1 | Ulukutek Leunca x1 | Nanti D .. Uang Ny D Tf x1,order_Sulit
+286,"Soto bandung 3, martabak telor 4, bawal jeruk purut 1
+Bu lita👆",True,True,False,3,3,3,3,True,Soto Bandung x3 | Martabak Telur x4 | Bawal Jeruk Purut x1,Soto Bandung x3 | Martabak Telur x4 | Bawal Jeruk Purut x1,order_Sulit
+287,Teh nambah cah kangkung kalo msh ada,False,True,False,0,1,0,0,,,Teh Nambah Cah Kangkung Kalo Msh Ada x1,non_basabasi
+288,"Barakallahu fiikum Pak.Afri dan Maiq. Atas kelahiran cucunya  semoga dd Aisyah Raihana Syamil
+tumbuh menjadi anak sholeh dan sholehah, penyejuk mata dan hati kedua orangtua serta membawa banyak kebahagiaan untuk keluarga. Semoga lekas pulih ya mama Bilqis 🤲🤲Amin",False,True,False,0,3,0,0,,,Barakallahu Fiikum Pak.Afri Dan Maiq. Atas Kelahiran Cucunya Semoga Dd Aisyah Raihana Syamil x1 | Tumbuh Menjadi Anak Sholeh Dan Sholehah x1 | Penyejuk Mata Dan Hati Kedua Orangtua Serta Membawa Banyak Kebahagiaan Untuk Keluarga. Semoga Lekas Pulih Ya Mama Bilqis 🤲🤲Amin x1,non_basabasi
+290,"Pesan
+Sop sosis 1
+Bandeng presto sambal matah 1
+Ayam gongso 1
+Jus mangga 2
+Diambil sore",True,True,False,4,4,4,4,True,Sop Sosis x1 | Bandeng Presto Sambal Matah x1 | Ayam Gongso x1 | Jus Mangga x2,Sop Sosis x1 | Bandeng Presto Sambal Matah x1 | Ayam Gongso x1 | Jus Mangga x2,order_Sulit
+291,"bala² 4
+opor tahu",True,True,False,2,2,2,2,True,Bakwan Udang x4 | Opor Tahu x1,Bala² x4 | Opor Tahu x1,order_Sedang
+292,"Bu mau :
+1 sambal grg krecek telor puyuh
+2 tempe mendoan (cabe rawit klo ada)
+Sambal ga usah bu
+Nuhun 🙏🏻",True,True,False,2,4,2,2,False,Sambal Goreng Krecek Telur Puyuh x1 | Tempe Mendoan x2,Bu Mau x1 | Sambal Goreng Krecek Telur Puyuh x1 | Tempe Mendoan x2 | Sambal Ga Usah Bu x1,order_Sulit
+294,"Pesan
+Manyung asap 4
+Tumis pare 1
+Mendoan 4
+Opor ayam 2",True,True,False,4,4,4,4,True,Manyung Asap x4 | Tumis Pare x1 | Mendoan x4 | Opor Ayam x2,Manyung Asap x4 | Tumis Pare x1 | Mendoan x4 | Opor Ayam x2,order_Sulit
+295,"Soto ayam 4 (pisah kuah), ayam serundeng 2 (dada), tumis buncis 1, tahu isi 4
+Bu lita👆",True,True,False,4,4,4,4,True,Soto Ayam x4 | Ayam Goreng Serundeng x2 | Tumis Buncis x1 | Tahu Isi x4,Soto Ayam x4 | Ayam Goreng Serundeng x2 | Tumis Buncis x1 | Tahu Isi x4,order_Sulit
+296,"Bu mau
+Nila pesmol 3
+Tumis pare teri 1
+Digantung di pagar",True,True,False,2,3,2,2,False,Nila Pesmol x3 | Tumis Pare Teri x1,Bu Mau x1 | Nila Pesmol x3 | Tumis Pare Teri x1,order_Sulit
+298,"*بِسْمِ اللّهِ الرَّحْمَنِ الرَّحِيْم*
+*السَّلاَمُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ*
+*Kami sekeluarga mengucapkan:*
+**TAQOBALLAHU MINA WA MINKUM*
+*_Selamat Hari Raya IDUL FITRI 1 Syawal 1447 H_*
+*_Semoga Allah SWT menerima seluruh ibadah dan shaum kita serta mendapat rahmat, hidayah serta maghfirah-Nya_dan di pertemukan lagi dgn Ramadhan tahun depan*
+*_Aamiin Ya Rabbal Alamiin_*
+*تَقَبَلَ اللهُ مِنَّا وَمِنْكُمْ *
+*آمِيّنْ آمِيّنْ آمِّيْنَ يَا رَبَّ الْعَالَمِيْن*
+*والسَّلاَمُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ*
+Yeni&Keluarga",False,True,True,0,12,0,0,,,بِسْمِ اللّهِ الرَّحْمَنِ الرَّحِيْم* x1 | السَّلاَمُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ* x1 | Kami Sekeluarga Mengucapkan:* x1 | Taqoballahu Mina Wa Minkum* x1 | _Selamat Hari Raya Idul Fitri 1 Syawal 1447 H_* x1 | _Semoga Allah Swt Menerima Seluruh Ibadah Dan Shaum Kita Serta Mendapat Rahmat x1 | Hidayah Serta Maghfirah-Nya_Dan Di Pertemukan Lagi Dgn Ramadhan Tahun Depan* x1 | _Aamiin Ya Rabbal Alamiin_* x1 | تَقَبَلَ اللهُ مِنَّا وَمِنْكُمْ * x1 | آمِيّنْ آمِيّنْ آمِّيْنَ يَا رَبَّ الْعَالَمِيْن* x1 | والسَّلاَمُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ* x1 | Yeni&Keluarga x1,non_hardneg
+301,"Mangut lele 1
+Gule singkong 1
+Tumis terong 1
+Bakwan jagung 4
+Opor ayam 2",True,True,False,5,5,5,5,True,Mangut Lele x1 | Gule Singkong x1 | Tumis Terong x1 | Bakwan Jagung x4 | Opor Ayam x2,Mangut Lele x1 | Gule Singkong x1 | Tumis Terong x1 | Bakwan Jagung x4 | Opor Ayam x2,order_Sulit
+302,"Sop tahu bakso 2
+Fuyunghai 2
+Ayam bakar madu 4
+Dori asam manis 2",True,True,False,4,4,4,4,True,Sop Tahu Bakso x2 | Fuyunghai x2 | Ayam Bakar Madu x4 | Dori Asam Manis x2,Sop Tahu Bakso x2 | Fuyunghai x2 | Ayam Bakar Madu x4 | Dori Asam Manis x2,order_Sulit
+303,"Ayam bakar 2 telor balado sama sayur itu
+Teh santi bensi👆",True,True,False,3,1,0,0,False,Ayam Bakar x2 | Telur Balado x1 | Sayur x1,Ayam Bakar 2 Telur Balado Sama Sayur Itu x1,order_Sulit
+304,"Pesanan
+1 ayam bakar madu
+1 ayam goreng serundeng
+2 martabak telor",True,True,False,3,3,2,2,False,Ayam Bakar Madu x1 | Ayam Goreng Serundeng x1 | Martabak Telur x2,Ayam Bakar Madu x1 | Ayam Goreng Ayam Goreng Serundeng x1 | Martabak Telur x2,order_Sedang
+305,"Bu mau pesan balado telor 3, lodeh 2, balado terong 1",True,True,False,3,3,3,3,True,Balado Telur x3 | Lodeh x2 | Balado Terong x1,Balado Telur x3 | Lodeh x2 | Balado Terong x1,order_Sedang
+306,"Klo msh mau :
+- Sayur tahu krecek
+- Ayam penyet cb ijo (paha atas 1 + paha bawah 1)
+- Ayam bkr pedas paha 1
+bu juli👆",True,True,False,3,4,3,2,False,Sayur Tahu Krecek x1 | Ayam Penyet Cabe Ijo x2 | Ayam Bakar x1,Klo Msh Mau x1 | Sayur Tahu Krecek x1 | Ayam Penyet Cabe Ijo x1 | Ayam Bakar x1,order_Sulit
+308,"Bu pesan bihun goreng 1, opor tahu 1, perkedel kentang 2",True,True,False,3,3,3,3,True,Bihun Goreng x1 | Opor Tahu x1 | Perkedel Kentang x2,Bihun Goreng x1 | Opor Tahu x1 | Perkedel Kentang x2,order_Sedang
+309,"Bu mau
+- tumis labu siam 2
+- tongkol balado 3
+- ayam bakar madu 2,
+Nanti d titip pak satpam yaa..",True,True,False,3,5,3,3,False,Tumis Labu Siam x2 | Tongkol Balado x3 | Ayam Bakar Madu x2,Bu Mau x1 | Tumis Labu Siam x2 | Tongkol Balado x3 | Ayam Bakar Madu x2 | Nanti D .. x1,order_Sulit
+312,ko di menu ga di tulis te 🤭😁,False,True,False,0,1,0,0,,,Ko Di Menu Ga Di Tulis Te 🤭😁 x1,non_basabasi
+313,"Pesan:
+Kembung bakar pedas 2
+Nuhun🙏",True,True,False,1,1,1,1,True,Kembung Bakar x2,Kembung Bakar x2,order_Sulit
+315,Saya japri ya,False,True,False,0,1,0,0,,,Saya Japri Ya x1,non_basabasi
+316,Bu tambah opor tahu 10 rb 🙏,True,True,False,1,1,0,0,False,Opor Tahu x1,Opor Tahu 10 Rb 🙏 x1,order_Sedang
+317,"Bu mau
+Tumis kol udang 2
+Ulukutek leunca 1
+Balado ikan Salem 2",True,True,False,3,4,3,3,False,Tumis Kol Udang x2 | Ulukutek Leunca x1 | Balado Ikan Salem x2,Bu Mau x1 | Tumis Kol Udang x2 | Ulukutek Leunca x1 | Balado Ikan Salem x2,order_Sedang
+318,"Bu pesan :
+Balado telor 10k
+Opor tahu 10k
+tumis sawi bihun 10k
+Nuhun 🙏🏻",True,True,False,3,3,2,2,False,Balado Telur x1 | Opor Tahu x1 | Tumis Sawi Bihun x1,Balado Telur 10K x1 | Opor Tahu 10K x1 | Tumis Sawi Bihun 10K x1,order_Sulit
+319,Opor ayam dada 2,True,True,False,1,1,1,1,True,Opor Ayam x2,Opor Ayam x2,order_Sulit
+320,"mau perkedel 4
+sop kimlo 1
+sayur tahu krecek 1
+bisa d antar skr ibu ?",True,True,False,3,4,2,2,False,Perkedel x4 | Sop Kimlo x1 | Sayur Tahu Krecek x1,Mau Perkedel x4 | Sop Kimlo x1 | Sayur Tahu Krecek x1 | Bisa D Antar Skr Ibu ? x1,order_Sulit
+321,O iya gpp teh,False,True,False,0,1,0,0,,,O Iya Gpp Teh x1,non_basabasi
+322,Mau ya kalau ada nanti diambil sama pergedel 1,True,True,False,2,1,0,0,False,Dori Asam Manis x1 | Perkedel x1,Mau Ya Kalau Ada Nanti x1,order_Sulit
+323,"Bu, pesan :
+1. Rendang 4
+2. Tumis terong 1
+3. Perkedel 4
+Terimakasih",True,True,False,3,3,3,3,True,Rendang x4 | Tumis Terong x1 | Perkedel x4,Rendang x4 | Tumis Terong x1 | Perkedel x4,order_Sedang
+324,"sop tetelan
+capcay
+balado terong
+tempe mendoan 5",True,True,False,4,4,4,4,True,Sop Tetelan x1 | Capcay x1 | Balado Terong x1 | Tempe Mendoan x5,Sop Tetelan x1 | Capcay x1 | Balado Terong x1 | Tempe Mendoan x5,order_Sulit
+325,"Pesan
+Balado kembung 1
+Cumi asin saos tiram 3",True,True,False,2,2,2,2,True,Balado Kembung x1 | Cumi Asin Saus Tiram x3,Balado Kembung x1 | Cumi Asin Saus Tiram x3,order_Sedang
+327,"Teh mau soto ayam 3 (pisah kuah), orek tempe 1, martabak telor 6
+Bu lita👆",True,True,False,3,3,2,2,False,Soto Ayam x3 | Orek Tempe x1 | Martabak Telur x6,Teh Mau Soto Ayam x3 | Orek Tempe x1 | Martabak Telur x6,order_Sulit
+329,terimakasih ..,False,False,False,0,0,0,0,,,,non_basabasi
+330,"Ayam rica paha 4
+Balado telor 1 porsi",True,True,False,2,2,2,2,True,Ayam Rica-Rica x4 | Balado Telur x1,Ayam Rica-Rica x4 | Balado Telur x1,order_Sulit
+331,"Bawan jagung 4, ayam serundeng 2 (paha atas), cah brokoli 1, balado ati ampela 1
+Bu lita👆",True,True,False,4,4,4,4,True,Bakwan Jagung x4 | Ayam Goreng Serundeng x2 | Cah Brokoli x1 | Balado Ati Ampela x1,Bawan Jagung x4 | Ayam Goreng Serundeng x2 | Cah Brokoli x1 | Balado Ati Ampela x1,order_Sulit
+332,"Cumi asin 1
+Gepuk 3
+Capcay 1
+tlg digantung di pagar🙏",True,True,False,3,4,3,3,False,Cumi Asin x1 | Gepuk x3 | Capcay x1,Cumi Asin x1 | Gepuk x3 | Capcay x1 | Tlg Di🙏 x1,order_Sulit
+333,"Rendang 2, ayam goreng krispi 2, tumis pare rebon 1
+Bu lita👆",True,True,False,3,3,3,3,True,Rendang x2 | Ayam Goreng Krispi x2 | Tumis Pare Rebon x1,Rendang x2 | Ayam Goreng Krispi x2 | Tumis Pare Rebon x1,order_Sulit
+334,"Gepuk 4,  nila bakar 1, ayam serundeng 4 (paha bawah 2, dada daging 2)
+Bu lita👆",True,True,False,3,3,3,3,True,Gepuk x4 | Nila Bakar x1 | Ayam Goreng Serundeng x4,Gepuk x4 | Nila Bakar x1 | Ayam Goreng Serundeng x4,order_Sulit
+335,Nasgornya pedas ga bu? Bisa utk anak2?,False,True,False,0,1,0,0,,,Nasgornya Ga Bu? Bisa Utk Anak2? x1,non_basabasi
+336,"- Nila pesmol 1
+- perkedel 2
+- opor ayam 1",True,True,False,3,3,3,3,True,Nila Pesmol x1 | Perkedel x2 | Opor Ayam x1,Nila Pesmol x1 | Perkedel x2 | Opor Ayam x1,order_Sedang
+337,"Ayam goreng 4 paha
+Sop kimlo 2
+Pepes jamur 4
+Bakwan 7",True,True,False,4,4,4,4,True,Ayam Goreng x4 | Sop Kimlo x2 | Pepes Jamur x4 | Bakwan x7,Ayam Goreng x4 | Sop Kimlo x2 | Pepes Jamur x4 | Bakwan x7,order_Sulit
+338,"Ayam bakar serundeng 2
+Ayam gongso 1
+Balado telor ceplok 1porsi
+Bakwan jagung 2
+Gule daun singkong 1",True,True,False,5,5,5,5,True,Ayam Bakar Serundeng x2 | Ayam Gongso x1 | Balado Telur Ceplok x1 | Bakwan Jagung x2 | Gule Daun Singkong x1,Ayam Bakar Ayam Goreng Serundeng x2 | Ayam Gongso x1 | Balado Telur Ceplok x1 | Bakwan Jagung x2 | Gule Daun Singkong x1,order_Sulit
+339,"Bu, pesan :
+1. Dori 2
+2. Sop bakso 1
+3. Tumis ceciwis 1
+4. Jus melon (tanpa susu)
+Terimakasih",True,True,False,4,4,4,4,True,Dori x2 | Sop Bakso x1 | Tumis Ceciwis x1 | Jus Melon x1,Dori x2 | Sop Bakso x1 | Tumis Ceciwis x1 | Jus Melon x1,order_Sulit
+340,"*Melina - MBR F9/33*
+Bandeng goreng telor (2)
+Bandeng sambel ijo (2)
+Cah kangkung (1)
+Tahu isi (4)
+Oreg tempe (1)
+Chicken Katsu (2)",True,True,False,6,7,6,2,False,Bandeng Goreng Telur x2 | Bandeng Sambal Ijo x2 | Cah Kangkung x1 | Tahu Isi x4 | Orek Tempe x1 | Chicken Katsu x2,Melina - Mbr F9/33* x1 | Bandeng Goreng Telur x1 | Bandeng Sambal Ijo x1 | Cah Kangkung x1 | Tahu Isi x1 | Orek Tempe x1 | Chicken Katsu x1,order_Sulit
+341,bu tinggal apa lauknya bu 🙏,False,True,False,0,1,0,0,,,Bu Tinggal Apa Lauknya Bu 🙏 x1,non_basabasi
+343,"Balado terong
+Bala2 6 pake rawit
+Tumis daun paya
+Ayam goreng 4
+Balado telor 2",True,True,False,5,5,4,4,False,Balado Terong x1 | Bakwan Udang x6 | Tumis Daun Paya x1 | Ayam Goreng x4 | Balado Telur x2,Balado Terong x1 | Bakwan Udang 6 Pake Rawit x1 | Tumis Daun Paya x1 | Ayam Goreng x4 | Balado Telur x2,order_Sulit
+344,Okee teh nuhun..,False,True,False,0,1,0,0,,,Okee Teh Nuhun.. x1,non_basabasi
+345,"Assalamu'alaikum..
+Bu pesen, sop sosis 1, tongkol balado 3, rendang sapi 2",True,True,False,3,4,3,3,False,Sop Sosis x1 | Tongkol Balado x3 | Rendang Sapi x2,Assalamu'Alaikum.. x1 | Sop Sosis x1 | Tongkol Balado x3 | Rendang Sapi x2,order_Sedang
+349,"Tambah ini:
+Mangut Lele (1)
+Sop Kimlo (1)
+Perkedel Kentang (3)
+Ayam Bakar Madu (Paha 1)
+Bu melina👆",True,True,False,4,5,4,3,False,Mangut Lele x1 | Sop Kimlo x1 | Perkedel Kentang x3 | Ayam Bakar Madu x1,Ini x1 | Mangut Lele x1 | Sop Kimlo x1 | Perkedel Kentang x1 | Ayam Bakar Madu x1,order_Sulit
+351,"Ok gpapa, yg lain tetep pesen ya",False,True,True,0,2,0,0,,,Ok Gpapa x1 | Yg Lain Tetep Pesen Ya x1,non_hardneg
