@@ -105,11 +105,27 @@ Kelemahan utama: semua hard negative lolos; presisi item 0.712, recall 0.848 (ba
       - [x] Tahap 2 CRF (fitur: kata ±2, bentuk, angka, dalam kurung, awal/akhir baris, kamus menu/catatan/logistik
         dari regex DS, satuan, simbol `👆 * +`). [x] Tahap 3 post-processing dasar (QTY ke menu terdekat sebaris,
         jumlahkan sub-porsi di NOTE, porsi default 1, NAME atau Pengirim_Bersih).
-      - [ ] Tahap 1 classifier is_order (TF-IDF + LogReg) → non-pesanan lolos masih 10/54.
-      - [ ] Tuning c1/c2; needs_review lanjutan (anafora tanpa menu, pesan staf tanpa tag nama); rapikan paket `+`;
-        simpan model final untuk FastAPI.
+      - [x] Tahap 1 (NB6 bagian 4d, 6 Des), gating prob < 0.5 → bukan pesanan. Varian A TF-IDF saja (rencana
+        awal) TIDAK membantu: ITEM_F1 0.968, pesanan terlewat naik 6→11. Varian B TF-IDF + fitur dari CRF
+        (stacking OOF: jumlah menu CRF, ada angka, `?`, kata ralat, tanya stok, niat pesan; bobot ×3) =
+        **MODEL 1 FINAL: ITEM_F1 0.974 ± 0.012, is_order F1 0.982, non-pesanan lolos 2/54 (keduanya hard
+        negative: baris 7, 124), pesanan terlewat 6 (tidak ada yang diblokir Tahap 1 selain yang memang sudah
+        dilewatkan CRF)**. Penanda ralat/tanya dipilih dari error dev → agak optimistis.
+      - [x] Finalisasi (NB6 bagian 8, 6 Des): grid c1×c2 (5×4) → ITEM_F1 0.965–0.971, selisih < std fold →
+        tetap default c1=0.1 c2=0.1. Kode inferensi dipindah ke **`parser_crf.py`** (`ParserCRF.latih/simpan/muat/
+        parse/parse_detail`); NB6 bagian 8b meng-assert modul identik dengan notebook (tokenisasi, fitur, ke_json,
+        fitur_tambahan) untuk 279 baris dev. Model final dilatih di seluruh dev → `model/model1_crf.joblib` (289 KB).
+        `nama_menu` masih teks mentah (`Bala`, bukan `Bakwan Udang`) → normalisasi ke menu harian di FastAPI/backend.
+      - [ ] needs_review lanjutan (anafora tanpa menu, pesan staf tanpa tag nama).
       - [ ] Pengguna: jalankan NB6, tulis 3 pola error CRF.
-- [ ] Pelajaran 4: Model 2 IndoBERT (fold sama, post-processing sama).
+- [x] Pelajaran 4: Model 2 IndoBERT — `7_model_indobert.ipynb` (Colab T4, 6 Des). Token classifier + sequence
+      classifier, penanda baris `|`, post-processing & evaluator identik (impor `parser_crf`). Hasil dev 5-fold OOF:
+      NER saja 0.950 ± 0.009; **Model 2 (NER + classifier) ITEM_F1 0.954 ± 0.012**, is_order F1 0.976, HN lolos 3/14,
+      pesanan sempurna 0.853. CRF unggul +0.020 (bootstrap berpasangan CI95 [0.005, 0.035]); per baris: benar CRF saja
+      22, benar IndoBERT saja 5. Error khas IndoBERT: catatan/logistik ditandai MENU (`sambel pisah`, `kol`, `Titip
+      bensi`, `isi 4`), kata `pedas` ikut nama menu. Catatan: CRF sudah 3 putaran perbaikan berbasis error dev,
+      IndoBERT 1 kali jalan → keunggulan CRF di dev sebagian karena itu. Model final IndoBERT tersimpan di Drive
+      (`model/model2_indobert_ner`, `model/model2_indobert_cls`).
 - [ ] Pelajaran 5: evaluasi final di test (sekali) → tabel perbandingan + alasan pemilihan di README.
 - [ ] Pelajaran 6: FastAPI `POST /api/v1/parse-order` + `GET /health` + Swagger; kontrak disepakati
       dengan FS (Samuel/Jelita). Fitur generatif LLM via backend (mis. teks rekap/tagihan untuk grup WA).
