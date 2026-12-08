@@ -71,11 +71,19 @@ ae/
 
 ### Fase 2 — Integrasi Hybrid Best-of-Both-Worlds (Target Produksi CPU)
 Menggabungkan keunggulan model ringan CPU milik Fatiyya dengan post-processing & kontrak JSON produksi milik Naufal:
-1. **Sinkronisasi Split Resmi**: Tetapkan satu skema split (`dev` vs `test`) dan satu evaluator standar di `ae/production/` menggunakan `ds/Dataset_Ground_Truth_Final.csv` terbaru.
-2. **Adapter Model `stacked_crf` di `ae/production/`**:
-   - Adaptasi arsitektur **Stacking CRF** dari `ae/fatiyya/parser_crf.py` (fitur `nomor_urut`, `nempel`, `awal_isi`, `sebaris` + Stage 1 stacking) yang diperkaya fitur peran `AKUN_STAF` dan fitur anti-hard-negative dari `ae/production/src/preprocess.py`.
-   - Salurkan keluaran tag BIO-nya melalui mesin `decode_predictions_to_order()` di `ae/production/src/postprocess.py` agar tetap menghasilkan `catatan_item`, `catatan_transaksi`, `metode_antar_terdeteksi`, `daily_active_menu` snapping, `context_messages`, dan 5 alasan `needs_review`.
-   - Tambahkan dukungan `model_type == "stacked_crf"` pada `load_parser_from_dir()` di `ae/production/api/main.py`.
+1. **Sinkronisasi Split Resmi** — *split disepakati 9 Des 2026; evaluator standar belum*:
+   - **Split resmi = `ae/fatiyya/data_ner/split.csv`** (dev 279 / test 71, 5 fold di dev, group-aware, `random_state=42`). Alasan: test belum pernah dibuka, dan dibuat dari label GT terbaru. Split lama `production/` (281/69) hanya berbagi 11 baris test, testnya sudah dibuka untuk pemilihan model, dan memuat label lama baris 5, 123, 283.
+   - `ae/production/data/splits/` dibuat ulang dengan `python scripts/sync_split_resmi.py` (label dari `ds/` terbaru). `scripts/split_data.py` tidak dipakai lagi.
+   - **Konsekuensi**: semua skor & model final yang dilatih dengan split lama (termasuk `evaluation_report.json` dan `artifacts/order_parser_v1/`) tidak berlaku. IndoBERT harus dilatih ulang 5-fold dengan `cv_fold` baru sebelum dibandingkan dengan CRF. Test 71 baris dibuka **sekali** untuk tabel final.
+   - **Metrik utama = `ITEM_F1` (menu + porsi harus benar)**, dihitung dengan `ae/fatiyya/evaluasi.py` (disepakati 9 Des 2026). Metrik Naufal lain (item note F1, tx logistic F1, latensi) dilaporkan sebagai pelengkap.
+   - **Post-processing bersama = hybrid** (`src/postprocess_hybrid.py`, usulan 9 Des 2026, menunggu persetujuan Naufal): `ke_json` (Fatiyya) untuk ekstraksi item, lalu helper `src/postprocess.py` (Naufal) untuk nama pemesan, normalisasi + snap menu harian, catatan transaksi, multi-tujuan, metode antar, konteks, dan `needs_review`. Dasar: `ae/fatiyya/hasil_eksperimen/banding_postprocessing.py`.
+2. **Adapter Model `stacked_crf` di `ae/production/`** — *dibuat 9 Des 2026 (belum di-merge)*:
+   - [x] `src/models/parser_crf.py` = salinan persis `ae/fatiyya/parser_crf.py` (dijaga test). `src/models/stacked_crf.py` (`StackedCRFOrderParser`, antarmuka `predict_one`/`predict_df`/`load` sama dengan model lain).
+   - [x] Keluaran tag BIO disalurkan ke `src/postprocess_hybrid.py::decode_hybrid()` (bukan `decode_predictions_to_order()`, karena tokenizer & konvensi label CRF berbeda).
+   - [x] `model_type == "stacked_crf"` di `load_parser_from_dir()`; import model dibuat *lazy* (container CRF tidak butuh torch). Default API: `artifacts/order_parser_v1` bila ada, selain itu `artifacts/stacked_crf_v1`.
+   - [x] Artefak `artifacts/stacked_crf_v1/` (296 KB, di-commit) via `scripts/export_stacked_crf.py`; evaluasi dev via `scripts/eval_hybrid_dev.py`: **ITEM_F1 0.976 ± 0.011** (ke_json murni 0.974), is_order F1 0.982, HN lolos 2/14, nama pemesan 0.956, item note F1 0.840, tx logistic F1 0.949. Test: `tests/test_stacked_crf.py`.
+   - [ ] Fitur `AKUN_STAF` & anti-hard-negative dari `src/preprocess.py` belum ditambahkan ke CRF (perlu eksperimen 5-fold terpisah).
+   - [ ] IndoBERT memakai post-processing yang sama: latih ulang di `ae/fatiyya/data_ner/dev.jsonl` (token `parser_crf.tokenisasi`, fold resmi), lalu panggil `decode_hybrid()` dengan tag per token.
 3. **Keuntungan Deployment**: Bobot model CRF **< 1 MB** (dapat di-commit langsung tanpa LFS, bebas dependensi `torch`/`transformers` pada container CPU produksi, startup < 1 detik, latensi < 10 ms/pesan). Model IndoBERT tetap tersedia sebagai opsi *fallback* GPU melalui `ORDER_PARSER_MODEL_DIR`.
 
 ### Fase 3 — Regression Testing & Serah Terima ke Tim FS (`fs/`)
