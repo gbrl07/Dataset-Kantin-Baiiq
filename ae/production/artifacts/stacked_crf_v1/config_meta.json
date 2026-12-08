@@ -1,0 +1,18 @@
+{
+  "model_type": "stacked_crf",
+  "order_threshold": 0.5,
+  "info": {
+    "data_latih": "dev 279 baris (split.csv)",
+    "itemf1_dev_5fold": "0.974 ± 0.012",
+    "versi": "1.0.0",
+    "c1": 0.1,
+    "c2": 0.1,
+    "C": 1.0,
+    "ambang": 0.5,
+    "n_latih": 279
+  },
+  "version": "v1.0.0",
+  "sumber": "ae/fatiyya/model/model1_crf.joblib (6_model_crf.ipynb bagian 8c)",
+  "split": "ae/fatiyya/data_ner/split.csv (dev 279 baris)",
+  "post_processing": "src/postprocess_hybrid.py (ke_json + lapisan kontrak produksi)"
+}
