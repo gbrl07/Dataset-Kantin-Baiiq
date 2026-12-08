@@ -50,6 +50,12 @@ def test_preprocess_unicode_and_normalization() -> None:
     assert norm_nama_menu("ote2") == "Bakwan Udang"
     assert norm_nama_menu("bala²") == "Bakwan Udang"
     assert norm_nama_menu("prekedel") == "Perkedel"
+    # Regresi: serundeng tidak boleh terduplikasi menjadi "Ayam Goreng Ayam Goreng Serundeng"
+    for varian in ("ayam goreng serundeng", "Ayam grg serundeng", "ayam serundeng", "serundeng",
+                   "Ayam Goreng Serundeng"):
+        assert norm_nama_menu(varian) == "Ayam Goreng Serundeng", varian
+    assert norm_nama_menu("ayam bakar serundeng") == "Ayam Bakar Serundeng"
+    assert norm_nama_menu("tempe serundeng") == "Tempe Serundeng"
     assert norm_nama_menu("3. Nasi+tumis kacang pnjng+salem balado") == "Nasi + Tumis Kacang Panjang + Salem Balado"
 
     toks = tokenize_message("Pesan:\nAyam serundeng 2bks\nMBR F9/33\n20k")

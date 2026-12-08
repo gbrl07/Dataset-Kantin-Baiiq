@@ -20,7 +20,13 @@ KAMUS_NORMALISASI_MENU: list[tuple[str, str]] = [
     (r"\btelor\b", "telur"),
     (r"\bsambel\b|\bsambrl\b", "sambal"),
     (r"\bteriyak+i\b|\bteriaki\b", "teriyaki"),
-    (r"(?:ayam\s+)?serundeng\b", "ayam goreng serundeng"),
+    # 'goreng' ikut ditangkap agar "ayam goreng serundeng" tidak menjadi "ayam goreng ayam goreng serundeng";
+    # serundeng dengan olahan/bahan lain ("ayam bakar serundeng", "tempe serundeng") dibiarkan apa adanya
+    (
+        r"(?<!bakar )(?<!tempe )(?<!tahu )(?<!sapi )(?<!daging )(?<!ikan )"
+        r"\b(?:ayam\s+)?(?:goreng\s+)?serundeng\b",
+        "ayam goreng serundeng",
+    ),
     (r"(?:ayam\s+)?penyet(?:\s+cabe\s+ijo)?\b", "ayam penyet cabe ijo"),
     (r"\bkwetiau(?:\s+goreng)?\b", "kwetiau goreng spesial"),
     (r"\balupakat\b", "alpukat"),
