@@ -1,0 +1,59 @@
+tag_dari,baris_excel,lebih_baik,teks,gold,pred_ke_json,pred_naufal
+CRF,35,ke_json,"Sayur nangka
+Bala2 4
+Cumi asin",Sayur Nangka x1 | Bakwan Udang x4 | Cumi Asin x1,Sayur nangka x1 | Bala x4 | Cumi asin x1,Sayur Nangka x1 | Bala x2 | Cumi Asin x1
+CRF,142,ke_json,"Tumis sawi 1
+Ayam bakar Padang dada 1 paha 1",Tumis Sawi x1 | Ayam Bakar Padang x2,Tumis sawi x1 | Ayam bakar Padang x2,Tumis Sawi x1 | Ayam Bakar Padang x1
+CRF,163,ke_json,"Mamiiq Order ya :
+- Opor ayam paha bawah 2 + paha atas 1
+- Mangut patin 1 (bag.tengah)
+- Bakwan sayur 2
+- Cah kangkung 1
+Nuhun 🙏💕",Opor Ayam x3 | Mangut Patin x1 | Bakwan Sayur x2 | Cah Kangkung x1,Opor ayam x3 | Mangut patin x1 | Bakwan sayur x2 | Cah kangkung x1,Opor Ayam x2 | Mangut Patin x1 | Bakwan Sayur x2 | Cah Kangkung x1
+CRF,212,Naufal,"Pesan
+Sopiga 1
+Ayam lada hitam 1
+Tolong antar kerumah siang ya teh, digantung dipagar. Nanti ditrf. Nuhun🙏🏻",Sop Iga x1 | Ayam Lada Hitam x1,Sopiga x1 | Ayam lada hitam x1,Sop Iga x1 | Ayam Lada Hitam x1
+CRF,228,ke_json,"*Melina*
+1. Cah jamur jagung
+2. Balado telur (3)
+3. Ayam rica-rica (1)
+4. Martabak telur (2)",Cah Jamur Jagung x1 | Balado Telur x3 | Ayam Rica-Rica x1 | Martabak Telur x2,Cah jamur jagung x1 | Balado telur x3 | Ayam rica-rica x1 | Martabak telur x2,Cah Jamur Jagung x1 | Balado Telur x2 | Ayam Rica-Rica x1 | Martabak Telur x2
+CRF,303,ke_json,"Ayam bakar 2 telor balado sama sayur itu
+Teh santi bensi👆",Ayam Bakar x2 | Telur Balado x1 | Sayur x1,Ayam bakar x2 | telor balado x1 | sayur x1,Ayam Bakar x2 | Telur Balado Sama Sayur x2
+IndoBERT,77,Naufal,"Soto ayam kuah pisah tidak pakai kol dan tomat (2)
+Bakwan jagung (3)
+Perkedel kentang (3)
+Ayam bakar madu paha (3)
+Ma naqvi👆",Soto Ayam x2 | Bakwan Jagung x3 | Perkedel Kentang x3 | Ayam Bakar Madu x3,Soto ayam x1 | kol x1 | tomat x2 | Bakwan jagung x3 | Perkedel kentang x3 | Ayam bakar madu x3,Soto Ayam x2 | Kol Dan Tomat x2 | Bakwan Jagung x3 | Perkedel Kentang x3 | Ayam Bakar Madu x3
+IndoBERT,90,ke_json,"Martabak telor 6, opor ayam paha bawah 2
+Bu lita👆",Martabak Telur x6 | Opor Ayam x2,Martabak telor x6 | opor ayam x2,Martabak Telur x6 | Opor Ayam x1
+IndoBERT,142,ke_json,"Tumis sawi 1
+Ayam bakar Padang dada 1 paha 1",Tumis Sawi x1 | Ayam Bakar Padang x2,Tumis sawi x1 | Ayam bakar Padang x2,Tumis Sawi x1 | Ayam Bakar Padang x1
+IndoBERT,158,ke_json,"Tumis labu 2
+Martabak telor 2
+Semur tahu 1 porsi (isi 4)
+Perkedel kentang 3
+Antar ke Bu Grace ya teh. Sevila C8/1
+Tks",Tumis Labu x2 | Martabak Telur x2 | Semur Tahu x1 | Perkedel Kentang x3,Tumis labu x2 | Martabak telor x2 | Semur tahu x1 | isi x4 | Perkedel kentang x3 | Sevila C x1,Tumis Labu x2 | Martabak Telur x2 | Semur Tahu Isi x1 | Perkedel Kentang x3 | Sevila C x1
+IndoBERT,163,ke_json,"Mamiiq Order ya :
+- Opor ayam paha bawah 2 + paha atas 1
+- Mangut patin 1 (bag.tengah)
+- Bakwan sayur 2
+- Cah kangkung 1
+Nuhun 🙏💕",Opor Ayam x3 | Mangut Patin x1 | Bakwan Sayur x2 | Cah Kangkung x1,Opor ayam x3 | Mangut patin x1 | Bakwan sayur x2 | Cah kangkung x1,Opor Ayam x2 | Mangut Patin x1 | Bakwan Sayur x2 | Cah Kangkung x1
+IndoBERT,170,ke_json,"Soto bandung 1
+Ayam penyet 2 paha
+Ayam goreng 1 paha tanpa serundeng
+Bihun goreng 2",Soto Bandung x1 | Ayam Penyet Cabe Ijo x2 | Ayam Goreng x1 | Bihun Goreng x2,Soto bandung x1 | Ayam penyet x2 | Ayam goreng x1 | serundeng x1 | Bihun goreng x2,Soto Bandung x1 | Ayam Penyet Cabe Ijo x2 | Ayam Goreng Serundeng x1 | Bihun Goreng x2
+IndoBERT,212,Naufal,"Pesan
+Sopiga 1
+Ayam lada hitam 1
+Tolong antar kerumah siang ya teh, digantung dipagar. Nanti ditrf. Nuhun🙏🏻",Sop Iga x1 | Ayam Lada Hitam x1,Sopiga x1 | Ayam lada hitam x1,Sop Iga x1 | Ayam Lada Hitam x1
+IndoBERT,292,ke_json,"Bu mau :
+1 sambal grg krecek telor puyuh
+2 tempe mendoan (cabe rawit klo ada)
+Sambal ga usah bu
+Nuhun 🙏🏻",Sambal Goreng Krecek Telur Puyuh x1 | Tempe Mendoan x2,sambal grg krecek telor puyuh x1 | tempe mendoan x2 | rawit x1,Sambal Goreng Krecek Telur Puyuh x1 | Tempe Mendoan Rawit x2
+IndoBERT,303,ke_json,"Ayam bakar 2 telor balado sama sayur itu
+Teh santi bensi👆",Ayam Bakar x2 | Telur Balado x1 | Sayur x1,Ayam bakar x2 | balado x1,Ayam Bakar Balado x2
