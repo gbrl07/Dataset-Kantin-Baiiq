@@ -1,11 +1,46 @@
 {
+  "sumber_split": "ae/fatiyya/data_ner/split.csv (split resmi tim AE, disepakati 9 Des 2026)",
+  "sumber_label": "ds/Dataset_Ground_Truth_Final.csv",
   "total_rows": 350,
-  "dev_rows": 281,
-  "test_rows": 69,
-  "zero_group_leakage": true,
-  "dup_rows_136_254_location": "dev",
-  "dev_is_order": 230,
-  "dev_hard_negative": 15,
-  "test_is_order": 53,
-  "test_hard_negative": 2
+  "dev_rows": 279,
+  "test_rows": 71,
+  "zero_group_leakage_dev_test": true,
+  "dup_rows_136_254_location": "test",
+  "dev_stats": {
+    "is_order_true": 225,
+    "is_order_false": 54,
+    "hard_negative": 14,
+    "kategori": {
+      "Pesanan_Pelanggan": 199,
+      "Basa_Basi_atau_Tanya": 40,
+      "Pesanan_Titipan_Staf": 40
+    },
+    "kesulitan": {
+      "Sulit": 160,
+      "Sedang": 64,
+      "Mudah": 55
+    },
+    "cv_fold_sizes": {
+      "0": 56,
+      "1": 56,
+      "2": 56,
+      "3": 56,
+      "4": 55
+    }
+  },
+  "test_stats": {
+    "is_order_true": 58,
+    "is_order_false": 13,
+    "hard_negative": 3,
+    "kategori": {
+      "Pesanan_Pelanggan": 51,
+      "Pesanan_Titipan_Staf": 10,
+      "Basa_Basi_atau_Tanya": 10
+    },
+    "kesulitan": {
+      "Sulit": 40,
+      "Sedang": 17,
+      "Mudah": 14
+    }
+  }
 }
