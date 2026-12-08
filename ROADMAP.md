@@ -55,14 +55,20 @@ flowchart LR
 | **20 Des 2026** | **Deadline Project Brief & Final Deliverables** | Pengumpulan seluruh *deliverables* resmi program Capstone ASAH tepat waktu. |
 | **24–31 Des 2026** | **Demo ke PIC UMKM (Kantin Baiiq MBR) & Final Survey UMKM** | Demonstrasi sistem ke pemilik/staf Kantin Baiiq MBR & pengisian survei evaluasi dampak dari mitra UMKM. |
 
+### Progres Terkini Lintas Tim
+- **Data Science (`ds/`)**: Dasbor interaktif Streamlit ([`ds/aris/dashboard_streamlit/app.py`](ds/aris/dashboard_streamlit/app.py)), model *forecasting* permintaan harian ([`ds/aris/forecasting/train_demand_model.py`](ds/aris/forecasting/train_demand_model.py)), dan KPI referensi siap pakai untuk tim FS ([`ds/aris/kpi_referensi_fs.json`](ds/aris/kpi_referensi_fs.json)) sudah di-*merge* ke `main`.
+- **Applied AI (`ae/`)**: Telah menyepakati *single split* resmi ([`ae/fatiyya/data_ner/split.csv`](ae/fatiyya/data_ner/split.csv): 279 `dev` 5-fold / 71 *locked* `test`), evaluator utama tunggal ([`ae/fatiyya/evaluasi.py`](ae/fatiyya/evaluasi.py), metrik `ITEM_F1` + pelengkap `notes F1` & `latensi P50`), serta penyatuan post-processing ([`ae/production/src/postprocess.py`](ae/production/src/postprocess.py)) untuk perbandingan *head-to-head* Stacking CRF vs IndoBERT.
+- **Full-Stack Web (`fs/`)**: Penyelarasan kontrak database & API backend berjalan di branch fitur, termasuk konfirmasi input nama pengirim / `AKUN_STAF` bersama tim AE.
+
 ---
 
 ## 4. Aturan Kolaborasi Git Monorepo
 
 1. **Isolasi Folder & Branch per *Learning Path***:
    - Setiap *learning path* bekerja pada folder masing-masing (`ds/`, `ae/naufal/`, `ae/fatiyya/`, `ae/production/`, `fs/`) dan menggunakan branch fitur tersendiri sebelum di-*merge* ke `main`.
-2. **Single Source of Truth (SSOT) Dataset**:
+2. **Single Source of Truth (SSOT) Dataset & Split Resmi**:
    - Dataset ground truth resmi hanya berada di [`ds/Dataset_Ground_Truth_Final.csv`](ds/Dataset_Ground_Truth_Final.csv) (beserta salinan `.xlsx`-nya). Jangan menduplikasi file dataset ke dalam folder `ae/` atau `fs/`.
+   - Untuk eksperimen dan evaluasi tim Applied AI (`ae/`), **acuan split resmi tunggal** adalah [`ae/fatiyya/data_ner/split.csv`](ae/fatiyya/data_ner/split.csv) (**279 baris `dev`** terstratifikasi 5-fold dan **71 baris `test`** yang dikunci).
 3. **Larangan Commit File Besar (> 100 MB)**:
    - File bobot model (`*.safetensors`, `*.pt`, `*.bin`, `*.onnx`), arsip `*.zip`, dan folder `**/order_parser_v1/` serta `**/artifacts/models/` **dilarang keras** di-push ke GitHub dan sudah dikecualikan di [`.gitignore`](.gitignore).
 4. **Perlindungan Data PII**:
