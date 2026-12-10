@@ -11,7 +11,6 @@
 | File | Lokasi | Isi |
 |---|---|---|
 | `MERGE_DECISIONS.md` (ini) | `fs/docs/backend/` | keputusan, delta kontrak, delta skema, adapter AI, matriks FE, checklist |
-| `002_fe_extensions.sql` | `fs/backend/migrations/` | migration **opsional** untuk DB yang sudah dibuat dari `init.sql` lampiran (sebelum revisi). DB baru cukup pakai `fs/docs/init.sql`. |
 | `ai.service.js` | `fs/backend/src/services/` | adapter AI final (butuh `utils/errors.js` saat scaffold) |
 | `FE_OPTIONAL_PATCHES.md` | `fs/docs/backend/` | patch FE opsional (tidak wajib) |
 
@@ -29,7 +28,7 @@
 | 6 | Lampiran memanggil AI `POST /parse` + field lama | adapter wajib ke **`POST /api/v1/parse-order`** + `pesan/pengirim/daily_active_menu`. Response sudah sama. |
 | 7 | FE tidak mengimplementasikan aturan pre-set `needs_review` | backend menormalkan hasil parse (item tanpa `daily_menu_id` → `needs_review: true`). |
 | 8 | FE bisa kirim `alasan_review: null` saat `needs_review` | server mengisi default `"Dicek manual oleh admin"`. |
-| 9 | `fs/docs/*` sudah disinkronkan dari lampiran + revisi ini (`users`, `status_dapur`, tanpa `menu_alias`) | pakai `fs/docs/init.sql` sebagai skema final; `002_fe_extensions.sql` hanya untuk DB yang terlanjur dibuat dari `init.sql` lampiran lama. |
+| 9 | `fs/docs/*` sudah disinkronkan dari lampiran + revisi ini (`users`, `status_dapur`, tanpa `menu_alias`) | pakai `fs/docs/init.sql` sebagai skema final. Belum ada DB/migration — DB belum dibuat. |
 
 Hasil akhir: **0 perubahan wajib di FE**, **0 perubahan di AE**, dan backend hanya menambah 4 area di atas lampiran (path alias, auth, bulk, status dapur) + 2 normalisasi perilaku.
 
@@ -161,7 +160,7 @@ Aturan:
 
 > **Kenapa `owner`, bukan `admin`?** FE belum punya UI role, tetapi tombolnya memanggil aksi owner-only (`DELETE /menus/:id`, `POST /orders/:id/cancel`, ubah `kuota_awal`). Kalau akun baru dibuat `admin`, tombol-tombol itu jadi `403` dan FE terlihat rusak. Semua akun aplikasi = `owner`; role `admin` tetap tersedia untuk kebutuhan lain di masa depan.
 
-**Konsekuensi skema:** `users.username` menyimpan email/handle. Karena email bisa > 50 karakter, `fs/docs/init.sql` sudah memakai `username VARCHAR(150)` + unique index `lower(username)`; `002_fe_extensions.sql` melakukan hal yang sama untuk DB lama. **Tidak ada kolom `email` baru.**
+**Konsekuensi skema:** `users.username` menyimpan email/handle. Karena email bisa > 50 karakter, `fs/docs/init.sql` memakai `username VARCHAR(150)` + unique index `lower(username)`. **Tidak ada kolom `email` baru.**
 
 **Seed default berubah** (supaya browser bisa login — input FE `type="email"`):
 
@@ -331,9 +330,7 @@ Skema final ada di [`fs/docs/init.sql`](../init.sql) dan [`fs/docs/schema.dbml`]
 
 Tidak ada tabel/kolom lain. `created_by_user_id`, `alasan_review`, `cancelled_at`, `harga_satuan`, dan `status` tetap seperti lampiran.
 
-[`002_fe_extensions.sql`](../../backend/migrations/002_fe_extensions.sql) **hanya** untuk DB yang terlanjur dibuat dari `init.sql` lampiran sebelum revisi ini (isinya dua delta di atas, idempotent). **DB baru cukup pakai `fs/docs/init.sql`.**
-
-> **Docker:** salin `fs/docs/init.sql` → `fs/backend/migrations/001_init.sql`; mount file itu saja. Kalau mau tetap mount `002` juga tidak merusak (idempotent), tapi tidak perlu. `down -v` akan menghapus data.
+> **Belum ada migration / DB.** Database belum dibuat. Saat scaffold, salin `fs/docs/init.sql` → `fs/backend/migrations/001_init.sql` (ini file pertama), lalu biarkan Postgres membuat tabel dari file itu lewat Docker initdb. Migration `002` baru dibuat kalau skema berubah **setelah** DB jalan.
 
 ---
 
@@ -442,7 +439,6 @@ Lihat [`FE_OPTIONAL_PATCHES.md`](FE_OPTIONAL_PATCHES.md). Semua opsional; tidak 
 | Klik ganda konfirmasi | order dobel | FE men-disable tombol saat loading (sudah) |
 | `AI` artefak model tidak ada | parse 502 | FE punya fallback "Isi manual" |
 | AI CPU/free-tier lambat | parse > 30 dtk | `AI_TIMEOUT_MS`; naikkan kalau perlu |
-| Migration 002 di DB berisi data | `ALTER TYPE` mengunci singkat | hanya perlu untuk DB lama; tabel `users` kecil |
 
 ---
 
@@ -450,7 +446,7 @@ Lihat [`FE_OPTIONAL_PATCHES.md`](FE_OPTIONAL_PATCHES.md). Semua opsional; tidak 
 
 **Setup**
 
-1. Buat DB dari `fs/docs/init.sql` (final). Kalau DB sudah terlanjur dibuat dari `init.sql` lampiran, jalankan `002_fe_extensions.sql` sekali.
+1. Buat DB dari `fs/docs/init.sql` (final) — saat scaffold, salin ke `fs/backend/migrations/001_init.sql`. Belum ada migration lain karena DB belum dibuat.
 2. `.env`: `JWT_SECRET`, `AI_SERVICE_URL=http://ai:8000`, `CORS_ORIGIN=http://localhost:5173`, `INVITE_CODE=BAIIQ2026`, `SEED_ADMIN_USERNAME=admin@kantin.test`, `SEED_ADMIN_PASSWORD=admin123`, `SEED_ADMIN_ROLE=owner`.
 3. Seed user; jalankan AE (`uvicorn api.main:app --port 8000`) dan backend.
 

@@ -1,8 +1,9 @@
 # Backend — Kantin Baiiq MBR (`fs/backend/`)
 
-Status: **kerangka awal**. Server Express belum dibuat; folder ini sudah berisi dua artefak final:
-- [`migrations/002_fe_extensions.sql`](migrations/002_fe_extensions.sql) — migration **opsional** untuk DB lama (dibuat dari `init.sql` lampiran sebelum revisi). DB baru cukup `fs/docs/init.sql`.
+Status: **kerangka awal**. Server Express & database belum dibuat; folder ini baru berisi satu artefak:
 - [`src/services/ai.service.js`](src/services/ai.service.js) — adapter ke AI Order Parser (`POST /api/v1/parse-order`).
+
+Belum ada folder `migrations/` atau file SQL di sini. Skema final sementara ada di [`fs/docs/init.sql`](../docs/init.sql); saat scaffold, file itu disalin menjadi `migrations/001_init.sql`.
 
 Keputusan kontrak & delta lengkap: [`fs/docs/backend/MERGE_DECISIONS.md`](../docs/backend/MERGE_DECISIONS.md).
 Kontrak & skema final: [`fs/docs/ERD_AND_API_CONTRACT.md`](../docs/ERD_AND_API_CONTRACT.md) + [`fs/docs/init.sql`](../docs/init.sql).
@@ -21,8 +22,7 @@ fs/backend/
 ├── .env.example
 ├── package.json
 ├── migrations/
-│   ├── 001_init.sql              ← salin dari fs/docs/init.sql (final) saat scaffold
-│   └── 002_fe_extensions.sql     ← OPSIONAL (DB lama); sudah ada
+│   └── 001_init.sql              ← dibuat saat scaffold: salin dari fs/docs/init.sql
 └── src/
     ├── index.js                  ← entry point (listen + seed)
     ├── app.js                    ← express, mount /api/v1 + alias /api
@@ -39,7 +39,7 @@ fs/backend/
 
 | Service | Image / build | Catatan |
 |---|---|---|
-| `db` | `postgres:16-alpine` | mount `./migrations/001_init.sql` (salinan `fs/docs/init.sql`) ke `/docker-entrypoint-initdb.d/`; healthcheck `pg_isready`. `002_fe_extensions.sql` hanya untuk volume lama. |
+| `db` | `postgres:16-alpine` | mount `./migrations/001_init.sql` (salinan `fs/docs/init.sql`) ke `/docker-entrypoint-initdb.d/`; healthcheck `pg_isready` |
 | `ai` | build `../../ae/production` | port 8000; **Dockerfile AE belum ada** — tambahkan saat integrasi |
 | `backend` | build `.` | port 3000; `depends_on` db & ai healthy; volume `./src:/app/src`; healthcheck `GET /health` |
 
