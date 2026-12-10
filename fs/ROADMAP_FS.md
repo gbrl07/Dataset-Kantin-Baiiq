@@ -125,8 +125,9 @@ Memastikan layanan AI siap menerima permintaan:
 
 ### Checklist Implementasi (ubah aja kalo ga sesuai)
 - **Database & Kontrak API**
-  - [x] Desain skema PostgreSQL (`schema.dbml`, `init.sql`, `ERD.png`) — sinkron dengan kontrak terbaru
+  - [x] Desain skema PostgreSQL (`schema.dbml`, `init.sql`) — sinkron dengan kontrak terbaru
   - [x] Dokumen kontrak REST API Backend ([`docs/ERD_AND_API_CONTRACT.md`](docs/ERD_AND_API_CONTRACT.md))
+  - [x] Blueprint implementasi backend ([`docs/BLUEPRINT_BACKEND.md`](docs/BLUEPRINT_BACKEND.md))
 - **Backend (Express + PostgreSQL)**
   - [ ] Setup project Express + PostgreSQL (`fs/docs/init.sql`), Docker Compose, & `GET /api/v1/health`
   - [ ] Auth: login (`username`/`email`) + register invite + JWT
@@ -148,7 +149,9 @@ Memastikan layanan AI siap menerima permintaan:
 #### 6 Des 2026
 - ✅ **Kontrak REST API & Arsitektur Backend** ([`docs/ERD_AND_API_CONTRACT.md`](docs/ERD_AND_API_CONTRACT.md)): Alur Frontend (React.js) ↔ Backend (Node.js + Express) ↔ PostgreSQL ↔ AI Service, format response standar, serta endpoint `/api/v1` (health, auth login/register, operational, menus + bulk, orders parse/confirm/cancel/status-dapur, dashboard).
 - ✅ **Skema Database PostgreSQL** ([`docs/schema.dbml`](docs/schema.dbml) & [`docs/init.sql`](docs/init.sql)): 5 tabel (`users`, `daily_operational`, `daily_menus`, `orders`, `order_items`) + `constraints`, `indexes`, `pgcrypto`, dan trigger `set_updated_at()`. `status` tetap satu-satunya sumber kebenaran pesanan; `orders.status_dapur` untuk progres dapur; **tidak ada `menu_alias`**.
-- ✅ **Diagram ERD** ([`docs/ERD.png`](docs/ERD.png)): ERD terbaru (users + `created_by_user_id`). Catatan: [`docs/hasil_tabel.png`](docs/hasil_tabel.png) masih screenshot skema lama, jangan dipakai sebagai bukti skema terbaru.
+
+#### 10 Des 2026
+- ✅ **Sinkronisasi dokumen backend**: blueprint implementasi dibuat dan diselaraskan dengan kontrak final (alias `/api`, register invite, `menus/bulk`, `status_dapur`, adapter AI `/api/v1/parse-order`, `catatan_harian` di `GET /menus`, unique nama menu case-insensitive).
 
 > [!NOTE]
 > **Catatan Penyelarasan Integrasi**: Pada implementasi pemanggilan AI Service dari Backend Express nanti, sesuaikan payload dan path endpoint dengan kontrak aktif `ae/production/api/main.py` pada Bagian 2 dokumen ini (`POST /api/v1/parse-order` dengan field `pesan`, `pengirim`, `daily_active_menu`, `context_messages`).

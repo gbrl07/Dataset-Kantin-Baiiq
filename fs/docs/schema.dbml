@@ -13,7 +13,7 @@ Project kantin_baiiq_mbr {
 
 Table users {
   id uuid [pk, default: `gen_random_uuid()`]
-  username varchar(150) [not null, unique, note: 'Handle login (boleh email), dibandingkan case-insensitive']
+  username varchar(150) [not null, note: 'Handle login (boleh email), dibandingkan case-insensitive. Keunikan dijaga index uq_users_username_lower (tidak ada UNIQUE kolom).']
   password_hash varchar(255) [not null]
   nama_lengkap varchar(100) [not null]
   role varchar(20) [not null, default: 'admin', note: 'admin | owner']
@@ -55,7 +55,7 @@ Table daily_menus {
 
   indexes {
     (tanggal) [name: 'idx_daily_menus_tanggal']
-    (tanggal, nama_menu) [unique, name: 'uq_daily_menu_per_date']
+    `tanggal, lower(nama_menu)` [unique, name: 'uq_daily_menu_per_date']
   }
   checks {
     `kuota_awal >= 0` [name: 'chk_kuota_awal']

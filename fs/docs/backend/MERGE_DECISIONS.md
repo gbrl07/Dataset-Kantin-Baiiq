@@ -11,7 +11,8 @@
 | File | Lokasi | Isi |
 |---|---|---|
 | `MERGE_DECISIONS.md` (ini) | `fs/docs/backend/` | keputusan, delta kontrak, delta skema, adapter AI, matriks FE, checklist |
-| `ai.service.js` | `fs/backend/src/services/` | referensi adapter AI (belum terpasang; butuh `utils/errors.js` saat scaffold) |
+| `BLUEPRINT_BACKEND.md` | `fs/docs/` | cara implementasi backend: layout, middleware, transaction, repo method, env, Docker, §13 Joi |
+| `ai.service.js` | `fs/backend/src/services/` | referensi adapter AI (sudah diletakkan; butuh `utils/errors.js` saat scaffold) |
 | `FE_OPTIONAL_PATCHES.md` | `fs/docs/backend/` | patch FE opsional (tidak wajib) |
 
 ---
@@ -90,6 +91,8 @@ Yang diambil dari Jelita **hanya 3 fitur** yang benar-benar dipanggil FE: regist
 | 20 | Analitik/pendapatan | Bukan tanggung jawab BE | FE hitung dari `GET /orders` | tidak ada endpoint baru | hindari kompleksitas |
 | 21 | `GET /orders` | Maks 200 baris | Dipakai untuk 7/30 hari | tetap 200 | batas MVP |
 | 22 | Kode error | daftar §5.2 | mock pakai `INVALID_STATE` | pakai daftar lampiran + `DUPLICATE_USER` | FE hanya menampilkan pesan, tidak bercabang kode |
+| 23 | Unik nama menu | case-sensitive | - | **case-insensitive**: `uq_daily_menu_per_date` = `(tanggal, lower(nama_menu))` | selaras dengan pencocokan nama hasil AI yang case-insensitive |
+| 24 | `catatan_harian` | bisa ditulis, tidak pernah dibaca | - | dikembalikan di `GET /menus` | FE bisa menampilkan catatan hari itu tanpa endpoint baru |
 
 ---
 
@@ -171,9 +174,7 @@ Aturan:
 | `SEED_ADMIN_NAMA_LENGKAP` | `Admin Kantin` |
 | `SEED_ADMIN_ROLE` | `owner` |
 
-> Kalau tim tetap ingin `SEED_ADMIN_USERNAME=admin`, ubah input login FE menjadi `type="text"` (lihat `FE_OPTIONAL_PATCHES.md` #6). Contoh `curl` di blueprint §11 yang memakai `{"username":"admin"}` juga perlu diganti menjadi email seed (atau tetap jalan kalau env-nya diubah).
-
-**Alternatif kalau register tetap ditolak (100% ikut lampiran):** hapus `POST /auth/register` + halaman/link Daftar di FE, login hanya `username`, dan seed tetap `admin` (input FE jadi teks). Konsekuensinya user baru harus dibuat via SQL manual seperti lampiran §7. Delta di dokumen ini yang tetap dipakai hanya alias `/api`, `menus/bulk`, dan `status_dapur`. Pilih salah satu — jangan dua-duanya.
+> Kalau tim tetap ingin `SEED_ADMIN_USERNAME=admin`, ubah input login FE menjadi `type="text"` (lihat `FE_OPTIONAL_PATCHES.md` #6) **dan** samakan contoh `curl` di [`BLUEPRINT_BACKEND.md`](../BLUEPRINT_BACKEND.md) §11 (sekarang sudah memakai `admin@kantin.test`).
 
 ### 3.3 `POST /api/v1/menus/bulk` (baru)
 
@@ -325,8 +326,9 @@ Kode lain tetap persis daftar lampiran §5.2. Jangan menambah `INVALID_STATE` (m
 
 Skema final ada di [`fs/docs/init.sql`](../init.sql) dan [`fs/docs/schema.dbml`](../schema.dbml) — keduanya sudah memuat revisi ini:
 
-1. `users.username VARCHAR(150)` + unique index `lower(username)`.
+1. `users.username VARCHAR(150)` + **hanya** unique index `lower(username)` (tanpa `UNIQUE` di kolom — satu sumber aturan).
 2. `orders.status_dapur VARCHAR(10) NOT NULL DEFAULT 'diproses'` + `CHECK (status_dapur IN ('diproses','selesai'))`.
+3. `uq_daily_menu_per_date` = unique `(tanggal, lower(nama_menu))` — nama menu **case-insensitive**.
 
 Tidak ada tabel/kolom lain. `created_by_user_id`, `alasan_review`, `cancelled_at`, `harga_satuan`, dan `status` tetap seperti lampiran.
 
@@ -518,12 +520,11 @@ Kalau salah satu di atas dibutuhkan, update lampiran dulu — bukan ditambahkan 
 
 **Sudah diperbarui di repo (`fs/docs/`)**
 
-- `ERD_AND_API_CONTRACT.md`: disalin dari lampiran terbaru, lalu ditambah alias `/api`, login `username|email`, register invite, `POST /menus/bulk`, kontrak AI `POST /api/v1/parse-order`, `status_dapur` + `PATCH`, normalisasi parse, `DUPLICATE_USER`, edge case baru.
-- `schema.dbml`: `users.username varchar(150)` + index `lower(username)`, `orders.status_dapur` + check.
-- `init.sql`: `username VARCHAR(150)` + `uq_users_username_lower`, `orders.status_dapur` + `chk_status_dapur`, komentar kolom.
-- `ERD.png`: diganti ERD terbaru dari lampiran (ada tabel `users` + `created_by_user_id`, tanpa `menu_alias`). Kolom `status_dapur` belum digambar di PNG — acuan tetap `schema.dbml`/`init.sql`.
+- `ERD_AND_API_CONTRACT.md`: disalin dari lampiran terbaru, lalu ditambah alias `/api` + `/api/health`, login `username|email`, register invite, `POST /menus/bulk`, kontrak AI `POST /api/v1/parse-order`, `status_dapur` + `PATCH`, normalisasi parse, `DUPLICATE_USER`, `catatan_harian` di `GET /menus`, tabel batas nilai, unique nama menu case-insensitive, edge case baru.
+- `schema.dbml`: `users.username varchar(150)` + index `lower(username)` (tanpa `UNIQUE` kolom), `orders.status_dapur` + check, `uq_daily_menu_per_date` = `(tanggal, lower(nama_menu))`.
+- `init.sql`: `username VARCHAR(150)` + `uq_users_username_lower`, `orders.status_dapur` + `chk_status_dapur`, `uq_daily_menu_per_date` case-insensitive, komentar kolom.
+- `BLUEPRINT_BACKEND.md`: **disalin ke repo (`fs/docs/`) dan diselaraskan** dengan kontrak final — layout repo (`fs/backend`, `ae/production`), alias `/api`, login `username|email`, register invite, `POST /menus/bulk`, `PATCH /orders/:id/status-dapur`, adapter AI `/api/v1/parse-order` + normalisasi parse, seed `admin@kantin.test`, `INVITE_CODE`, `catatan_harian` di `GET /menus`, §12 & §13 diperbarui. **Versi di `CAPSTONE 1/docs/` tidak berlaku lagi.**
 
 **Perlu diketahui**
 
-- `hasil_tabel.png` masih screenshot skema lama (masih `menu_alias`). Jangan dipakai sebagai bukti skema terbaru; regenerate kalau mau dipakai di laporan.
-- `BLUEPRINT_BACKEND.md` **belum disalin** ke repo; masih di `CAPSTONE 1/docs/` (di luar repo). Saat scaffold backend dimulai, salin ke `fs/docs/` dan sesuaikan: `app.js` alias `/api`, method `user.repository` (`findByUsername` case-insensitive), `menu.bulkCreate`, `order.markKitchenDone`, `ai.service` path AE, env `INVITE_CODE`, mapping `DUPLICATE_USER`, serta §12 register bukan lagi "ditolak".
+- Diagram ERD tidak disimpan sebagai PNG di repo. Acuan skema = `schema.dbml` + `init.sql`; kalau butuh gambar untuk laporan, generate ulang dari DBML (`npx @dbml/cli dbml2sql ...` atau dbdiagram.io), jangan pakai screenshot lama.

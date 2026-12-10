@@ -46,7 +46,7 @@ erDiagram
     }
 
     USERS ||--o{ ORDERS : "membuat"
-    DAILY_OPERATIONAL ||--o{ DAILY_MENUS : "mengatur_hari"
+    DAILY_OPERATIONAL ||..o{ DAILY_MENUS : "mengatur_hari (LOGIS, tanpa FK)"
     DAILY_MENUS ||--o{ ORDER_ITEMS : "direferensikan_oleh"
     ORDERS ||--|{ ORDER_ITEMS : "memiliki"
 
@@ -97,8 +97,10 @@ erDiagram
     }
 ```
 
+> **Relasi `daily_operational` → `daily_menus` digambar putus-putus karena hanya LOGIS**, bukan FK: `daily_menus.tanggal` = `daily_operational.tanggal`, dan tidak ada baris `daily_operational` untuk tanggal X berarti `BUKA_REGULER`. Jangan menambahkan FK-nya saat scaffold.
+
 Catatan singkat soal tabel:
-- **`users`**: akun admin/owner internal. Di-seed saat startup (lihat §7 blueprint); **register invite-gated opsional** (`POST /api/v1/auth/register`) untuk halaman Daftar FE. `username` = handle login (boleh email, `VARCHAR(150)`, dibandingkan case-insensitive). Kalau `INVITE_CODE` kosong, register selalu menolak. User tambahan tetap bisa dibuat manual via SQL/reseed.
+- **`users`**: akun admin/owner internal. Di-seed saat startup (lihat [`BLUEPRINT_BACKEND.md`](BLUEPRINT_BACKEND.md) §7); **register invite-gated opsional** (`POST /api/v1/auth/register`) untuk halaman Daftar FE. `username` = handle login (boleh email, `VARCHAR(150)`, dibandingkan case-insensitive). Kalau `INVITE_CODE` kosong, register selalu menolak. User tambahan tetap bisa dibuat manual via SQL/reseed.
 - **`daily_operational`**: status buka/tutup kantin per tanggal (`BUKA_REGULER`, `MODE_RAMADAN_PO`, `PO_KHUSUS`, `LIBUR`). Tidak ada row = `BUKA_REGULER`. Status ini **informasional** — tidak memblokir parse/confirm (lihat §5 #21).
 - **`daily_menus`**: menu & kuota per tanggal. Kolom `harga` boleh `NULL`. Menu dadakan → `is_ad_hoc = true`. Invariant: `sisa_kuota <= kuota_awal`.
 - **`orders`**: `pengirim_akun` = akun pengirim WA (mis. `Pelanggan_5`), `nama_pemesan_aktual` = nama asli (mis. `Bu Lita`, `Melina`). **Status adalah satu-satunya sumber kebenaran**: `needs_review`, `confirmed`, `cancelled` — tidak ada kolom boolean `needs_review` terpisah. `status_dapur` (`diproses`/`selesai`) hanya progres dapur, bukan status pesanan.
@@ -109,13 +111,13 @@ Catatan singkat soal tabel:
 
 ## 3. SQL PostgreSQL (versi logis)
 
-> Blok ini = versi logis skema. **Sumber eksekusi final = `init.sql`**, yang juga memuat `CREATE EXTENSION pgcrypto`, function `set_updated_at()`, trigger `updated_at` untuk `users`/`daily_operational`/`daily_menus`, dan `COMMENT ON` untuk dokumentasi inline. Jangan duplicate trigger/extension di sini. Nama constraint di `init.sql` (`uq_daily_menu_per_date`, `uq_users_username_lower`, `chk_*`, `orders_created_by_user_id_fkey` — nama default Postgres untuk FK) dipakai `errorHandler` untuk mapping error; jangan di-rename tanpa update blueprint §5.4.
+> Blok ini = versi logis skema. **Sumber eksekusi final = `init.sql`**, yang juga memuat `CREATE EXTENSION pgcrypto`, function `set_updated_at()`, trigger `updated_at` untuk `users`/`daily_operational`/`daily_menus`, dan `COMMENT ON` untuk dokumentasi inline. Jangan duplicate trigger/extension di sini. Nama constraint di `init.sql` (`uq_daily_menu_per_date`, `uq_users_username_lower`, `chk_*`, `orders_created_by_user_id_fkey` — nama default Postgres untuk FK) dipakai `errorHandler` untuk mapping error; jangan di-rename tanpa update [`BLUEPRINT_BACKEND.md`](BLUEPRINT_BACKEND.md) §5.4.
 
 ```sql
 -- 0. Akun Admin/Owner (seed via env; register invite opsional)
 CREATE TABLE users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    username VARCHAR(150) NOT NULL UNIQUE,
+    username VARCHAR(150) NOT NULL,   -- unik via uq_users_username_lower (case-insensitive)
     password_hash VARCHAR(255) NOT NULL,
     nama_lengkap VARCHAR(100) NOT NULL,
     role VARCHAR(20) NOT NULL DEFAULT 'admin'
@@ -146,11 +148,13 @@ CREATE TABLE daily_menus (
     is_ad_hoc BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    CONSTRAINT uq_daily_menu_per_date UNIQUE (tanggal, nama_menu),
     CONSTRAINT chk_sisa_kuota_le_awal CHECK (sisa_kuota <= kuota_awal)
 );
 
 CREATE INDEX idx_daily_menus_tanggal ON daily_menus (tanggal);
+-- Unik case-insensitive: 'Ayam' dan 'ayam' di tanggal sama = duplikat.
+-- Nama index ini dipakai errorHandler (23505) → jangan di-rename.
+CREATE UNIQUE INDEX uq_daily_menu_per_date ON daily_menus (tanggal, lower(nama_menu));
 
 -- 3. Header Pesanan
 CREATE TABLE orders (
@@ -203,7 +207,7 @@ CREATE INDEX idx_order_items_menu_id ON order_items (daily_menu_id);
 **Alias kompatibilitas FE:** `http://localhost:3000/api` (router yang sama; dipakai FE `fs/jelita` yang sudah jadi, deprecated)
 **Content-Type:** `application/json`
 **Auth:** `Authorization: Bearer <jwt>` wajib untuk **semua endpoint kecuali**:
-- `GET /api/v1/health` (dan alias `GET /health`)
+- `GET /api/v1/health` (plus alias `GET /health` dan `GET /api/health`)
 - `POST /api/v1/auth/login`
 - `POST /api/v1/auth/register` (wajib kode undangan)
 
@@ -224,6 +228,29 @@ Setiap request ber-auth mengecek user di DB: user sudah dihapus → `401 INVALID
 | **Route tidak dikenal** | `404 NOT_FOUND`. |
 | **CORS** | Backend mengizinkan origin dari env `CORS_ORIGIN` (default dev `http://localhost:5173`). |
 | **ID di contoh dokumen** | Hanya ilustrasi. Saat tes Postman pakai UUID asli dari response sebelumnya. |
+
+### Batas nilai & panjang (divalidasi Joi)
+
+Berlaku untuk **semua endpoint**. Di luar batas → `400 VALIDATION_ERROR`. Angka ini identik dengan skema Joi di [`BLUEPRINT_BACKEND.md §13`](BLUEPRINT_BACKEND.md) — kalau berubah, ubah di dua tempat.
+
+| Field | Batas |
+| :--- | :--- |
+| `nama_menu` | 1–150 char (trim) |
+| `kuota_awal`, `sisa_kuota` | integer `0`–`10000` |
+| `harga` | integer `0`–`10000000`, atau `null` |
+| `jumlah_porsi` (per item) | integer `1`–`1000` |
+| `items[]` per pesanan | maks `50` baris |
+| `menus[]` di `POST /menus/bulk` | `1`–`100` item |
+| `catatan_item` | maks `500` char |
+| `catatan_transaksi` | maks `1000` char |
+| `catatan_harian` | maks `500` char |
+| `nama_pemesan_aktual` | 1–100 char |
+| `pengirim_akun`, `metode_antar` | maks `100` char |
+| `alasan_review` | maks `500` char |
+| `raw_text_wa` | 1–20000 char |
+| `nama` (register) | 1–100 char |
+| `email` (register) | format email valid, maks `150` char |
+| `password` | login 1–200 char; register 8–200 char |
 
 ### Format Response
 
@@ -297,7 +324,7 @@ Urutan `items`: `nama_menu ASC, id ASC` (deterministik, **bukan** urutan input �
 ### 4.1 Healthcheck
 
 #### `GET /api/v1/health`
-Alias tanpa versi: `GET /health` (dipakai Docker healthcheck). Cek server & koneksi PostgreSQL (`SELECT 1`).
+Alias tanpa versi: `GET /health` (dipakai Docker healthcheck) dan `GET /api/health` (alias FE `/api`). Cek server & koneksi PostgreSQL (`SELECT 1`).
 
 **`200 OK`:**
 ```json
@@ -403,7 +430,7 @@ Semantik **replace penuh**: `catatan_harian` yang tidak dikirim → jadi `NULL`.
 ---
 
 #### `GET /api/v1/menus?tanggal=YYYY-MM-DD`
-Ambil daftar menu & sisa kuota. Kalau `?tanggal` kosong → **hari ini WIB**, yaitu `(NOW() AT TIME ZONE 'Asia/Jakarta')::date` (konsisten dengan default `orders.tanggal_pesan`). `status_operasional` = `BUKA_REGULER` kalau tidak ada row di `daily_operational`. Menu diurutkan `created_at ASC, nama_menu ASC`. Tidak ada menu → `menus: []` (tetap `200`).
+Ambil daftar menu & sisa kuota. Kalau `?tanggal` kosong → **hari ini WIB**, yaitu `(NOW() AT TIME ZONE 'Asia/Jakarta')::date` (konsisten dengan default `orders.tanggal_pesan`). `status_operasional` = `BUKA_REGULER` dan `catatan_harian` = `null` kalau tidak ada row di `daily_operational`. Menu diurutkan `created_at ASC, nama_menu ASC`. Tidak ada menu → `menus: []` (tetap `200`).
 
 **Response `200 OK`:**
 ```json
@@ -412,6 +439,7 @@ Ambil daftar menu & sisa kuota. Kalau `?tanggal` kosong → **hari ini WIB**, ya
   "data": {
     "tanggal": "2026-12-05",
     "status_operasional": "BUKA_REGULER",
+    "catatan_harian": "PO dibuka sampai jam 11.00 WIB",
     "menus": [
       {
         "id": "b1a2c3d4-1111-2222-3333-444455556666",
@@ -434,7 +462,7 @@ Ambil daftar menu & sisa kuota. Kalau `?tanggal` kosong → **hari ini WIB**, ya
 #### `POST /api/v1/menus`
 Tambah menu baru. `sisa_kuota` otomatis = `kuota_awal`. Admin & owner boleh.
 
-**Validasi Joi:** `tanggal` wajib (`YYYY-MM-DD`); `nama_menu` wajib, trim, 1–150 char; `kuota_awal` wajib integer `>= 0`; `harga` opsional integer `0`–`10000000` atau `null` (default `null`); `is_ad_hoc` opsional boolean (default `false`).
+**Validasi Joi:** `tanggal` wajib (`YYYY-MM-DD`); `nama_menu` wajib, trim, 1–150 char; `kuota_awal` wajib integer `0`–`10000`; `harga` opsional integer `0`–`10000000` atau `null` (default `null`); `is_ad_hoc` opsional boolean (default `false`). Batas lengkap: lihat tabel **Batas nilai & panjang** di §4.
 
 **Request:**
 ```json
@@ -449,7 +477,7 @@ Tambah menu baru. `sisa_kuota` otomatis = `kuota_awal`. Admin & owner boleh.
 
 **Response `201 Created`:** objek menu (`id`, `tanggal`, `nama_menu`, `kuota_awal`, `sisa_kuota`, `harga`, `is_ad_hoc`).
 
-**Error:** kalau `(tanggal, nama_menu)` sudah ada → `409 DUPLICATE_MENU` (catch pg error `23505` dengan `constraint = 'uq_daily_menu_per_date'`). Perbandingan nama **case-sensitive & exact** setelah trim (`Ayam` ≠ `ayam`); AI & FE selalu memakai nama kanonik dari DB, jadi ini aman.
+**Error:** kalau `(tanggal, lower(nama_menu))` sudah ada → `409 DUPLICATE_MENU` (catch pg error `23505` dengan `constraint = 'uq_daily_menu_per_date'`). Perbandingan nama **case-insensitive** setelah trim (`Ayam` = `ayam`) — index uniknya `(tanggal, lower(nama_menu))`, jadi selaras dengan pencocokan nama hasil AI yang juga case-insensitive.
 
 ---
 
@@ -498,7 +526,7 @@ Edit menu / sesuaikan kuota manual. Admin & owner boleh, **kecuali** mengirim `k
 
 **Validasi Joi (route-level):**
 - Minimal salah satu dari `kuota_awal`, `sisa_kuota`, `harga` harus ada di body (`Joi.object().min(1)` setelah strip).
-- `kuota_awal`/`sisa_kuota`: integer `>= 0`.
+- `kuota_awal`/`sisa_kuota`: integer `0`–`10000`.
 - `harga`: integer `0`–`10000000` atau `null` (`null` = hapus harga).
 
 **Validasi wajib (di service, dalam transaction):**
@@ -656,14 +684,14 @@ Aturan porsi untuk AI: `items[].jumlah_porsi` wajib integer `>= 1`. Untuk nomina
 - `status: "confirmed"`: DB transaction, agregasi sum `jumlah_porsi` per `daily_menu_id`, cek `sisa_kuota` per menu, kurang → rollback `409 INSUFFICIENT_QUOTA`. Kalau aman, decrement per menu sebesar total sum, lalu insert semua items.
 - `status: "needs_review"`: simpan tanpa memotong kuota. `daily_menu_id` boleh `null`, items boleh kosong.
 
-**Validasi Joi (route-level) — skema lengkap ada di blueprint §13:**
+**Validasi Joi (route-level) — skema lengkap ada di [`BLUEPRINT_BACKEND.md`](BLUEPRINT_BACKEND.md) §13:**
 
 1. `status` **wajib** salah satu dari `'confirmed'` atau `'needs_review'`. `'cancelled'` **DITOLAK** di POST — pembatalan hanya via `POST /orders/:id/cancel`.
 2. `nama_pemesan_aktual` **wajib** string non-kosong (maks 100) untuk **kedua** status. Kalau nama tidak terdeteksi, FE mengisi placeholder (mis. `"Tidak diketahui"`).
 3. `raw_text_wa` wajib non-kosong. `tanggal_pesan` opsional — kalau kosong, server pakai **hari ini WIB**.
 4. `items` wajib `min(1)` kalau `status = 'confirmed'`; boleh kosong (`[]`) kalau `status = 'needs_review'`. Maks 50 item.
 5. Setiap `items[].daily_menu_id` wajib UUID valid kalau `status = 'confirmed'`; boleh `null`/`undefined` kalau `status = 'needs_review'`.
-6. `items[].jumlah_porsi` integer `>= 1`.
+6. `items[].jumlah_porsi` integer `1`–`1000`.
 7. **`items[].nama_menu`**: **opsional** kalau `daily_menu_id` terisi (server menimpa dengan nama kanonik dari DB — nilai dari client diabaikan). **Wajib** (non-kosong) kalau `daily_menu_id` `null` (hanya mungkin di `needs_review`).
 8. `alasan_review` boleh string non-empty, `null`, atau tidak dikirim saat `status = 'needs_review'`; kalau kosong server mengisi default `"Dicek manual oleh admin"`. Wajib `null`, `""`, atau tidak dikirim kalau `status = 'confirmed'`.
 9. **Tidak** ada `distinct()` pada `daily_menu_id` — duplikat diizinkan (lihat #10 di §5).
@@ -722,7 +750,7 @@ Aturan porsi untuk AI: `items[].jumlah_porsi` wajib integer `>= 1`. Untuk nomina
 - Menu beda tanggal dengan `tanggal_pesan` → `400 VALIDATION_ERROR`.
 - `sisa_kuota < sum per menu` → `409 INSUFFICIENT_QUOTA` (`details`: `{ "nama_menu", "sisa_kuota", "diminta" }`).
 
-> **Tidak ada idempotency key di MVP.** Klik ganda "Konfirmasi" akan membuat 2 order (dan memotong kuota 2×). **FE wajib** men-disable tombol saat request berjalan. Kalau terlanjur dobel → owner cancel salah satunya (kuota otomatis kembali). Lihat blueprint §12.
+> **Tidak ada idempotency key di MVP.** Klik ganda "Konfirmasi" akan membuat 2 order (dan memotong kuota 2×). **FE wajib** men-disable tombol saat request berjalan. Kalau terlanjur dobel → owner cancel salah satunya (kuota otomatis kembali). Lihat [`BLUEPRINT_BACKEND.md`](BLUEPRINT_BACKEND.md) §12.
 
 ---
 
@@ -731,7 +759,7 @@ Konfirmasi pesanan dari antrean `needs_review` setelah admin koreksi.
 
 **Aturan:**
 - `orders.status` **harus** `needs_review` saat request masuk. Kalau bukan → `400 VALIDATION_ERROR` ("Pesanan sudah berstatus X, tidak bisa dikonfirmasi ulang").
-- Body hanya berisi field yang bisa berubah (skema di blueprint §13): `nama_pemesan_aktual` (wajib), `catatan_transaksi`, `metode_antar`, `status` (wajib `"confirmed"` — kalau mau tetap `needs_review`, tidak perlu update), `alasan_review` (wajib `null`, `""`, atau tidak dikirim), `items` (min 1, semua `daily_menu_id` wajib UUID valid, aturan `nama_menu` sama seperti POST).
+- Body hanya berisi field yang bisa berubah (skema di [`BLUEPRINT_BACKEND.md`](BLUEPRINT_BACKEND.md) §13): `nama_pemesan_aktual` (wajib), `catatan_transaksi`, `metode_antar`, `status` (wajib `"confirmed"` — kalau mau tetap `needs_review`, tidak perlu update), `alasan_review` (wajib `null`, `""`, atau tidak dikirim), `items` (min 1, semua `daily_menu_id` wajib UUID valid, aturan `nama_menu` sama seperti POST).
 - Field immutable (`tanggal_pesan`, `pengirim_akun`, `raw_text_wa`, `created_by_user_id`) **di-strip** kalau dikirim — FE aman mengirim ulang seluruh payload form.
 - Validasi bisnis sama dengan POST, dengan `tanggal_pesan` diambil dari **order yang tersimpan**.
 
@@ -859,7 +887,7 @@ Rekap untuk dapur. `tanggal` opsional (default **hari ini WIB**). Admin & owner 
 }
 ```
 
-> Dashboard analitik/tren (Streamlit) **bukan** bagian kontrak ini. Tim DS mengonsumsi PostgreSQL langsung secara read-only (lihat blueprint §12).
+> Dashboard analitik/tren (Streamlit) **bukan** bagian kontrak ini. Tim DS mengonsumsi PostgreSQL langsung secara read-only (lihat [`BLUEPRINT_BACKEND.md`](BLUEPRINT_BACKEND.md) §12).
 
 ---
 
@@ -873,7 +901,7 @@ Rekap untuk dapur. `tanggal` opsional (default **hari ini WIB**). Admin & owner 
 6. **Parse tidak memotong kuota** → hanya `confirm` yang memotong, di dalam transaction.
 7. **User & role** → user di-seed via env; **register invite-gated opsional** (`POST /auth/register`, `INVITE_CODE`). Akun hasil register dibuat `owner` karena FE belum punya UI role. Aksi owner-only: `DELETE /menus/:id`, `PUT /menus/:id` yang mengubah `kuota_awal`, `POST /orders/:id/cancel` (semua status).
 8. **Timezone** → `tanggal_pesan` default WIB (`Asia/Jakarta`), bukan UTC. Kolom lain `TIMESTAMPTZ` (UTC-stored, WIB-rendered di FE).
-9. **Audit trail minimal** → `orders.created_by_user_id` mencatat user yang confirm. Aksi yang **tidak** di-audit (belum ada): ubah/hapus menu, ubah status operasional, cancel order. Kalau butuh, tambah kolom serupa atau tabel `audit_log` di iterasi berikutnya (lihat blueprint §12).
+9. **Audit trail minimal** → `orders.created_by_user_id` mencatat user yang confirm. Aksi yang **tidak** di-audit (belum ada): ubah/hapus menu, ubah status operasional, cancel order. Kalau butuh, tambah kolom serupa atau tabel `audit_log` di iterasi berikutnya (lihat [`BLUEPRINT_BACKEND.md`](BLUEPRINT_BACKEND.md) §12).
 10. **Duplikat `daily_menu_id` di items[]** → diizinkan. Contoh: satu order berisi `{ Ayam, 2, "paha" }` dan `{ Ayam, 1, "dada" }` → 2 baris `order_items` dengan `daily_menu_id` sama. Service **agregasi sum** per `daily_menu_id` (total 3) untuk cek kuota & decrement. Saat cancel, restore 3. Tidak ada unique constraint DB.
 11. **Hapus menu yang sudah dipakai order confirmed** → ditolak `409 MENU_IN_USE`. Admin harus cancel order tersebut dulu (sehingga `daily_menu_id` bisa di-set null) atau biarkan menunya.
 12. **Invariant `sisa_kuota + confirmed_porsi <= kuota_awal`** → dijaga di `PUT /menus/:id` untuk **state final** (bukan hanya saat `kuota_awal` berubah). Kalau dilanggar → `400 VALIDATION_ERROR`. Ini mencegah overflow saat cancel order confirmed di masa depan (yang akan melanggar `chk_sisa_kuota_le_awal` di DB).
@@ -886,7 +914,7 @@ Rekap untuk dapur. `tanggal` opsional (default **hari ini WIB**). Admin & owner 
 19. **Snapshot `nama_menu` & `harga_satuan` diisi server.** Item dengan `daily_menu_id` → `order_items.nama_menu = daily_menus.nama_menu` dan `harga_satuan = daily_menus.harga` (nilai `nama_menu` kiriman client **diabaikan**, mencegah typo/inkonsistensi dengan dashboard). Item `daily_menu_id: null` (hanya `needs_review`) → `nama_menu` dari client, `harga_satuan = NULL`. Di `PUT /orders/:id/confirm` snapshot diisi ulang dari menu saat itu. Mengubah `harga` menu sesudahnya **tidak** mengubah order lama.
 20. **Menu harus milik tanggal pesanan.** `daily_menus.tanggal` harus sama dengan `tanggal_pesan` (di `PUT`: `tanggal_pesan` order yang tersimpan). Beda → `400 VALIDATION_ERROR`. Mencegah kuota hari lain terpotong. Berlaku untuk `confirmed` dan `needs_review` yang membawa `daily_menu_id`.
 21. **`LIBUR` / status operasional tidak memblokir apa pun.** Parse, confirm, dan input menu tetap jalan di hari `LIBUR`; status hanya informasi untuk FE (banner/peringatan).
-22. **`PUT /operational/:tanggal` = upsert replace penuh** (lihat §4.3). Tidak ada `GET /operational/:tanggal` terpisah; FE baca status dari `GET /menus`.
+22. **`PUT /operational/:tanggal` = upsert replace penuh** (lihat §4.3). Tidak ada `GET /operational/:tanggal` terpisah; FE baca `status_operasional` **dan `catatan_harian`** dari `GET /menus`.
 23. **Default tanggal = hari ini WIB** untuk `GET /menus`, `GET /orders` (kalau `status` juga kosong), `GET /dashboard/summary`, dan `tanggal_pesan` di confirm. `tanggal` di body `POST /orders/parse`, `POST /menus`, dan `POST /menus/bulk` **wajib** eksplisit.
 24. **Parse: AI mengembalikan JSON polos; backend yang membungkus & mengisi `daily_menu_id`** dengan pencocokan **case-insensitive + trim** ke nama kanonik DB (AE menormalkan nama ke Title Case). Backend juga menormalkan `needs_review` bila ada item tanpa `daily_menu_id`/items kosong. Balasan AI yang tidak sesuai bentuk → `502 AI_SERVICE_ERROR`.
 25. **Tanggal sebagai string.** Kolom `DATE` dikembalikan `YYYY-MM-DD` apa adanya (type parser `pg` diatur di `config/db.js`) — tidak ada konversi timezone yang bisa menggeser tanggal sehari.
@@ -899,3 +927,4 @@ Rekap untuk dapur. `tanggal` opsional (default **hari ini WIB**). Admin & owner 
 32. **`alasan_review` kosong saat `needs_review`** → server mengisi `"Dicek manual oleh admin"`. FE boleh mengirim `null` (tombol "Simpan dulu, cek nanti") tanpa kena `400`.
 33. **`username` = handle login (boleh email), case-insensitive.** Register menyimpan `lower(email)`; login membandingkan `lower(username)`. Register dengan email yang sudah ada → `409 DUPLICATE_USER`.
 34. **Field `needs_review` (boolean) dari FE di-strip.** Yang disimpan hanya `orders.status` + `orders.alasan_review` dari payload confirm.
+35. **Nama menu unik case-insensitive.** `uq_daily_menu_per_date` = `UNIQUE (tanggal, lower(nama_menu))`; input `Ayam` saat sudah ada `ayam` di tanggal yang sama → `409 DUPLICATE_MENU`.

@@ -32,9 +32,11 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- 0. Akun admin/owner (seed via env; register invite opsional)
+--    Tidak ada UNIQUE di kolom: keunikan handle dijaga `uq_users_username_lower`
+--    (satu sumber aturan, case-insensitive).
 CREATE TABLE users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    username VARCHAR(150) NOT NULL UNIQUE,
+    username VARCHAR(150) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     nama_lengkap VARCHAR(100) NOT NULL,
     role VARCHAR(20) NOT NULL DEFAULT 'admin'
@@ -74,8 +76,10 @@ CREATE TABLE daily_menus (
 );
 
 CREATE INDEX idx_daily_menus_tanggal ON daily_menus (tanggal);
--- Nama index ini jadi err.constraint saat 23505 (dipakai errorHandler, blueprint §5.4)
-CREATE UNIQUE INDEX uq_daily_menu_per_date ON daily_menus (tanggal, nama_menu);
+-- Nama index ini jadi err.constraint saat 23505 (dipakai errorHandler,
+-- BLUEPRINT_BACKEND.md §5.4). Case-insensitive: `Ayam` dan `ayam` di tanggal
+-- yang sama = duplikat, sejalan dengan pencocokan nama hasil AI.
+CREATE UNIQUE INDEX uq_daily_menu_per_date ON daily_menus (tanggal, lower(nama_menu));
 
 -- 3. Header pesanan
 CREATE TABLE orders (

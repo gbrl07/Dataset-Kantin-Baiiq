@@ -11,7 +11,7 @@ Kontrak & skema **tidak ditulis di folder ini**:
 - Kontrak API: [`fs/docs/ERD_AND_API_CONTRACT.md`](../docs/ERD_AND_API_CONTRACT.md)
 - Skema DB: [`fs/docs/init.sql`](../docs/init.sql) + [`fs/docs/schema.dbml`](../docs/schema.dbml)
 - Keputusan integrasi: [`fs/docs/backend/MERGE_DECISIONS.md`](../docs/backend/MERGE_DECISIONS.md)
-- Blueprint arsitektur: `CAPSTONE 1/docs/BLUEPRINT_BACKEND.md` (di luar repo, belum disalin)
+- Blueprint implementasi: [`fs/docs/BLUEPRINT_BACKEND.md`](../docs/BLUEPRINT_BACKEND.md) — panduan scaffold, pola layer/transaction, env, Docker, dan skema Joi final (§13)
 
 > **Wajib Docker.** Target akhir: `docker compose up -d --build` dari folder ini jalan tanpa setup manual tambahan (blueprint §8).
 
