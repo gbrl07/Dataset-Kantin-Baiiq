@@ -1,6 +1,6 @@
 # Patch FE Opsional
 
-Semua di bawah **tidak wajib** untuk alur utama. Kontrak backend dirancang kompatibel dengan FE apa adanya (backend belum dibuat; lihat [`MERGE_DECISIONS.md`](MERGE_DECISIONS.md) §6). Patch ini hanya memperbaiki UX/konsistensi.
+Semua di bawah **tidak wajib** untuk alur utama. Kontrak backend dirancang kompatibel dengan FE apa adanya (backend belum dibangun — lihat [`fs/backend/README.md`](../../backend/README.md); matriks kompatibilitas per pemanggilan ada di [`MERGE_DECISIONS.md`](MERGE_DECISIONS.md) §6). Patch ini hanya memperbaiki UX/konsistensi.
 
 Semua path file di bawah relatif terhadap [`fs/jelita/frontend/`](../../jelita/frontend/).
 
@@ -32,11 +32,11 @@ Lalu hapus `nama_menu` dari body `api.updateMenu` (baris ~21) supaya payload ses
 
 ## 2. Copy dialog hapus menu
 
-`src/pages/Menu.jsx` baris ~57. Backend menolak (`409 MENU_IN_USE`) kalau menu dipakai order `confirmed`.
+`src/pages/Menu.jsx` baris ~57. Backend menolak (`409 MENU_IN_USE`) kalau menu dipakai order `confirmed`. Ingat juga `DELETE /menus/:id` itu owner-only, jadi akun `admin` kena `403`.
 
 ```diff
 - if (!window.confirm(`Hapus "${menu.nama_menu}"? Pesanan yang sudah ada tetap tersimpan, tapi tidak terhubung lagi ke menu ini.`)) return;
-+ if (!window.confirm(`Hapus "${menu.nama_menu}"? Menu yang sudah dipakai pesanan terkonfirmasi tidak bisa dihapus — batalkan pesanannya dulu.`)) return;
++ if (!window.confirm(`Hapus "${menu.nama_menu}"? Menu yang sudah dipakai pesanan terkonfirmasi tidak bisa dihapus — batalkan pesanannya dulu (khusus pemilik kantin).`)) return;
 ```
 
 ---

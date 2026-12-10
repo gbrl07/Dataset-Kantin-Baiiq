@@ -50,7 +50,7 @@ Yang diambil dari Jelita **hanya 3 fitur** yang benar-benar dipanggil FE: regist
 
 > [!WARNING]
 > **Jangan jalankan `fs/jelita/backend-tambahan/migrations/002_tambahan_fe.sql` di atas skema `fs/docs/init.sql`.**
-> File itu berisi `CREATE TABLE IF NOT EXISTS users (...)` — karena `users` sudah ada di skema, statement itu di-skip — lalu `CREATE UNIQUE INDEX ... ON users (lower(email))` **gagal** (`column "email" does not exist`). `src/auth.js` juga query `users(nama, email, password_hash)` yang tidak ada di skema sekarang. Ambil **idenya**, bukan file SQL/JS-nya mentah-mentah.
+> File itu berisi `CREATE TABLE IF NOT EXISTS users (...)` — karena `users` sudah ada di skema, statement itu di-skip — lalu `CREATE UNIQUE INDEX IF NOT EXISTS uq_users_email ON users (lower(email))` **gagal** (`column "email" does not exist`). Perhatikan: `IF NOT EXISTS` di situ **tidak menolong**, karena yang gagal bukan "index sudah ada" (SQLSTATE `42P07`) melainkan kolom `email` memang tidak ada (`42703`). Nama index-nya juga beda dari `uq_users_username_lower` di `fs/docs/init.sql`. Akibatnya `ALTER TABLE orders ADD COLUMN ... status_dapur` di baris setelahnya tidak pernah tereksekusi (walau di skema sekarang kolom itu sudah ada). `src/auth.js` juga query `users(nama, email, password_hash)` yang tidak ada di skema sekarang. Ambil **idenya**, bukan file SQL/JS-nya mentah-mentah.
 
 ### 1.1 Yang bisa/tidak bisa dipakai langsung dari `backend-tambahan/`
 
@@ -403,7 +403,7 @@ AE melakukan *fuzzy snapping* dan `norm_nama_menu()` (Title Case). Jadi `items[]
 | `getMenus` | `GET /menus` | ✅ |
 | `createMenusBulk` | `POST /menus/bulk` | ✅ (baru) |
 | `createMenu` | `POST /menus` | ✅ (tidak dipakai FE) |
-| `updateMenu` | `PUT /menus/:id` | ⚠️ `nama_menu` diabaikan (immutable) |
+| `updateMenu` | `PUT /menus/:id` | ⚠️ `nama_menu` diabaikan (immutable). Body FE **selalu** memuat `kuota_awal` → owner-only, jadi akun `admin` akan `403` di **setiap** simpan (bukan hanya saat mengganti nama). Lihat §6.2 #7 |
 | `deleteMenu` | `DELETE /menus/:id` | ⚠️ owner + bisa `409 MENU_IN_USE` |
 | `setOperational` | `PUT /operational/:tanggal` | ✅ |
 | `parseOrder` | `POST /orders/parse` | ✅ (+ normalisasi §3.6) |
@@ -418,11 +418,12 @@ AE melakukan *fuzzy snapping* dan `norm_nama_menu()` (Title Case). Jadi `items[]
 ### 6.2 Perilaku FE yang perlu diketahui (tidak memutus alur)
 
 1. **Edit nama menu** tidak tersimpan (di-strip). Perbaikan: patch FE #1 atau terima apa adanya.
-2. **Item ad-hoc + "Konfirmasi"** → `400` dengan pesan. Admin harus memilih menu, atau "Simpan ke Antrean Cek" dulu. Tidak ada auto-create menu (sesuai lampiran §5 #5).
+2. **Item ad-hoc + "Konfirmasi"** → `400` dengan pesan. Admin harus memilih menu, atau "Simpan ke Antrean Cek" dulu. Tidak ada auto-create menu (sesuai lampiran §5 #5). Perbaikan umpan balik: patch FE #3.
 3. **Hapus menu yang dipakai order confirmed** → `409 MENU_IN_USE`; copy dialog FE perlu disesuaikan (patch #2).
 4. **`alasan_review` gabungan** (`nominal_rupiah, low_confidence`) tampil mentah; patch FE #4 memecah per koma.
 5. **`GET /orders` maks 200 baris**: pendapatan 30 hari di Beranda bisa terpotong kalau order > 200. Batas MVP, bukan bug.
 6. FE masih default **mock** (`VITE_USE_MOCK=true`). Saat uji integrasi set `false` dan `VITE_API_URL=http://localhost:3000/api` (alias) atau `/api/v1`.
+7. **Edit `sisa_kuota` bisa `400`** kalau `sisa_kuota + confirmed_porsi > kuota_awal` (lihat [`ERD_AND_API_CONTRACT.md`](../ERD_AND_API_CONTRACT.md) §4.3 langkah 6) — mis. menaikkan sisa stok padahal sudah ada order `confirmed`. Bukan bug dan bukan `409`: aturannya menjaga kuota, FE cukup menampilkan pesan dari server.
 
 ### 6.3 Patch FE opsional
 
@@ -484,7 +485,7 @@ curl -X POST http://localhost:3000/api/v1/orders/parse -H "Authorization: Bearer
 **Uji kompatibilitas FE**
 
 - `VITE_USE_MOCK=false`, `VITE_API_URL=http://localhost:3000/api`, buka halaman: Login → Beranda → Katalog → Input Menu → Pesanan Baru (parse) → Review → Detail → Rekap → Analitik.
-- Cek 4 error path: login salah, parse saat menu kosong (`400`), confirm kuota kurang (`409`), cancel owner-only (`403` — buat satu user `admin` manual lewat `INSERT` di §7 blueprint untuk mengujinya).
+- Cek 5 error path: login salah, parse saat menu kosong (`400`), confirm kuota kurang (`409`), edit `sisa_kuota` yang melanggar `sisa_kuota + confirmed_porsi > kuota_awal` (`400`), cancel owner-only (`403` — buat satu user `admin` manual lewat `INSERT` di §7 blueprint untuk mengujinya).
 
 ---
 
