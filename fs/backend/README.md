@@ -1,11 +1,12 @@
 # Backend — Kantin Baiiq MBR (`fs/backend/`)
 
-Status: **kerangka awal**. Server Express belum dibuat; folder ini sudah berisi dua artefak final dari merge kontrak:
-- [`migrations/002_fe_extensions.sql`](migrations/002_fe_extensions.sql) — migration di atas `docs/init.sql` (v2.0).
+Status: **kerangka awal**. Server Express belum dibuat; folder ini sudah berisi dua artefak final:
+- [`migrations/002_fe_extensions.sql`](migrations/002_fe_extensions.sql) — migration **opsional** untuk DB lama (dibuat dari `init.sql` lampiran sebelum revisi). DB baru cukup `fs/docs/init.sql`.
 - [`src/services/ai.service.js`](src/services/ai.service.js) — adapter ke AI Order Parser (`POST /api/v1/parse-order`).
 
 Keputusan kontrak & delta lengkap: [`fs/docs/backend/MERGE_DECISIONS.md`](../docs/backend/MERGE_DECISIONS.md).
-Blueprint arsitektur: `CAPSTONE 1/docs/BLUEPRINT_BACKEND.md` (di luar repo).
+Kontrak & skema final: [`fs/docs/ERD_AND_API_CONTRACT.md`](../docs/ERD_AND_API_CONTRACT.md) + [`fs/docs/init.sql`](../docs/init.sql).
+Blueprint arsitektur: `CAPSTONE 1/docs/BLUEPRINT_BACKEND.md` (di luar repo, belum disalin).
 
 > **Wajib Docker.** Target akhir: `docker compose up -d --build` dari folder ini jalan tanpa setup manual tambahan (blueprint §8).
 
@@ -20,8 +21,8 @@ fs/backend/
 ├── .env.example
 ├── package.json
 ├── migrations/
-│   ├── 001_init.sql              ← salin dari docs/init.sql (v2.0) saat scaffold
-│   └── 002_fe_extensions.sql     ← SUDAH ADA
+│   ├── 001_init.sql              ← salin dari fs/docs/init.sql (final) saat scaffold
+│   └── 002_fe_extensions.sql     ← OPSIONAL (DB lama); sudah ada
 └── src/
     ├── index.js                  ← entry point (listen + seed)
     ├── app.js                    ← express, mount /api/v1 + alias /api
@@ -38,7 +39,7 @@ fs/backend/
 
 | Service | Image / build | Catatan |
 |---|---|---|
-| `db` | `postgres:16-alpine` | mount `./migrations/001_init.sql` + `002_fe_extensions.sql` ke `/docker-entrypoint-initdb.d/`; healthcheck `pg_isready` |
+| `db` | `postgres:16-alpine` | mount `./migrations/001_init.sql` (salinan `fs/docs/init.sql`) ke `/docker-entrypoint-initdb.d/`; healthcheck `pg_isready`. `002_fe_extensions.sql` hanya untuk volume lama. |
 | `ai` | build `../../ae/production` | port 8000; **Dockerfile AE belum ada** — tambahkan saat integrasi |
 | `backend` | build `.` | port 3000; `depends_on` db & ai healthy; volume `./src:/app/src`; healthcheck `GET /health` |
 
@@ -51,7 +52,7 @@ Catatan Docker:
 
 ## Langkah scaffold berikutnya
 
-1. Salin `CAPSTONE 1/docs/init.sql` → `migrations/001_init.sql` (jangan edit isi).
+1. Salin `fs/docs/init.sql` → `migrations/001_init.sql` (jangan edit isi; file itu sudah final).
 2. Buat `package.json` + dependencies: `express`, `pg`, `jsonwebtoken`, `bcrypt`, `joi`, `axios`, `cors`, `morgan`; dev `nodemon`.
 3. Implementasi `config/db.js` (wajib set type parser `DATE` OID 1082 → string, `COUNT/SUM` di-cast `::int`).
 4. Auth (`login` + `register` invite) sesuai `MERGE_DECISIONS.md` §3.2; seed default `admin@kantin.test`.
@@ -62,5 +63,5 @@ Catatan Docker:
 ## Yang **tidak** dilakukan di folder ini
 
 - Jangan menyalin `fs/jelita/backend-tambahan/migrations/002_tambahan_fe.sql` (bentrok skema; lihat warning di `MERGE_DECISIONS.md` §1).
-- Jangan memakai `fs/docs/init.sql` (v1.0, masih `menu_alias`).
+- Jangan memakai `fs/docs/*` versi lama dari git history (masih `menu_alias`); pakai versi yang sekarang.
 - Jangan mengubah `ae/production/` dari sini.

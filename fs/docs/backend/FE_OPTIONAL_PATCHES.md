@@ -109,4 +109,4 @@ Backend sudah menerima key `email` maupun `username`, jadi tidak ada perubahan l
 
 ## 7. Komentar usang
 
-`src/lib/orderItems.js` masih menyebut `uq_order_item_per_menu` (constraint v1.0 sudah dihapus di v2.0). Fungsinya (merge duplikat) tetap aman dan tidak perlu diubah — cukup perbarui komentarnya kalau mau rapi.
+`src/lib/orderItems.js` masih menyebut `uq_order_item_per_menu` (constraint skema lama sudah dihapus). Fungsinya (merge duplikat) tetap aman dan tidak perlu diubah — cukup perbarui komentarnya kalau mau rapi.

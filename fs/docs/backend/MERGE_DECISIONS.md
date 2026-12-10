@@ -1,9 +1,8 @@
-# Merge Backend v2.1 — Keputusan & Delta Integrasi
+# Merge Backend — Keputusan & Delta Integrasi
 
-> **Basis:** `docs/ERD_AND_API_CONTRACT.md`, `docs/BLUEPRINT_BACKEND.md`, `docs/init.sql`, `docs/schema.dbml` (v2.0, dokumen terbaru).
-> **Penting:** `docs/*` di sini maksudnya folder **`CAPSTONE 1/docs/`** (lampiran, di luar repo) — **bukan** `fs/docs/` yang masih v1.0.
+> **Kontrak final:** [`fs/docs/ERD_AND_API_CONTRACT.md`](../ERD_AND_API_CONTRACT.md), [`fs/docs/init.sql`](../init.sql), [`fs/docs/schema.dbml`](../schema.dbml). Ketiganya sudah disinkronkan dari lampiran `CAPSTONE 1/docs/` + revisi integrasi FE di dokumen ini.
+> **Dokumen ini:** catatan **keputusan & alasan** delta terhadap lampiran — bukan sumber skema/ kontrak terpisah. Kalau dokumen ini dan `fs/docs/*` berbeda, `fs/docs/*` yang menang dan dokumen ini yang harus diperbaiki.
 > **Pembanding:** `fs/jelita/backend-tambahan/` + `fs/jelita/frontend/` (FE yang sudah jadi) dan `ae/production/` (AI Order Parser).
-> **Sifat dokumen:** ini **delta**, bukan pengganti kontrak. Kalau ragu, lampiran tetap menang; dokumen ini hanya mencatat bagian yang **harus** berbeda supaya FE dan AI jalan.
 >
 > **Prinsip merge:** tidak ada tabel baru, tidak ada `menu_alias`, tidak ada endpoint agregat baru, dan semua transaksi/validasi inti tetap milik lampiran. Tambahan hanya yang benar-benar dipanggil FE.
 
@@ -12,7 +11,7 @@
 | File | Lokasi | Isi |
 |---|---|---|
 | `MERGE_DECISIONS.md` (ini) | `fs/docs/backend/` | keputusan, delta kontrak, delta skema, adapter AI, matriks FE, checklist |
-| `002_fe_extensions.sql` | `fs/backend/migrations/` | migration minimal di atas `CAPSTONE 1/docs/init.sql` |
+| `002_fe_extensions.sql` | `fs/backend/migrations/` | migration **opsional** untuk DB yang sudah dibuat dari `init.sql` lampiran (sebelum revisi). DB baru cukup pakai `fs/docs/init.sql`. |
 | `ai.service.js` | `fs/backend/src/services/` | adapter AI final (butuh `utils/errors.js` saat scaffold) |
 | `FE_OPTIONAL_PATCHES.md` | `fs/docs/backend/` | patch FE opsional (tidak wajib) |
 
@@ -30,7 +29,7 @@
 | 6 | Lampiran memanggil AI `POST /parse` + field lama | adapter wajib ke **`POST /api/v1/parse-order`** + `pesan/pengirim/daily_active_menu`. Response sudah sama. |
 | 7 | FE tidak mengimplementasikan aturan pre-set `needs_review` | backend menormalkan hasil parse (item tanpa `daily_menu_id` → `needs_review: true`). |
 | 8 | FE bisa kirim `alasan_review: null` saat `needs_review` | server mengisi default `"Dicek manual oleh admin"`. |
-| 9 | `fs/docs/` masih v1.0 (`menu_alias`, `uq_order_item_per_menu`, tanpa `users`) | **jangan** pakai `fs/docs/init.sql` untuk backend baru. Pakai `docs/init.sql` + `fs/backend/migrations/002_fe_extensions.sql`. |
+| 9 | `fs/docs/*` sudah disinkronkan dari lampiran + revisi ini (`users`, `status_dapur`, tanpa `menu_alias`) | pakai `fs/docs/init.sql` sebagai skema final; `002_fe_extensions.sql` hanya untuk DB yang terlanjur dibuat dari `init.sql` lampiran lama. |
 
 Hasil akhir: **0 perubahan wajib di FE**, **0 perubahan di AE**, dan backend hanya menambah 4 area di atas lampiran (path alias, auth, bulk, status dapur) + 2 normalisasi perilaku.
 
@@ -40,18 +39,18 @@ Hasil akhir: **0 perubahan wajib di FE**, **0 perubahan di AE**, dan backend han
 
 | Sumber | Isi | Status |
 |---|---|---|
-| `docs/*` (lampiran) | Kontrak API & DB v2.0 (users, `status` sebagai SSOT, tanpa `menu_alias`, tanpa unique item) | **Basis** |
+| `CAPSTONE 1/docs/*` (lampiran) | Kontrak API & DB terbaru (users, `status` sebagai SSOT, tanpa `menu_alias`, tanpa unique item) | **Basis awal** |
 | `fs/jelita/frontend/` | FE React yang sudah jalan (mock + API client) | **Kontrak nyata yang harus dipenuhi** |
 | `fs/jelita/backend-tambahan/` | Modul auth/bulk/status-dapur milik FE | **Diambil idenya, disesuaikan ke skema lampiran** |
 | `fs/jelita/FE_PAGE_BREAKDOWN.md` | Daftar kebutuhan FE → BE | Referensi |
 | `ae/production/api/main.py` + `src/schema.py` | Kontrak AI yang aktif | **Wajib dipakai apa adanya** |
-| `fs/docs/*` | Desain v1.0 (lebih lama) | **Jangan dipakai** |
+| `fs/docs/*` | **Kontrak final di repo** (salinan lampiran + revisi integrasi) | **Sumber kebenaran** |
 
 Yang diambil dari Jelita **hanya 3 fitur** yang benar-benar dipanggil FE: register/login email, `menus/bulk`, dan `status_dapur`. Sisanya (tabel `users` terpisah, `INVALID_STATE`, token 12 jam, `/api` tanpa versi) tidak diadopsi.
 
 > [!WARNING]
-> **Jangan jalankan `fs/jelita/backend-tambahan/migrations/002_tambahan_fe.sql` di atas `docs/init.sql`.**
-> File itu berisi `CREATE TABLE IF NOT EXISTS users (...)` — karena `users` sudah dibuat lampiran, statement itu di-skip — lalu `CREATE UNIQUE INDEX ... ON users (lower(email))` **gagal** (`column "email" does not exist`). `src/auth.js` juga query `users(nama, email, password_hash)` yang tidak ada di skema v2. Ambil **idenya**, bukan file SQL/JS-nya mentah-mentah.
+> **Jangan jalankan `fs/jelita/backend-tambahan/migrations/002_tambahan_fe.sql` di atas skema `fs/docs/init.sql`.**
+> File itu berisi `CREATE TABLE IF NOT EXISTS users (...)` — karena `users` sudah dibuat skema, statement itu di-skip — lalu `CREATE UNIQUE INDEX ... ON users (lower(email))` **gagal** (`column "email" does not exist`). `src/auth.js` juga query `users(nama, email, password_hash)` yang tidak ada di skema sekarang. Ambil **idenya**, bukan file SQL/JS-nya mentah-mentah.
 
 ### 1.1 Yang bisa/tidak bisa dipakai langsung dari `backend-tambahan/`
 
@@ -68,7 +67,7 @@ Yang diambil dari Jelita **hanya 3 fitur** yang benar-benar dipanggil FE: regist
 
 ## 2. Matriks konflik & keputusan
 
-| # | Topik | Lampiran v2.0 | FE / Jelita | Keputusan | Alasan |
+| # | Topik | Lampiran | FE / Jelita | Keputusan | Alasan |
 |---|---|---|---|---|---|
 | 1 | Base path | `/api/v1` | `/api` (`VITE_API_URL`, mock) | `/api/v1` **+ alias** `/api` | FE jalan tanpa edit; alias ditandai deprecated |
 | 2 | Login | `{username,password}` | `{email,password}` | terima `username` **atau** `email` | satu field login untuk dua kontrak |
@@ -162,7 +161,7 @@ Aturan:
 
 > **Kenapa `owner`, bukan `admin`?** FE belum punya UI role, tetapi tombolnya memanggil aksi owner-only (`DELETE /menus/:id`, `POST /orders/:id/cancel`, ubah `kuota_awal`). Kalau akun baru dibuat `admin`, tombol-tombol itu jadi `403` dan FE terlihat rusak. Semua akun aplikasi = `owner`; role `admin` tetap tersedia untuk kebutuhan lain di masa depan.
 
-**Konsekuensi skema:** `users.username` menyimpan email/handle. Karena email bisa > 50 karakter, `002_fe_extensions.sql` melebarkan `username` ke `VARCHAR(150)` dan menambah unique index `lower(username)`. **Tidak ada kolom `email` baru.**
+**Konsekuensi skema:** `users.username` menyimpan email/handle. Karena email bisa > 50 karakter, `fs/docs/init.sql` sudah memakai `username VARCHAR(150)` + unique index `lower(username)`; `002_fe_extensions.sql` melakukan hal yang sama untuk DB lama. **Tidak ada kolom `email` baru.**
 
 **Seed default berubah** (supaya browser bisa login — input FE `type="email"`):
 
@@ -323,16 +322,18 @@ Kode lain tetap persis daftar lampiran §5.2. Jangan menambah `INVALID_STATE` (m
 
 ---
 
-## 4. Delta skema DB
+## 4. Skema DB final
 
-Jalankan `docs/init.sql` (v2.0) lalu [`002_fe_extensions.sql`](../../backend/migrations/002_fe_extensions.sql). Isinya hanya:
+Skema final ada di [`fs/docs/init.sql`](../init.sql) dan [`fs/docs/schema.dbml`](../schema.dbml) — keduanya sudah memuat revisi ini:
 
-1. `users.username` → `VARCHAR(150)` + unique index `lower(username)`.
+1. `users.username VARCHAR(150)` + unique index `lower(username)`.
 2. `orders.status_dapur VARCHAR(10) NOT NULL DEFAULT 'diproses'` + `CHECK (status_dapur IN ('diproses','selesai'))`.
 
 Tidak ada tabel/kolom lain. `created_by_user_id`, `alasan_review`, `cancelled_at`, `harga_satuan`, dan `status` tetap seperti lampiran.
 
-> **Docker:** mount `001_init.sql` **dan** `002_fe_extensions.sql` ke `/docker-entrypoint-initdb.d/` (urut abjad), atau jalankan 002 manual sekali. `down -v` akan menghapus data.
+[`002_fe_extensions.sql`](../../backend/migrations/002_fe_extensions.sql) **hanya** untuk DB yang terlanjur dibuat dari `init.sql` lampiran sebelum revisi ini (isinya dua delta di atas, idempotent). **DB baru cukup pakai `fs/docs/init.sql`.**
+
+> **Docker:** salin `fs/docs/init.sql` → `fs/backend/migrations/001_init.sql`; mount file itu saja. Kalau mau tetap mount `002` juga tidak merusak (idempotent), tapi tidak perlu. `down -v` akan menghapus data.
 
 ---
 
@@ -340,7 +341,7 @@ Tidak ada tabel/kolom lain. `created_by_user_id`, `alasan_review`, `cancelled_at
 
 ### 5.1 Kontrak AE yang aktual (sudah diverifikasi di `ae/production/api/main.py` & `src/schema.py`)
 
-| Aspek | Lampiran v2.0 | AE aktual |
+| Aspek | Lampiran | AE aktual |
 |---|---|---|
 | Path | `POST {AI_SERVICE_URL}/parse` | **`POST /api/v1/parse-order`** |
 | Teks | `raw_text_wa` | `pesan` |
@@ -441,7 +442,7 @@ Lihat [`FE_OPTIONAL_PATCHES.md`](FE_OPTIONAL_PATCHES.md). Semua opsional; tidak 
 | Klik ganda konfirmasi | order dobel | FE men-disable tombol saat loading (sudah) |
 | `AI` artefak model tidak ada | parse 502 | FE punya fallback "Isi manual" |
 | AI CPU/free-tier lambat | parse > 30 dtk | `AI_TIMEOUT_MS`; naikkan kalau perlu |
-| Migration 002 di DB berisi data | `ALTER TYPE` mengunci singkat | tabel `users` kecil; jalankan di luar jam sibuk |
+| Migration 002 di DB berisi data | `ALTER TYPE` mengunci singkat | hanya perlu untuk DB lama; tabel `users` kecil |
 
 ---
 
@@ -449,7 +450,7 @@ Lihat [`FE_OPTIONAL_PATCHES.md`](FE_OPTIONAL_PATCHES.md). Semua opsional; tidak 
 
 **Setup**
 
-1. `docs/init.sql` → `002_fe_extensions.sql` (urutan ini).
+1. Buat DB dari `fs/docs/init.sql` (final). Kalau DB sudah terlanjur dibuat dari `init.sql` lampiran, jalankan `002_fe_extensions.sql` sekali.
 2. `.env`: `JWT_SECRET`, `AI_SERVICE_URL=http://ai:8000`, `CORS_ORIGIN=http://localhost:5173`, `INVITE_CODE=BAIIQ2026`, `SEED_ADMIN_USERNAME=admin@kantin.test`, `SEED_ADMIN_PASSWORD=admin123`, `SEED_ADMIN_ROLE=owner`.
 3. Seed user; jalankan AE (`uvicorn api.main:app --port 8000`) dan backend.
 
@@ -491,8 +492,8 @@ curl -X POST http://localhost:3000/api/v1/orders/parse -H "Authorization: Bearer
 
 ## 9. Yang sengaja TIDAK ditambahkan
 
-- ❌ `menu_alias` / endpoint alias menu (v2.0 sudah menghapus).
-- ❌ `unique (order_id, daily_menu_id)` (v2.0 membolehkan duplikat; FE sudah merge sendiri).
+- ❌ `menu_alias` / endpoint alias menu (kontrak terbaru sudah menghapus).
+- ❌ `unique (order_id, daily_menu_id)` (kontrak membolehkan duplikat; FE sudah merge sendiri).
 - ❌ Auto-create menu ad-hoc saat confirm.
 - ❌ Endpoint agregat pendapatan/menu favorit (FE hitung dari `GET /orders`).
 - ❌ Pagination, refresh token, audit log, rate limit, CRUD user.
@@ -517,41 +518,16 @@ Kalau salah satu di atas dibutuhkan, update lampiran dulu — bukan ditambahkan 
 
 ---
 
-## Lampiran B — Checklist update dokumen lampiran
+## Lampiran B — Status sinkronisasi dokumen
 
-Kalau delta ini disetujui, **update dokumen sumber** supaya tidak ada dua versi kebenaran:
+**Sudah diperbarui di repo (`fs/docs/`)**
 
-**`ERD_AND_API_CONTRACT.md`**
+- `ERD_AND_API_CONTRACT.md`: disalin dari lampiran terbaru, lalu ditambah alias `/api`, login `username|email`, register invite, `POST /menus/bulk`, kontrak AI `POST /api/v1/parse-order`, `status_dapur` + `PATCH`, normalisasi parse, `DUPLICATE_USER`, edge case baru.
+- `schema.dbml`: `users.username varchar(150)` + index `lower(username)`, `orders.status_dapur` + check.
+- `init.sql`: `username VARCHAR(150)` + `uq_users_username_lower`, `orders.status_dapur` + `chk_status_dapur`, komentar kolom.
+- `ERD.png`: diganti ERD terbaru dari lampiran (ada tabel `users` + `created_by_user_id`, tanpa `menu_alias`). Kolom `status_dapur` belum digambar di PNG — acuan tetap `schema.dbml`/`init.sql`.
 
-- §2 catatan `users`: `username` = handle login (boleh email), `VARCHAR(150)`; tidak ada kolom `email` terpisah.
-- §4 Base URL: tambahkan alias `/api` (deprecated) di samping `/api/v1`.
-- §4.2: login menerima `username` **atau** `email`; tambahkan `POST /auth/register` (invite) + respons `201 {token,user}`.
-- §4.3: tambahkan `POST /menus/bulk` (request/response/error).
-- §4.4: ganti request BE→AI menjadi `POST {AI_SERVICE_URL}/api/v1/parse-order` dengan `pesan`, `pengirim`, `daily_active_menu`; catat normalisasi `needs_review` dan pencocokan nama **case-insensitive**; selaraskan aturan porsi nominal dengan perilaku AE (item tetap ada, qty 1, `needs_review`).
-- §4.4/Objek Order: tambahkan `status_dapur`; tambahkan `PATCH /orders/:id/status-dapur`.
-- §5: tambah edge case — `alasan_review` kosong diisi default, multi-alasan AE, rename menu immutable, ad-hoc tidak bisa langsung confirm.
-- §5.2: tambahkan `409 DUPLICATE_USER`.
-- §7: tambahkan `INVITE_CODE`; ubah default `SEED_ADMIN_USERNAME` menjadi email.
-- §13: tambahkan `registerSchema`, `bulkMenuSchema`, `statusDapurSchema`; perluas `loginSchema` dengan `.or('username','email')`.
+**Perlu diketahui**
 
-**`BLUEPRINT_BACKEND.md`**
-
-- §4: tambahkan router/service/controller untuk register, `menus/bulk`, `orders/status-dapur`; `ai.service.js` memakai path AE.
-- §5.4: mapping error `23505` pada `uq_users_username_lower` **atau** `users_username_key` → `409 DUPLICATE_USER`.
-- §5.7: `app.js` memasang `/api/v1` + alias `/api`.
-- §6.7: ganti pemanggilan AI; tambah enrichment case-insensitive + normalisasi `needs_review`.
-- §7: env baru.
-- §12: register bukan lagi "ditolak" — catat sebagai keputusan (invite-gated) beserta alasannya.
-
-**`schema.dbml`**
-
-- `users.username varchar(150)`, catatan handle/email.
-- `orders.status_dapur varchar(10)`, check `diproses|selesai`.
-
-**`init.sql`**
-
-- Jangan edit file lama; tambahkan `002_fe_extensions.sql` sebagai migration.
-
-**`fs/docs/*`**
-
-- Masih v1.0 (`menu_alias`, `uq_order_item_per_menu`, tanpa `users`). Tandai **deprecated** atau ganti dengan salinan `docs/*` supaya tidak ada yang salah pakai.
+- `hasil_tabel.png` masih screenshot skema lama (v1.0, `menu_alias`). Jangan dipakai sebagai bukti skema terbaru; regenerate kalau mau dipakai di laporan.
+- `BLUEPRINT_BACKEND.md` **belum disalin** ke repo; masih di `CAPSTONE 1/docs/` (di luar repo). Saat scaffold backend dimulai, salin ke `fs/docs/` dan sesuaikan: `app.js` alias `/api`, method `user.repository` (`findByUsername` case-insensitive), `menu.bulkCreate`, `order.markKitchenDone`, `ai.service` path AE, env `INVITE_CODE`, mapping `DUPLICATE_USER`, serta §12 register bukan lagi "ditolak".

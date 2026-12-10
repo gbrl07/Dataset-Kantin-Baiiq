@@ -1,20 +1,20 @@
 -- =============================================================================
 -- Kantin Baiiq MBR — 002_fe_extensions.sql
--- Tambahan MINIMAL di atas `CAPSTONE 1/docs/init.sql` (v2.0) supaya Frontend
--- (fs/jelita) jalan tanpa diubah. Tidak ada tabel baru, tidak ada menu_alias.
+-- Migration OPSIONAL: untuk database yang sudah terlanjur dibuat dari
+-- `init.sql` lampiran (sebelum revisi integrasi FE). Skema final sekarang ada
+-- di `fs/docs/init.sql`; DB baru cukup memakai file itu.
 --
 -- Isi:
 --   1. users.username diperlebar 50 -> 150 (username dipakai sebagai handle
---      login berupa email; lihat README §3.2).
+--      login berupa email; lihat fs/docs/backend/MERGE_DECISIONS.md §3.2).
 --   2. Index unik case-insensitive untuk username (email tidak case-sensitive).
 --   3. orders.status_dapur ('diproses' | 'selesai') + CHECK.
 --
 -- Cara pakai:
---   * DB baru : jalankan CAPSTONE 1/docs/init.sql, lalu file ini.
---   * Docker  : mount keduanya ke /docker-entrypoint-initdb.d/ (001 lalu 002),
---               atau `docker compose exec -T db psql -U postgres -d kantin_baiiq < 002_fe_extensions.sql`.
---   * Aman dijalankan ulang (ADD COLUMN / INDEX IF NOT EXISTS, ALTER TYPE idempotent,
---     CHECK dijaga DO block).
+--   * DB baru : cukup `fs/docs/init.sql` (sudah memuat semua delta ini).
+--   * DB lama : `docker compose exec -T db psql -U postgres -d kantin_baiiq < 002_fe_extensions.sql`.
+--   * File ini aman dijalankan ulang / setelah init.sql final (semua operasi
+--     idempotent: ADD COLUMN / INDEX IF NOT EXISTS, ALTER TYPE, CHECK via DO block).
 --
 -- Catatan: kolom status_dapur TIDAK masuk ke source-of-truth status pesanan.
 -- orders.status tetap satu-satunya sumber kebenaran (needs_review|confirmed|cancelled).
