@@ -1,0 +1,5 @@
+tag_dari,post_processing,ITEM_F1,ITEM_F1_fold,item_precision,item_recall,menu_f1,pesanan_sempurna,nama_pemesan_acc
+CRF,ke_json (Fatiyya),0.974,0.974 ± 0.012,0.976,0.973,0.977,0.916,0.942
+CRF,decode_predictions_to_order (Naufal),0.968,0.968 ± 0.012,0.97,0.966,0.976,0.898,0.956
+IndoBERT,ke_json (Fatiyya),0.954,0.954 ± 0.012,0.948,0.961,0.958,0.853,0.947
+IndoBERT,decode_predictions_to_order (Naufal),0.951,0.951 ± 0.008,0.948,0.954,0.958,0.844,0.956
