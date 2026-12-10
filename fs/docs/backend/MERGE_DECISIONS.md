@@ -11,7 +11,7 @@
 | File | Lokasi | Isi |
 |---|---|---|
 | `MERGE_DECISIONS.md` (ini) | `fs/docs/backend/` | keputusan, delta kontrak, delta skema, adapter AI, matriks FE, checklist |
-| `ai.service.js` | `fs/backend/src/services/` | adapter AI final (butuh `utils/errors.js` saat scaffold) |
+| `ai.service.js` | `fs/backend/src/services/` | referensi adapter AI (belum terpasang; butuh `utils/errors.js` saat scaffold) |
 | `FE_OPTIONAL_PATCHES.md` | `fs/docs/backend/` | patch FE opsional (tidak wajib) |
 
 ---
@@ -49,7 +49,7 @@ Yang diambil dari Jelita **hanya 3 fitur** yang benar-benar dipanggil FE: regist
 
 > [!WARNING]
 > **Jangan jalankan `fs/jelita/backend-tambahan/migrations/002_tambahan_fe.sql` di atas skema `fs/docs/init.sql`.**
-> File itu berisi `CREATE TABLE IF NOT EXISTS users (...)` — karena `users` sudah dibuat skema, statement itu di-skip — lalu `CREATE UNIQUE INDEX ... ON users (lower(email))` **gagal** (`column "email" does not exist`). `src/auth.js` juga query `users(nama, email, password_hash)` yang tidak ada di skema sekarang. Ambil **idenya**, bukan file SQL/JS-nya mentah-mentah.
+> File itu berisi `CREATE TABLE IF NOT EXISTS users (...)` — karena `users` sudah ada di skema, statement itu di-skip — lalu `CREATE UNIQUE INDEX ... ON users (lower(email))` **gagal** (`column "email" does not exist`). `src/auth.js` juga query `users(nama, email, password_hash)` yang tidak ada di skema sekarang. Ambil **idenya**, bukan file SQL/JS-nya mentah-mentah.
 
 ### 1.1 Yang bisa/tidak bisa dipakai langsung dari `backend-tambahan/`
 
@@ -330,7 +330,7 @@ Skema final ada di [`fs/docs/init.sql`](../init.sql) dan [`fs/docs/schema.dbml`]
 
 Tidak ada tabel/kolom lain. `created_by_user_id`, `alasan_review`, `cancelled_at`, `harga_satuan`, dan `status` tetap seperti lampiran.
 
-> **Belum ada migration / DB.** Database belum dibuat. Saat scaffold, salin `fs/docs/init.sql` → `fs/backend/migrations/001_init.sql` (ini file pertama), lalu biarkan Postgres membuat tabel dari file itu lewat Docker initdb. Migration `002` baru dibuat kalau skema berubah **setelah** DB jalan.
+> **Belum ada migration / DB.** Database belum dibuat. Saat scaffold, salin `fs/docs/init.sql` → `fs/backend/migrations/001_init.sql` (ini file pertama), lalu biarkan Postgres membuat tabel dari file itu lewat Docker initdb. Migration berikutnya baru dibuat kalau skema berubah **setelah** DB jalan.
 
 ---
 
@@ -525,5 +525,5 @@ Kalau salah satu di atas dibutuhkan, update lampiran dulu — bukan ditambahkan 
 
 **Perlu diketahui**
 
-- `hasil_tabel.png` masih screenshot skema lama (v1.0, `menu_alias`). Jangan dipakai sebagai bukti skema terbaru; regenerate kalau mau dipakai di laporan.
+- `hasil_tabel.png` masih screenshot skema lama (masih `menu_alias`). Jangan dipakai sebagai bukti skema terbaru; regenerate kalau mau dipakai di laporan.
 - `BLUEPRINT_BACKEND.md` **belum disalin** ke repo; masih di `CAPSTONE 1/docs/` (di luar repo). Saat scaffold backend dimulai, salin ke `fs/docs/` dan sesuaikan: `app.js` alias `/api`, method `user.repository` (`findByUsername` case-insensitive), `menu.bulkCreate`, `order.markKitchenDone`, `ai.service` path AE, env `INVITE_CODE`, mapping `DUPLICATE_USER`, serta §12 register bukan lagi "ditolak".

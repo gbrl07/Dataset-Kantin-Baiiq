@@ -1,17 +1,29 @@
 # Backend — Kantin Baiiq MBR (`fs/backend/`)
 
-Status: **kerangka awal**. Server Express & database belum dibuat; folder ini baru berisi satu artefak:
-- [`src/services/ai.service.js`](src/services/ai.service.js) — adapter ke AI Order Parser (`POST /api/v1/parse-order`).
+Status: **belum dibangun**. Database, migration, Docker, `package.json`, dan server Express belum ada.
 
-Belum ada folder `migrations/` atau file SQL di sini. Skema final sementara ada di [`fs/docs/init.sql`](../docs/init.sql); saat scaffold, file itu disalin menjadi `migrations/001_init.sql`.
+Satu-satunya artefak kode di folder ini:
 
-Keputusan kontrak & delta lengkap: [`fs/docs/backend/MERGE_DECISIONS.md`](../docs/backend/MERGE_DECISIONS.md).
-Kontrak & skema final: [`fs/docs/ERD_AND_API_CONTRACT.md`](../docs/ERD_AND_API_CONTRACT.md) + [`fs/docs/init.sql`](../docs/init.sql).
-Blueprint arsitektur: `CAPSTONE 1/docs/BLUEPRINT_BACKEND.md` (di luar repo, belum disalin).
+- [`src/services/ai.service.js`](src/services/ai.service.js) — referensi adapter AI (`POST /api/v1/parse-order`) yang siap dipakai saat scaffold; butuh `src/utils/errors.js` yang belum dibuat.
+
+Kontrak & skema **tidak ditulis di folder ini**:
+
+- Kontrak API: [`fs/docs/ERD_AND_API_CONTRACT.md`](../docs/ERD_AND_API_CONTRACT.md)
+- Skema DB: [`fs/docs/init.sql`](../docs/init.sql) + [`fs/docs/schema.dbml`](../docs/schema.dbml)
+- Keputusan integrasi: [`fs/docs/backend/MERGE_DECISIONS.md`](../docs/backend/MERGE_DECISIONS.md)
+- Blueprint arsitektur: `CAPSTONE 1/docs/BLUEPRINT_BACKEND.md` (di luar repo, belum disalin)
 
 > **Wajib Docker.** Target akhir: `docker compose up -d --build` dari folder ini jalan tanpa setup manual tambahan (blueprint §8).
 
 ---
+
+## Isi folder saat ini
+
+```
+fs/backend/
+├── README.md
+└── src/services/ai.service.js
+```
 
 ## Struktur target (blueprint §4, disesuaikan ke `fs/backend/`)
 
@@ -30,10 +42,10 @@ fs/backend/
     ├── middleware/{auth,requireRole,errorHandler,notFound,validate}.js
     ├── validators/{common,auth,operational,menu,order,dashboard}.schema.js
     ├── routes/, controllers/, services/, repositories/, utils/
-    └── services/ai.service.js    ← SUDAH ADA (butuh utils/errors.js)
+    └── services/ai.service.js    ← referensi, sudah ada
 ```
 
-## Docker (blueprint §8)
+## Docker (nanti, blueprint §8)
 
 `docker-compose.yml` nanti berisi 3 service:
 
@@ -46,6 +58,7 @@ fs/backend/
 Env backend (blueprint §7 + delta): `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `AI_SERVICE_URL=http://ai:8000`, `AI_TIMEOUT_MS`, `CORS_ORIGIN`, `SEED_ADMIN_*`, `INVITE_CODE`.
 
 Catatan Docker:
+
 - `001_init.sql` hanya jalan saat volume data masih kosong. Ubah skema → `docker compose down -v` (data hilang) atau jalankan migration manual.
 - Bobot model AI di-gitignore; `ai` butuh `ORDER_PARSER_MODEL_DIR` yang berisi artefak hasil `scripts/export_model.py`.
 - `ai` healthcheck `GET /health` tetap `200` walau model belum ada (`status: "model_missing"`), jadi backend tetap bisa start; parse akan `502` dan FE menawarkan isi manual.
@@ -60,8 +73,9 @@ Catatan Docker:
 6. `Dockerfile` + `docker-compose.yml`; uji `docker compose up -d --build`.
 7. Smoke test sesuai `MERGE_DECISIONS.md` §8.
 
-## Yang **tidak** dilakukan di folder ini
+## Aturan
 
-- Jangan menyalin `fs/jelita/backend-tambahan/migrations/002_tambahan_fe.sql` (bentrok skema; lihat warning di `MERGE_DECISIONS.md` §1).
-- Jangan memakai `fs/docs/*` versi lama dari git history (masih `menu_alias`); pakai versi yang sekarang.
-- Jangan mengubah `ae/production/` dari sini.
+- **Jangan bikin migration/DB sebelum scaffold.** DB pertama dibuat dari `fs/docs/init.sql` → `migrations/001_init.sql`; migration baru hanya kalau skema berubah setelah DB jalan.
+- **Jangan menyalin SQL dari `fs/jelita/backend-tambahan/`** — skemanya beda (detail di `MERGE_DECISIONS.md` §1).
+- **Jangan mengubah `ae/production/`** dari sini.
+- **Jangan mengubah kontrak/skema dari sini** — edit di `fs/docs/`, lalu sesuaikan backend.

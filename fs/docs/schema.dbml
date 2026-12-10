@@ -2,7 +2,8 @@
 // Sumber: fs/docs/ERD_AND_API_CONTRACT.md (kontrak final)
 // Generate SQL: npx @dbml/cli dbml2sql schema.dbml --postgres -o schema.sql
 // CATATAN: trigger set_updated_at() & CREATE EXTENSION tidak bisa diekspresikan
-//          di DBML -> pakai fs/backend/migrations/001_init.sql sebagai SQL final.
+//          di DBML -> sumber SQL final = fs/docs/init.sql (disalin ke
+//          fs/backend/migrations/001_init.sql saat scaffold).
 // Nama constraint (uq_daily_menu_per_date, orders_created_by_user_id_fkey) dipakai errorHandler — jangan di-rename.
 
 Project kantin_baiiq_mbr {
@@ -22,7 +23,7 @@ Table users {
   indexes {
     `lower(username)` [unique, name: 'uq_users_username_lower']
   }
-  Note: 'Seed via env (config/seed.js); register invite-gated opsional. Trigger set_updated_at ada di 001_init.sql.'
+  Note: 'Seed via env (config/seed.js); register invite-gated opsional. Trigger set_updated_at ada di init.sql.'
   checks {
     `role IN ('admin','owner')` [name: 'chk_role']
   }
@@ -35,7 +36,7 @@ Table daily_operational {
   catatan_harian text
   updated_at timestamptz [not null, default: `NOW()`]
 
-  Note: 'Kalau tidak ada row untuk tanggal X, dianggap BUKA_REGULER. Trigger set_updated_at ada di 001_init.sql.'
+  Note: 'Kalau tidak ada row untuk tanggal X, dianggap BUKA_REGULER. Trigger set_updated_at ada di init.sql.'
   checks {
     `status_operasional IN ('BUKA_REGULER','MODE_RAMADAN_PO','PO_KHUSUS','LIBUR')` [name: 'chk_status_operasional']
   }
@@ -62,7 +63,7 @@ Table daily_menus {
     `sisa_kuota <= kuota_awal` [name: 'chk_sisa_kuota_le_awal']
     `harga IS NULL OR harga >= 0` [name: 'chk_harga']
   }
-  Note: 'Trigger set_updated_at ada di 001_init.sql.'
+  Note: 'Trigger set_updated_at ada di init.sql.'
 }
 
 Table orders {

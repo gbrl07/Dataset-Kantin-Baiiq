@@ -2,7 +2,7 @@
 
 Dokumen ini buat pegangan bareng antara **Backend** (Node.js + Express + PostgreSQL), **Frontend** (React.js), dan **AI Service** (Python) sebelum mulai ngoding.
 
-> **Status:** kontrak final repo — revisi 10 Des 2026. Menggantikan draf `fs/docs` v1.0 (yang masih memakai `menu_alias`). Perubahan dari lampiran dicatat di [`fs/docs/backend/MERGE_DECISIONS.md`](backend/MERGE_DECISIONS.md).
+> **Status:** kontrak final repo — revisi 10 Des 2026. Menggantikan draf lama yang masih memakai `menu_alias`. Perubahan dari lampiran dicatat di [`fs/docs/backend/MERGE_DECISIONS.md`](backend/MERGE_DECISIONS.md).
 
 Acuan: `[Asah 2026] Project Plan - A26-CS265.pdf` & `Dataset-Kantin-Baiiq/README.md`.
 
@@ -249,7 +249,7 @@ Setiap request ber-auth mengecek user di DB: user sudah dihapus → `401 INVALID
 | `400` | `VALIDATION_ERROR` | Input kosong/invalid, kuota negatif, format tanggal salah, path param bukan UUID/tanggal, JSON body rusak, `daily_menu_id` kosong saat confirmed, items kosong saat confirmed, `alasan_review` diisi saat status bukan needs_review, transisi status tidak valid, menu bukan milik `tanggal_pesan` order, tidak ada menu untuk tanggal saat parse, invariant `sisa_kuota + confirmed_porsi > kuota_awal` dilanggar |
 | `401` | `UNAUTHORIZED` | Tidak ada header Authorization / bukan format `Bearer <token>` |
 | `401` | `INVALID_TOKEN` | Token expired / salah / user di token sudah tidak ada di DB (mis. setelah reseed) → FE logout & login ulang |
-| `401` | `INVALID_CREDENTIALS` | Login salah (pesan sama untuk username salah maupun password salah) |
+| `401` | `INVALID_CREDENTIALS` | Login salah (pesan sama untuk username/email salah maupun password salah) |
 | `403` | `FORBIDDEN` | Role tidak cukup (mis. admin mencoba aksi owner-only) |
 | `404` | `NOT_FOUND` | ID menu/order tidak ketemu, `daily_menu_id` di items tidak ada, route tidak dikenal |
 | `409` | `INSUFFICIENT_QUOTA` | Stok kurang saat konfirmasi |

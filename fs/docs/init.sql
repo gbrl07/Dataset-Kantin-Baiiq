@@ -1,5 +1,6 @@
 -- =============================================================================
--- Kantin Baiiq MBR (A26-CS265) — 001_init.sql
+-- Kantin Baiiq MBR (A26-CS265) — init.sql (skema final)
+-- Disalin ke fs/backend/migrations/001_init.sql saat scaffold.
 -- Sumber: fs/docs/ERD_AND_API_CONTRACT.md (kontrak final)
 --
 -- Catatan:

@@ -1,6 +1,6 @@
 # Patch FE Opsional
 
-Semua di bawah **tidak wajib** untuk alur utama. Backend sudah dibuat kompatibel dengan FE apa adanya (lihat [`MERGE_DECISIONS.md`](MERGE_DECISIONS.md) §6). Patch ini hanya memperbaiki UX/konsistensi.
+Semua di bawah **tidak wajib** untuk alur utama. Kontrak backend dirancang kompatibel dengan FE apa adanya (backend belum dibuat; lihat [`MERGE_DECISIONS.md`](MERGE_DECISIONS.md) §6). Patch ini hanya memperbaiki UX/konsistensi.
 
 Semua path file di bawah relatif terhadap [`fs/jelita/frontend/`](../../jelita/frontend/).
 
