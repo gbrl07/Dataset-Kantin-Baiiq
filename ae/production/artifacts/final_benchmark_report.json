@@ -1,0 +1,142 @@
+{
+  "metadata": {
+    "date": "2026-12-10",
+    "phase": "Fase 2 — Official Benchmark & Model Selection",
+    "split_source": "ae/fatiyya/data_ner/split.csv (279 dev 5-fold / 71 locked test, zero-leakage)",
+    "ground_truth_source": "ds/Dataset_Ground_Truth_Final.csv",
+    "primary_evaluator": "ae/fatiyya/evaluasi.py (ITEM_F1)",
+    "complementary_evaluator": "ae/production/src/evaluate.py",
+    "post_processing": "ae/production/src/postprocess_hybrid.py::decode_hybrid"
+  },
+  "dev_5fold_cv_279": {
+    "stacked_crf_hybrid": {
+      "model": "Stacked CRF (decode_hybrid, produksi)",
+      "ITEM_F1": 0.9756,
+      "ITEM_F1_fold": "0.976 ± 0.011",
+      "is_order_f1": 0.9821,
+      "hard_negative_lolos": "2/14",
+      "menu_f1": 0.9783,
+      "item_precision": 0.9769,
+      "item_recall": 0.9743,
+      "pesanan_sempurna": 0.92,
+      "nama_pemesan_acc": 0.9556,
+      "item_note_f1": 0.8398,
+      "tx_logistic_f1": 0.9492,
+      "edge2_needs_review_recall": 0.7143,
+      "edge2_total": 7,
+      "decode_ms_p50": 0.23,
+      "latensi_ms_p50": 1.57,
+      "latensi_ms_p95": 2.37
+    },
+    "stacked_crf_ke_json_only": {
+      "model": "Stacked CRF (ke_json murni, NB6)",
+      "ITEM_F1": 0.9743,
+      "ITEM_F1_fold": "0.974 ± 0.012",
+      "is_order_f1": 0.9821,
+      "hard_negative_lolos": "2/14",
+      "menu_f1": null,
+      "pesanan_sempurna": 0.9156,
+      "nama_pemesan_acc": 0.9422,
+      "item_note_f1": null,
+      "tx_logistic_f1": null,
+      "edge2_needs_review_recall": null,
+      "latensi_ms_p50": null
+    },
+    "indobert_two_stage_hybrid": {
+      "model": "IndoBERT Two-Stage (decode_hybrid)",
+      "ITEM_F1": 0.9683,
+      "ITEM_F1_fold": "0.968 ± 0.010",
+      "is_order_f1": 0.9777,
+      "hard_negative_lolos": "2/14",
+      "menu_f1": 0.971,
+      "pesanan_sempurna": 0.8889,
+      "nama_pemesan_acc": 0.96,
+      "item_note_f1": 0.8448,
+      "tx_logistic_f1": 0.918,
+      "edge2_needs_review_recall": 0.4286,
+      "latensi_ms_p50": 17.67
+    },
+    "indobert_ner_only_hybrid": {
+      "model": "IndoBERT NER-Only (decode_hybrid)",
+      "ITEM_F1": 0.9645,
+      "ITEM_F1_fold": "0.965 ± 0.008",
+      "is_order_f1": 0.9759,
+      "hard_negative_lolos": "3/14",
+      "menu_f1": 0.9686,
+      "pesanan_sempurna": 0.8933,
+      "nama_pemesan_acc": 0.9778,
+      "item_note_f1": 0.8412,
+      "tx_logistic_f1": 0.9355,
+      "edge2_needs_review_recall": 0.8571,
+      "latensi_ms_p50": 17.67
+    }
+  },
+  "locked_test_1x_71": {
+    "stacked_crf_hybrid": {
+      "model": "Stacked CRF (decode_hybrid, produksi)",
+      "ITEM_F1": 0.9106,
+      "is_order_f1": 0.9828,
+      "is_order_precision": 0.9828,
+      "is_order_recall": 0.9828,
+      "hard_negative_lolos": "1/3",
+      "menu_f1": 0.9106,
+      "item_precision": 0.8842,
+      "item_recall": 0.9385,
+      "pesanan_sempurna": 0.8448,
+      "nama_pemesan_acc": 0.9655,
+      "item_note_f1": 0.8718,
+      "tx_logistic_f1": 1.0,
+      "edge2_needs_review_recall": null,
+      "edge2_total": 0,
+      "unseen_fuzzy_recall": 0.9412,
+      "proxy_buyer_exact_acc": 0.8333,
+      "by_difficulty": {
+        "Mudah": {
+          "n": 14,
+          "order_acc": 1.0,
+          "menu_fuzzy_recall": 1.0
+        },
+        "Sedang": {
+          "n": 17,
+          "order_acc": 1.0,
+          "menu_fuzzy_recall": 1.0
+        },
+        "Sulit": {
+          "n": 40,
+          "order_acc": 0.95,
+          "menu_fuzzy_recall": 0.9565
+        }
+      },
+      "latensi_ms_p50": 1.52,
+      "latensi_ms_p95": 2.26
+    },
+    "indobert_two_stage_hybrid": {
+      "model": "IndoBERT Two-Stage (decode_hybrid)",
+      "ITEM_F1": 0.9529,
+      "is_order_f1": 0.9915,
+      "is_order_precision": 0.9831,
+      "is_order_recall": 1.0,
+      "hard_negative_lolos": "1/3",
+      "menu_f1": 0.964,
+      "item_precision": 0.9451,
+      "item_recall": 0.9609,
+      "pesanan_sempurna": 0.8793,
+      "nama_pemesan_acc": 0.9655,
+      "item_note_f1": 0.85,
+      "tx_logistic_f1": 0.8,
+      "edge2_needs_review_recall_raw": 0.0,
+      "edge2_needs_review_recall": null,
+      "edge2_total": 0,
+      "latensi_ms_p50": 22.59
+    }
+  },
+  "deployment_comparison": {
+    "selected_production_model": "stacked_crf_v1 (Stacked CRF + decode_hybrid)",
+    "stacked_crf_artifact_bytes": 296300,
+    "stacked_crf_artifact_kb": 289.4,
+    "indobert_weights_approx_mb": 947,
+    "stacked_crf_runtime": "CPU-only (scikit-learn + sklearn-crfsuite, tanpa torch/transformers)",
+    "indobert_runtime": "GPU T4 untuk latensi ~18-23 ms/pesan (~500 MB per stage, total ~947 MB)"
+  },
+  "edge2_audit_note": "Seluruh 7 sampel Edge Case 2 (nominal rupiah: baris 27, 316, 318; pesanan bersyarat: baris 153, 161, 292, 322) berada di dev.csv, sehingga edge2_total = 0 pada test.csv (71 baris). Nilai 0.0 pada indobert_official_test_report.json berasal dari 0/max(0, 1) (N/A, bukan kegagalan model)."
+}

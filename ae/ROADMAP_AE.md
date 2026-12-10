@@ -14,7 +14,11 @@ ae/
 ├── naufal/                   # Ruang eksperimen Naufal (IndoBERT Colab & laporan evaluasi)
 │   ├── 4_modeling_and_evaluation_colab.ipynb     # Arsip eksperimen Fase 1 (split lama)
 │   ├── 4b_indobert_official_split_colab.ipynb  # Notebook Colab self-contained Fase 2 (split resmi & decode_hybrid)
-│   └── evaluation_report.json
+│   ├── indobert_official_dev_report.json         # Ringkasan 5-Fold CV Dev IndoBERT (279 baris)
+│   ├── indobert_official_dev_errors.csv          # Log prediksi & error 5-Fold CV Dev IndoBERT
+│   ├── indobert_official_test_report.json        # Evaluasi final 1x Locked Test IndoBERT (71 baris)
+│   ├── indobert_official_test_errors.csv         # Log prediksi & error Locked Test IndoBERT
+│   └── evaluation_report.json                    # Arsip laporan Fase 1 (split lama 281/69)
 ├── fatiyya/                  # Ruang eksperimen Fatiyya (Stacking CRF, BIO JSONL, analisis error)
 │   ├── 4_konversi_ner_dan_split.ipynb
 │   ├── 5_baseline_dan_evaluator.ipynb
@@ -31,11 +35,18 @@ ae/
     ├── api/main.py
     ├── src/
     ├── scripts/
+    │   ├── sync_split_resmi.py
+    │   ├── export_stacked_crf.py
+    │   ├── eval_hybrid_dev.py
+    │   └── eval_final_locked_test.py             # Evaluasi final 1x Locked Test & laporan benchmark gabungan
     ├── tests/
     ├── data/splits/
     ├── artifacts/
-    │   ├── order_parser_v1/          # (di-ignore Git jika berisi bobot .safetensors > 100 MB)
-    │   └── stacked_crf_v1/           # Model 1 produksi (~296 KB, di-commit ke Git)
+    │   ├── order_parser_v1/                      # (di-ignore Git jika berisi bobot .safetensors > 100 MB)
+    │   ├── indobert_official_v2/                 # (di-ignore Git: bobot IndoBERT ~947 MB)
+    │   ├── stacked_crf_v1/                       # Model 1 produksi resmi (~296 KB, di-commit ke Git)
+    │   ├── stacked_crf_test_errors.csv           # Log prediksi & error 1x Locked Test Model 1 (71 baris)
+    │   └── final_benchmark_report.json           # Ringkasan resmi Fase 2 (5-Fold Dev & Locked Test)
     └── requirements.txt
 ```
 
@@ -88,12 +99,37 @@ Menggabungkan keunggulan model ringan CPU milik Fatiyya dengan post-processing &
    - [x] Artefak `artifacts/stacked_crf_v1/` (~296 KB, di-commit) via `scripts/export_stacked_crf.py`; evaluasi 5-fold dev via `scripts/eval_hybrid_dev.py`: **ITEM_F1 0.976 ± 0.011** (`ke_json` murni `0.974`), `is_order_f1` `0.982`, hard-negative lolos `2/14`, `nama_pemesan_acc` `0.956`, `item_note_f1` `0.840`, `tx_logistic_f1` `0.949`; lulus `tests/test_stacked_crf.py` & `tests/test_parser_edges.py`.
    - [ ] Eksperimen 5-fold opsional untuk penambahan fitur `AKUN_STAF` & anti-hard-negative dari `src/preprocess.py` ke CRF, serta **konfirmasi dengan tim FS (`fs/`)** apakah *payload* request dari Backend Express akan selalu mengirimkan metadata nama pengirim / status akun staf (`AKUN_STAF`) agar logika *proxy ordering* dan *fallback* `nama_pemesan` konsisten antara *training* dan inferensi produksi.
 3. **Retrain IndoBERT pada 5-Fold Dev Resmi (Colab GPU)**:
-   - [x] Notebook self-contained [`ae/naufal/4b_indobert_official_split_colab.ipynb`](naufal/4b_indobert_official_split_colab.ipynb) sudah disiapkan dan tervalidasi (`ast.parse` & dry-run non-training): membaca split resmi `dev.csv` (279 baris 5-fold) dengan 10 label BIO identik `dev.jsonl`, tokenisasi `parser_crf.tokenisasi`, post-processing `decode_hybrid()`, evaluator `ITEM_F1` + metrik pelengkap (`item_note_f1`, `tx_logistic_f1`, `latensi P50`), tabel komparasi vs `stacked_crf`, serta guard `RUN_LOCKED_TEST = False`.
-   - [ ] Eksekusi training 5-fold CV IndoBERT di Google Colab T4 GPU memakai `4b_indobert_official_split_colab.ipynb` dan simpan `indobert_official_dev_report.json`.
+   - [x] Notebook self-contained [`ae/naufal/4b_indobert_official_split_colab.ipynb`](naufal/4b_indobert_official_split_colab.ipynb) sudah dijalankan di Google Colab (Tesla T4 GPU) pada split resmi `dev.csv` (279 baris 5-fold) dengan 10 label BIO identik `dev.jsonl`, tokenisasi `parser_crf.tokenisasi`, dan `decode_hybrid()`, menghasilkan [`ae/naufal/indobert_official_dev_report.json`](naufal/indobert_official_dev_report.json) & [`indobert_official_dev_errors.csv`](naufal/indobert_official_dev_errors.csv).
 4. **Perbandingan *Head-to-Head* di 5-Fold Dev & Evaluasi Final 1× di 71 Baris *Locked Test***:
-   - [ ] Bandingkan Stacking CRF vs IndoBERT secara adil pada 5-fold `dev` (`ITEM_F1` utama + `item_note_f1`, `tx_logistic_f1`, `latensi P50`), lalu setelah seluruh keputusan arsitektur & *hyperparameter* dikunci, buka 71 baris *locked test* (`fold == -1`) tepat **1 kali** untuk tabel laporan final.
-5. **Keuntungan Deployment**: Bobot model CRF **< 1 MB** (dapat di-commit langsung tanpa LFS, bebas dependensi `torch`/`transformers` pada container CPU produksi, startup < 1 detik, latensi < 10 ms/pesan). Model IndoBERT tetap tersedia sebagai opsi *fallback* GPU melalui `ORDER_PARSER_MODEL_DIR`.
+   - [x] Perbandingan adil 5-Fold CV Dev (279 baris) dan evaluasi tepat **1 kali** pada 71 baris *Locked Test* (`test.csv`) untuk kedua model selesai dijalankan (Model 2 di Colab, Model 1 via [`ae/production/scripts/eval_final_locked_test.py`](production/scripts/eval_final_locked_test.py)) dan dirangkum di [`ae/production/artifacts/final_benchmark_report.json`](production/artifacts/final_benchmark_report.json).
+   - [x] **Model Produksi Resmi Dikunci pada `stacked_crf_v1` (`Stacked CRF + decode_hybrid`)**:
+
+   **Tabel A — Perbandingan 5-Fold CV Dev (279 Baris, Out-of-Fold)**
+   | Model | `ITEM_F1` (Utama) | `ITEM_F1` per Fold | `is_order` F1 | HN Lolos | `menu_f1` | Pesanan Sempurna | Akurasi Nama | `item_note_f1` | `tx_logistic_f1` | Latensi P50 |
+   | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+   | **Model 1: Stacked CRF (`decode_hybrid`, produksi)** | **`0.9756`** | **`0.976 ± 0.011`** | **`0.9821`** | **`2/14`** | **`0.9783`** | **`0.9200`** | `0.9556` | `0.8398` | **`0.9492`** | **`1.57 ms`** (CPU) |
+   | Stacked CRF (`ke_json` murni, NB6) | `0.9743` | `0.974 ± 0.012` | `0.9821` | `2/14` | — | `0.9156` | `0.9422` | — | — | — |
+   | Model 2: IndoBERT Two-Stage (`decode_hybrid`) | `0.9683` | `0.968 ± 0.010` | `0.9777` | `2/14` | `0.9710` | `0.8889` | `0.9600` | **`0.8448`** | `0.9180` | `17.67 ms` (T4) |
+   | IndoBERT NER-Only (`decode_hybrid`) | `0.9645` | `0.965 ± 0.008` | `0.9759` | `3/14` | `0.9686` | `0.8933` | **`0.9778`** | `0.8412` | `0.9355` | `17.67 ms` (T4) |
+
+   **Tabel B — Evaluasi Final 1× *Locked Test* (71 Baris, Zero-Leakage)**
+   | Model | `ITEM_F1` (Utama) | `is_order` F1 | HN Lolos | `menu_f1` | Pesanan Sempurna | Akurasi Nama | `item_note_f1` | `tx_logistic_f1` | Edge2 `needs_review` | Latensi P50 | Ukuran Artefak |
+   | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+   | **Model 1: Stacked CRF (`decode_hybrid`, produksi)** | `0.9106` | `0.9828` | `1/3` | `0.9106` | `0.8448` | `0.9655` | **`0.8718`** | **`1.0000`** | `N/A (0/0)`* | **`1.52 ms`** (CPU, P95 `2.26 ms`) | **`289.4 KB`** (`296.300 B`) |
+   | **Model 2: IndoBERT Two-Stage (`decode_hybrid`)** | **`0.9529`** | **`0.9915`** | `1/3` | **`0.9640`** | **`0.8793`** | `0.9655` | `0.8500` | `0.8000` | `N/A (0/0)`* | `22.59 ms` (T4 GPU) | `~947 MB` |
+
+   *\*Catatan Audit Edge Case 2*: Seluruh 7 sampel Edge Case 2 (nominal rupiah: baris 27, 316, 318; pesanan bersyarat: baris 153, 161, 292, 322) berada di `dev.csv`, sehingga `edge2_total = 0` di `test.csv`. Nilai `0.0` pada `indobert_official_test_report.json` merupakan artefak pembagian `0/max(0, 1)` (`N/A`), bukan kegagalan model (di `dev.csv`, `edge2_needs_review_recall` tercatat `0.7143` untuk Stacked CRF dan `0.4286` untuk IndoBERT Two-Stage).
+
+   **Justifikasi Pemilihan Model Produksi (`stacked_crf_v1`)**:
+   - Pada evaluasi **5-Fold CV Dev (279 baris)** yang lebih representatif, `Stacked CRF + decode_hybrid` unggul pada metrik utama `ITEM_F1` (`0.9756` vs `0.9683`), `is_order_f1` (`0.9821` vs `0.9777`), `pesanan_sempurna` (`0.9200` vs `0.8889`), dan `tx_logistic_f1` (`0.9492` vs `0.9180`).
+   - Pada **Locked Test (71 baris)**, `IndoBERT Two-Stage` lebih unggul pada generalisasi variasi penulisan/singkatan (`ITEM_F1` `0.9529` vs `0.9106`), namun `Stacked CRF` unggul pada `item_note_f1` (`0.8718` vs `0.8500`), `tx_logistic_f1` (`1.0000` vs `0.8000`), dan akurasi 100% pada tingkat kesulitan `Mudah` & `Sedang`.
+   - Secara infrastruktur *free-tier* CPU, `stacked_crf_v1` hanya berukuran **`289.4 KB`** (`> 3.200×` lebih kecil dari IndoBERT `~947 MB`), bebas dependensi `torch`/`transformers`, dan berjalan dengan latensi **`1.52 ms` P50** di CPU (opsi IndoBERT tetap didukung sebagai fallback GPU melalui `ORDER_PARSER_MODEL_DIR`).
+5. **Keuntungan Deployment**: Bobot model CRF **< 1 MB** (dapat di-commit langsung tanpa LFS, bebas dependensi `torch`/`transformers` pada container CPU produksi, startup < 1 detik, latensi ~1.5 ms/pesan). Model IndoBERT tetap tersedia sebagai opsi *fallback* GPU melalui `ORDER_PARSER_MODEL_DIR`.
+
+### Log Progres Fase 2 (10 Desember 2026)
+- **Selesai**: Retrain Model 2 (`IndoBERT Two-Stage + decode_hybrid`) pada split resmi 279 dev / 71 test di Google Colab T4 GPU (`ae/naufal/4b_indobert_official_split_colab.ipynb`), evaluasi final 1× Locked Test Model 1 (`ae/production/scripts/eval_final_locked_test.py`), penyusunan laporan resmi [`ae/production/artifacts/final_benchmark_report.json`](production/artifacts/final_benchmark_report.json), penguncian model produksi `stacked_crf_v1`, serta kelulusan 15/15 unit & integration test (`pytest`).
 
 ### Fase 3 — Regression Testing & Serah Terima ke Tim FS (`fs/`)
-- Jalankan regresi penuh `pytest ae/production/tests/test_parser_edges.py -v` dan benchmark latensi CPU.
-- Sediakan konfigurasi `Dockerfile` / `requirements-prod.txt` ringan untuk tim Full-Stack (`fs/`) saat menghubungkan layanan Express ke `POST /api/v1/parse-order` dan `POST /api/v1/parse-batch`.
+- Konfirmasi format input payload `pengirim` / akun staf (`AKUN_STAF`) dengan tim Full-Stack (`fs/`) agar logika *proxy ordering* & fallback `nama_pemesan` konsisten saat integrasi Express ↔ FastAPI.
+- Jalankan regresi penuh `.venv/bin/python -m pytest ae/production/tests/ -v` dan siapkan deployment FastAPI ringan (`stacked_crf_v1` CPU-only) ke environment *free-tier*.
+- Sediakan konfigurasi `Dockerfile` / `requirements-prod.txt` ringan untuk tim Full-Stack (`fs/`) saat menghubungkan layanan Express ke `POST /api/v1/parse-order` dan `POST /api/v1/parse-batch`, serta susun kontribusi bagian AI pada **Project Brief** & materi presentasi akhir.

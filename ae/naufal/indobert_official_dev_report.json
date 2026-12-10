@@ -1,0 +1,78 @@
+{
+  "experiment": "IndoBERT Two-Stage Official Split Fase 2",
+  "split": "ae/production/data/splits/dev.csv (279 baris, 5-fold resmi)",
+  "post_processing": "decode_hybrid (identik ae/production/src/postprocess_hybrid.py)",
+  "evaluator": "ae/fatiyya/evaluasi.py (ITEM_F1) + ae/production/src/evaluate.py (pelengkap)",
+  "smoke_test": false,
+  "config": {
+    "model_name": "indobenchmark/indobert-base-p1",
+    "seed": 42,
+    "batch_size": 16,
+    "max_len": 256,
+    "penanda_baris": "|",
+    "epoch_ner": 10,
+    "lr_ner": 5e-05,
+    "epoch_cls": 6,
+    "lr_cls": 3e-05,
+    "order_threshold": 0.5,
+    "device": "cuda"
+  },
+  "comparison": [
+    {
+      "model": "Stacked CRF (ke_json murni, NB6)",
+      "ITEM_F1": 0.9743,
+      "ITEM_F1_fold": "0.974 ± 0.012",
+      "is_order_f1": 0.9821,
+      "hard_negative_lolos": "2/14",
+      "menu_f1": null,
+      "pesanan_sempurna": 0.9156,
+      "nama_pemesan_acc": 0.9422,
+      "item_note_f1": null,
+      "tx_logistic_f1": null,
+      "edge2_needs_review_recall": null,
+      "latensi_ms_p50": null
+    },
+    {
+      "model": "Stacked CRF (decode_hybrid, produksi)",
+      "ITEM_F1": 0.9756,
+      "ITEM_F1_fold": "0.976 ± 0.011",
+      "is_order_f1": 0.9821,
+      "hard_negative_lolos": "2/14",
+      "menu_f1": null,
+      "pesanan_sempurna": 0.92,
+      "nama_pemesan_acc": 0.9556,
+      "item_note_f1": 0.8398,
+      "tx_logistic_f1": 0.9492,
+      "edge2_needs_review_recall": null,
+      "latensi_ms_p50": 0.23
+    },
+    {
+      "model": "IndoBERT NER-Only (decode_hybrid)",
+      "ITEM_F1": 0.9645,
+      "ITEM_F1_fold": "0.965 ± 0.008",
+      "is_order_f1": 0.9759,
+      "hard_negative_lolos": "3/14",
+      "menu_f1": 0.9686,
+      "pesanan_sempurna": 0.8933,
+      "nama_pemesan_acc": 0.9778,
+      "item_note_f1": 0.8412,
+      "tx_logistic_f1": 0.9355,
+      "edge2_needs_review_recall": 0.8571,
+      "latensi_ms_p50": 17.67
+    },
+    {
+      "model": "IndoBERT Two-Stage (decode_hybrid)",
+      "ITEM_F1": 0.9683,
+      "ITEM_F1_fold": "0.968 ± 0.010",
+      "is_order_f1": 0.9777,
+      "hard_negative_lolos": "2/14",
+      "menu_f1": 0.971,
+      "pesanan_sempurna": 0.8889,
+      "nama_pemesan_acc": 0.96,
+      "item_note_f1": 0.8448,
+      "tx_logistic_f1": 0.918,
+      "edge2_needs_review_recall": 0.4286,
+      "latensi_ms_p50": 17.67
+    }
+  ]
+}

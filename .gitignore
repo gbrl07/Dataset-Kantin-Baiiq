@@ -23,6 +23,7 @@ Draft_Ground_Truth_PreLabeled.xlsx
 
 # Model weights & exported serving binaries (generate via scripts/train_eval.py & scripts/export_model.py)
 **/order_parser_v1/
+**/indobert_official_v2/
 **/artifacts/models/
 *.pt
 *.bin
