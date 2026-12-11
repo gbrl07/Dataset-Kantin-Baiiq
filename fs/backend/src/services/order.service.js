@@ -110,6 +110,7 @@ const cancel = (id) => transaction(async (client) => {
   const order = await orders.findByIdForUpdate(id, client);
   if (!order) throw notFound();
   if (order.status === 'cancelled') throw invalid('Pesanan sudah dibatalkan');
+  if (order.status_dapur === 'selesai') throw invalid('Pesanan sudah selesai dimasak, tidak bisa dibatalkan');
   const restore = order.status === 'confirmed';
   if (restore) {
     const totals = sumByMenu(await orders.findItemsByOrderId(id, client));
