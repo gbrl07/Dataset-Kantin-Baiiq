@@ -4,6 +4,7 @@ const transaction = require('../utils/transaction');
 const { blankToNull } = require('../utils/text');
 const { todayWIB } = require('../utils/date');
 const { AppError } = require('../utils/errors');
+const ai = require('./ai.service');
 
 const invalid = (msg) => new AppError(400, 'VALIDATION_ERROR', msg);
 const notFound = (msg = 'Pesanan tidak ditemukan') => new AppError(404, 'NOT_FOUND', msg);
@@ -144,4 +145,31 @@ const markKitchenDone = async (id) => {
   throw invalid('Pesanan ini sudah selesai atau belum dikonfirmasi.');
 };
 
-module.exports = { confirm, confirmExisting, cancel, list, get, markKitchenDone };
+const parse = async ({ tanggal, raw_text_wa, pengirim_akun }) => {
+  const daily = await menus.findAllByTanggal(tanggal);
+  if (!daily.length)
+    throw invalid(`Belum ada menu untuk tanggal ${tanggal}. Input menu dulu via POST /api/v1/menus sebelum parse.`);
+
+  const result = await ai.parse({
+    raw_text_wa,
+    pengirim_akun: blankToNull(pengirim_akun),
+    daily_menus: daily.map((m) => m.nama_menu),
+  });
+
+  const byName = new Map(daily.map((m) => [m.nama_menu.trim().toLowerCase(), m]));
+  result.items = result.items.map((i) => {
+    const menu = byName.get(i.nama_menu.trim().toLowerCase());
+    return { ...i, daily_menu_id: menu?.id ?? null, nama_menu: menu?.nama_menu ?? i.nama_menu };
+  });
+
+  if (result.is_order && !result.needs_review
+      && (!result.items.length || result.items.some((i) => !i.daily_menu_id))) {
+    result.needs_review = true;
+    result.alasan_review ??= result.items.length
+      ? 'Menu tidak ada di daftar hari ini'
+      : 'Item tidak terbaca dari chat';
+  }
+  return result;
+};
+
+module.exports = { confirm, confirmExisting, cancel, list, get, markKitchenDone, parse };
