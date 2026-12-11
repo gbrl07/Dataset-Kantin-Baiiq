@@ -133,3 +133,38 @@ Menggabungkan keunggulan model ringan CPU milik Fatiyya dengan post-processing &
 - Konfirmasi format input payload `pengirim` / akun staf (`AKUN_STAF`) dengan tim Full-Stack (`fs/`) agar logika *proxy ordering* & fallback `nama_pemesan` konsisten saat integrasi Express ↔ FastAPI.
 - Jalankan regresi penuh `.venv/bin/python -m pytest ae/production/tests/ -v` dan siapkan deployment FastAPI ringan (`stacked_crf_v1` CPU-only) ke environment *free-tier*.
 - Sediakan konfigurasi `Dockerfile` / `requirements-prod.txt` ringan untuk tim Full-Stack (`fs/`) saat menghubungkan layanan Express ke `POST /api/v1/parse-order` dan `POST /api/v1/parse-batch`, serta susun kontribusi bagian AI pada **Project Brief** & materi presentasi akhir.
+
+### Fase 4 — Penutupan Main Quest: Generatif AI, Deploy, & Dokumentasi (11–20 Desember 2026)
+Disepakati 11 Des 2026 setelah sesi mentoring (fitur *Rekap Harian Dapur & Pemilik* via API proprietary + fallback **disetujui** advisor; parser utama tetap `stacked_crf_v1`).
+
+**Prinsip pembagian: per file, satu file satu pemilik** (mencegah konflik *merge*). Bila perlu mengubah file milik rekan, minta pemiliknya atau sepakati dulu di PR.
+
+| | **Naufal** — Jalur Generatif AI | **Fatiyya** — Jalur Deploy & Model |
+| :--- | :--- | :--- |
+| Alasan | Pemilik awal `schema.py` & `api/main.py`, sudah berkoordinasi dengan Samuel (FS) | Pemilik `model1_crf.joblib` & `parser_crf.py`; model yang di-deploy adalah CRF |
+| File yang hanya ia sentuh | `api/main.py`, `src/schema.py`, `src/genai/` (baru), `tests/test_generate_summary.py` | `Dockerfile`, `.dockerignore`, `requirements-prod.txt`, `scripts/export_stacked_crf.py`, `artifacts/stacked_crf_v1/` |
+| Bagian `README.md` | Fitur Generatif AI + mekanisme fallback | Sumber dataset & model pretrained, *class imbalance*, perbandingan model & tuning, deploy |
+| Project Brief / slide | Fitur Generatif AI, arsitektur API | Metodologi, Stacked CRF vs IndoBERT, keterbatasan |
+
+**Kontrak & konfigurasi bersama**
+- Endpoint `POST /api/v1/generate-summary`: input memakai field `dashboard/summary` milik Samuel (`tanggal`, `ringkasan_pesanan`, `rekap_dapur_per_menu`) + opsional `catatan_khusus`, `forecast_besok`; output `ringkasan_dapur`, `ringkasan_pemilik`, `poin_penting`, `source` (`"gemini"` | `"fallback"`), `model_used`, `fallback_reason`.
+- Variabel lingkungan (template: [`ae/production/.env.example`](production/.env.example)): `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-2.5-flash`), `GEMINI_TIMEOUT_SECONDS` (default `10`, harus < timeout `ai.service.js` Express 30 detik).
+- **API key**: key production milik Fatiyya (free tier, tanpa billing), hanya dipasang di *Secrets* hosting; **tidak dibagikan via chat dan tidak di-commit** (`.env` sudah di `.gitignore`). Tes lokal memakai key masing-masing; pytest memakai *mock*. Naufal ditambahkan sebagai *collaborator* hosting.
+- Data yang dikirim ke Gemini seminimal mungkin (nama panggilan pemesan, tanpa nomor HP/alamat).
+
+**Alur kerja**
+1. [ ] **11 Des — Bekukan kontrak**: sepakati skema `generate-summary` & env var; Naufal kirim skema ke Samuel.
+2. [ ] **12 Des — Kerja paralel**:
+   - Naufal: `src/genai/summary.py` (ringkasan template deterministik dibuat dulu = fallback → panggilan Gemini dengan prompt template + *few-shot* → validasi angka keluaran terhadap input, tak cocok → fallback), route di `main.py`, pytest *mock* 4 skenario (sukses, timeout, kuota habis/429, key kosong).
+   - Fatiyya: `requirements-prod.txt` tanpa `torch`/`transformers` (sudah memuat `google-genai`), kunci versi `scikit-learn` + ekspor ulang `model1_crf.joblib` agar *warning* versi hilang (cek `tests/test_stacked_crf.py` & `eval_hybrid_dev.py` tetap **ITEM_F1 0.976**; **locked test tidak dibuka lagi**), `Dockerfile` CPU-only, uji `docker run` lokal.
+3. [ ] **13 Des — Merge berurutan & deploy**: PR deploy Fatiyya di-merge dulu → deploy (Samuel langsung dapat URL publik `parse-order`) → PR Generatif AI Naufal di-merge → redeploy. Hosting yang diusulkan: **Hugging Face Spaces (Docker)** (Render free tidur setelah ±15 menit; *cold start* bisa melebihi timeout Express 30 detik).
+4. [ ] **13–14 Des — Uji end-to-end dengan FS**: tempel chat → `parse-order` → validasi admin → dashboard → `generate-summary` dari web Jelita/Samuel ke URL publik; uji juga sekali dengan key kosong (fallback tampil rapi). Bug diperbaiki pemilik file terkait.
+5. [ ] **14–15 Des — README**: masing-masing menulis bagiannya lalu *review* silang; rapikan penyebutan "LLM structured output" di README agar tidak terkesan parser memakai LLM.
+6. [ ] **15–20 Des — Final deliverables**: slide AE (15 Des), rekam segmen video (16 Des), review tautan/repo + unggah model ke Google Drive dengan akses `capstone@student.devacademy.id` (18–19 Des), kumpulkan sebelum **20 Des 23.59 WIB**.
+
+**Definition of Done Fase 4**
+- [ ] `GET /health`, `POST /api/v1/parse-order`, `POST /api/v1/generate-summary`, dan Swagger `/docs` dapat diakses dari URL publik.
+- [ ] Image Docker tanpa `torch`; tidak ada *warning* versi `scikit-learn`.
+- [ ] Dev `ITEM_F1` tetap 0.976; seluruh pytest hijau termasuk 4 skenario fallback.
+- [ ] Tidak ada API key, data PII, atau file > 100 MB di Git.
+- [ ] README memuat sumber data, model pretrained, library, Gemini API, penanganan imbalance, perbandingan model, dan fallback.
