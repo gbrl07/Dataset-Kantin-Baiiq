@@ -125,14 +125,16 @@ Memastikan layanan AI siap menerima permintaan:
 
 ### Checklist Implementasi (ubah aja kalo ga sesuai)
 - **Database & Kontrak API**
-  - [x] Desain skema PostgreSQL v1.0 (`schema.dbml`, `init.sql`, `ERD.png`) & verifikasi tabel (`hasil_tabel.png`)
-  - [x] Dokumen kontrak REST API Backend (`ERD_AND_API_CONTRACT.md`)
+  - [x] Desain skema PostgreSQL (`schema.dbml`, `init.sql`) — sinkron dengan kontrak terbaru
+  - [x] Dokumen kontrak REST API Backend ([`docs/ERD_AND_API_CONTRACT.md`](docs/ERD_AND_API_CONTRACT.md))
+  - [x] Blueprint implementasi backend ([`docs/BLUEPRINT_BACKEND.md`](docs/BLUEPRINT_BACKEND.md))
 - **Backend (Express + PostgreSQL)**
-  - [ ] Setup project Express, koneksi PostgreSQL (`init.sql`), & `GET /api/health`
-  - [ ] Endpoint status operasional & menu harian (`PUT /api/operational/:tanggal`, CRUD `/api/menus`)
-  - [ ] Bridge AI parser (`POST /api/orders/parse` → FastAPI `POST /api/v1/parse-order` & `menu_alias`)
-  - [ ] Transaksi order, konfirmasi HITL, review, & batal (`POST /api/orders/confirm`, `PUT /api/orders/:id/confirm`, `GET /api/orders`, `POST /api/orders/:id/cancel`)
-  - [ ] Endpoint ringkasan dapur (`GET /api/dashboard/summary`)
+  - [ ] Setup project Express + PostgreSQL (`fs/docs/init.sql`), Docker Compose, & `GET /api/v1/health`
+  - [ ] Auth: login (`username`/`email`) + register invite + JWT
+  - [ ] Status operasional & menu harian (`PUT /api/v1/operational/:tanggal`, CRUD `/api/v1/menus`, `POST /api/v1/menus/bulk`)
+  - [ ] Bridge AI parser (`POST /api/v1/orders/parse` → FastAPI `POST /api/v1/parse-order`, tanpa `menu_alias`)
+  - [ ] Transaksi order, konfirmasi HITL, review, batal (`POST /api/v1/orders/confirm`, `PUT /api/v1/orders/:id/confirm`, `GET /api/v1/orders`, `POST /api/v1/orders/:id/cancel`, `PATCH /api/v1/orders/:id/status-dapur`)
+  - [ ] Endpoint ringkasan dapur (`GET /api/v1/dashboard/summary`)
 - **Frontend (React Mobile Web)**
   - [ ] Halaman manajemen status operasional & *Daily Active Menu* + kuota pagi
   - [ ] Form paste chat WA → preview hasil parsing & koreksi HITL
@@ -145,9 +147,11 @@ Memastikan layanan AI siap menerima permintaan:
 ### Log Progres
 
 #### 6 Des 2026
-- ✅ **Kontrak REST API & Arsitektur Backend** ([`docs/ERD_AND_API_CONTRACT.md`](docs/ERD_AND_API_CONTRACT.md)): Merinci alur komunikasi Frontend (React.js) ↔ Backend (Node.js + Express) ↔ PostgreSQL ↔ AI Service, format response standar (`success`/`data`/`error`), serta spesifikasi endpoint (`/api/health`, `/api/operational/:tanggal`, `/api/menus`, `/api/orders/parse`, `/api/orders/confirm`, `/api/orders/:id/confirm`, `/api/orders`, `/api/orders/:id`, `/api/orders/:id/cancel`, `/api/dashboard/summary`).
-- ✅ **Skema Database PostgreSQL v1.0** ([`docs/schema.dbml`](docs/schema.dbml) & [`docs/init.sql`](docs/init.sql)): Mendefinisikan 5 tabel (`daily_operational`, `daily_menus`, `orders`, `order_items`, `menu_alias`) lengkap dengan *constraints*, *indexes*, ekstensi `pgcrypto`, dan trigger `set_updated_at()`. Pada versi final `init.sql` / `schema.dbml` ini, kolom boolean `needs_review` pada `orders` disederhanakan menjadi bagian dari kolom `status` (`needs_review | confirmed | cancelled`) dan ditambahkan tabel `menu_alias` untuk resolusi nama menu.
-- ✅ **Diagram ERD & Bukti Implementasi Tabel** ([`docs/ERD.png`](docs/ERD.png) & [`docs/hasil_tabel.png`](docs/hasil_tabel.png)): Visualisasi relasi antar tabel dan verifikasi hasil pembuatan tabel di PostgreSQL.
+- ✅ **Kontrak REST API & Arsitektur Backend** ([`docs/ERD_AND_API_CONTRACT.md`](docs/ERD_AND_API_CONTRACT.md)): Alur Frontend (React.js) ↔ Backend (Node.js + Express) ↔ PostgreSQL ↔ AI Service, format response standar, serta endpoint `/api/v1` (health, auth login/register, operational, menus + bulk, orders parse/confirm/cancel/status-dapur, dashboard).
+- ✅ **Skema Database PostgreSQL** ([`docs/schema.dbml`](docs/schema.dbml) & [`docs/init.sql`](docs/init.sql)): 5 tabel (`users`, `daily_operational`, `daily_menus`, `orders`, `order_items`) + `constraints`, `indexes`, `pgcrypto`, dan trigger `set_updated_at()`. `status` tetap satu-satunya sumber kebenaran pesanan; `orders.status_dapur` untuk progres dapur; **tidak ada `menu_alias`**.
+
+#### 10 Des 2026
+- ✅ **Sinkronisasi dokumen backend**: blueprint implementasi dibuat dan diselaraskan dengan kontrak final (alias `/api`, register invite, `menus/bulk`, `status_dapur`, adapter AI `/api/v1/parse-order`, `catatan_harian` di `GET /menus`, unique nama menu case-insensitive).
 
 > [!NOTE]
 > **Catatan Penyelarasan Integrasi**: Pada implementasi pemanggilan AI Service dari Backend Express nanti, sesuaikan payload dan path endpoint dengan kontrak aktif `ae/production/api/main.py` pada Bagian 2 dokumen ini (`POST /api/v1/parse-order` dengan field `pesan`, `pengirim`, `daily_active_menu`, `context_messages`).
