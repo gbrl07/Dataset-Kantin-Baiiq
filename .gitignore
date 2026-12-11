@@ -2,6 +2,11 @@
 chat_mentah.txt
 dataset_wa.csv
 
+# Rahasia lokal (API key Gemini, dsb.) — hanya template .env.example yang boleh di-commit
+.env
+.env.*
+!.env.example
+
 # Catatan lokal agen
 CLAUDE.md
 
