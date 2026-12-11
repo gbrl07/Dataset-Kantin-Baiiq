@@ -13,7 +13,7 @@ npm run build
 Tanpa `.env`, aplikasi memakai **data tiruan** di browser (localStorage). Akun contoh `admin@kantin.test` / `kantin123`, kode undangan `BAIIQ2026`.
 Reset data: hapus key `kb_mock_db_v1` di DevTools → Application → Local Storage.
 
-Untuk backend asli: salin `.env.example` ke `.env`, set `VITE_USE_MOCK=false`. Endpoint tambahan ada di `../backend-tambahan/`.
+Untuk backend asli: salin `.env.example` ke `.env`, set `VITE_USE_MOCK=false`. Backend ada di `../backend/`.
 
 Parser AI di mode tiruan hanya aturan sederhana, **bukan** model tim AE.
 

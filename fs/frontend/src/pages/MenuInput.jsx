@@ -1,22 +1,20 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import kpi from '../../../../../ds/aris/kpi_referensi_fs.json';
+import kpi from '../../../../ds/aris/kpi_referensi_fs.json';
 import { api } from '../api';
 import { PageHeader } from '../components/layout';
 import { Button, Card, ErrorState, Field, useToast } from '../components/ui';
 import { namaHari, todayWIB } from '../lib/format';
-import { parseMenuText } from '../lib/menuText';
 
 let rowId = 0;
-const newRow = (data = {}) => ({ key: (rowId += 1), nama_menu: data.nama_menu ?? '', kuota_awal: data.kuota_awal ?? '', harga: data.harga ?? '' });
+const newRow = () => ({ key: (rowId += 1), nama_menu: '', kuota_awal: '', harga: '' });
 
 export default function MenuInput() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const toast = useToast();
   const [tanggal, setTanggal] = useState(params.get('tanggal') ?? todayWIB());
-  const [text, setText] = useState('');
-  const [rows, setRows] = useState([]);
+  const [rows, setRows] = useState(() => [newRow()]);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
 
@@ -24,14 +22,6 @@ export default function MenuInput() {
   const estimasi = kpi.estimasi_kuota_harian_awal[namaHari(tanggal).replace("Jum'at", 'Jumat')];
   const update = (key, field, value) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, [field]: value } : r)));
   const totalStok = rows.reduce((s, r) => s + (Number(r.kuota_awal) || 0), 0);
-  const incomplete = rows.some((r) => !r.nama_menu.trim() || r.kuota_awal === '');
-
-  const process = () => {
-    const parsed = parseMenuText(text);
-    if (!parsed.length) return toast('Tidak ada menu yang terbaca. Tambahkan manual saja.', 'error');
-    setRows((rs) => [...rs, ...parsed.map(newRow)]);
-    setText('');
-  };
 
   const save = async (e) => {
     e.preventDefault();
@@ -57,17 +47,8 @@ export default function MenuInput() {
         <Field label="Tanggal" hint={estimasi && `Referensi historis: hari ${namaHari(tanggal)} rata-rata ±${Math.round(estimasi.estimasi_total_porsi_dasar)} porsi`}>
           <input type="date" className="input" value={tanggal} onChange={(e) => e.target.value && setTanggal(e.target.value)} />
         </Field>
-        <Field label="Tempel broadcast menu" hint='Contoh: "1. Ayam bakar madu 13k (10)". Angka dalam kurung = stok.'>
-          <textarea className="input" rows="6" value={text} onChange={(e) => setText(e.target.value)} placeholder="Tempelkan di sini…" />
-        </Field>
-        <div className="flex gap-2">
-          <Button className="flex-1" onClick={process} disabled={!text.trim()}>Proses</Button>
-          <Button variant="secondary" className="flex-1" onClick={() => setRows((rs) => [...rs, newRow()])}>+ Tambah manual</Button>
-        </div>
-
-        {rows.length > 0 && (
-          <form onSubmit={save} className="space-y-3">
-            <p className="text-sm text-stone-600">{rows.length} menu · total stok {totalStok}. Rapikan dulu, lalu simpan.</p>
+        <form onSubmit={save} className="space-y-3">
+            <p className="text-sm text-stone-600">{rows.length} menu · total stok {totalStok}</p>
             {rows.map((r, i) => (
               <Card key={r.key} className="space-y-2 !p-3">
                 <div className="flex items-center gap-2">
@@ -81,14 +62,13 @@ export default function MenuInput() {
                 </div>
               </Card>
             ))}
-            {incomplete && <p className="text-sm text-amber-800">Isi stok yang masih kosong.</p>}
+            <Button variant="secondary" className="w-full" onClick={() => setRows((rs) => [...rs, newRow()])}>+ Tambah menu</Button>
             {error && <ErrorState error={error} />}
             <div className="flex gap-2">
               <Button variant="secondary" className="flex-1" onClick={() => navigate(-1)}>Batal</Button>
-              <Button type="submit" className="flex-1" loading={busy}>Simpan</Button>
+              <Button type="submit" className="flex-1" loading={busy} disabled={!rows.length}>Simpan</Button>
             </div>
-          </form>
-        )}
+        </form>
       </main>
     </>
   );
