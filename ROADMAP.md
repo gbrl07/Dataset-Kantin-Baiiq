@@ -1,5 +1,7 @@
 # Roadmap Lintas Tim — Capstone A26-CS265 (Kantin Baiiq MBR)
 
+> **Rubrik & Deadline Resmi Asah 2026**: [`CHECKLIST_CAPSTONE.md`](CHECKLIST_CAPSTONE.md) | **Dokumentasi Utama**: [`README.md`](README.md)
+
 > [!NOTE]
 > **Living Document / Draf Terbuka**: Dokumen ini merupakan panduan kolaborasi bersama bagi seluruh anggota tim **A26-CS265** (**Data Science**: Gabriel & Aristya; **Applied AI**: Naufal & Fatiyya; **Full-Stack Web**: Samuel & Jelita). Seluruh anggota tim **bebas memperbarui, mengoreksi, dan menyesuaikan** rencana kerja di dokumen ini serta roadmap per *learning path* sesuai perkembangan di lapangan.
 
@@ -79,7 +81,7 @@ flowchart LR
 ## 5. Protokol Kolaborasi AI Agent & Human-in-the-Loop
 
 1. **Wajib Baca Sebelum Eksekusi & Update Progres**:
-   - Setiap *AI coding agent* (Antigravity, Cursor, Claude, Copilot, dan lainnya) **wajib membaca** [`ROADMAP.md`](ROADMAP.md) ini serta `ROADMAP_<TIM>.md` yang relevan sebelum menulis atau mengubah kode apa pun, lalu **memperbarui status progres** di berkas `.md` tersebut setelah tugas selesai.
+   - Setiap *AI coding agent* (Antigravity, Cursor, Claude, Copilot, dan lainnya) **wajib membaca** [`CHECKLIST_CAPSTONE.md`](CHECKLIST_CAPSTONE.md), [`ROADMAP.md`](ROADMAP.md) ini, serta `ROADMAP_<TIM>.md` yang relevan sebelum menulis atau mengubah kode apa pun, lalu **memperbarui status progres** di berkas `.md` tersebut setelah tugas selesai.
 2. **Batas Wilayah Kerja & Persetujuan Aset Bersama (*Human-in-the-Loop*)**:
    - *Agent* hanya diperbolehkan memodifikasi berkas di dalam folder pemilik tugas masing-masing (`ds/`, `ae/naufal/`, `ae/fatiyya/`, atau `fs/`).
    - Setiap perubahan pada aset bersama lintas tim — khususnya [`ds/Dataset_Ground_Truth_Final.csv`](ds/Dataset_Ground_Truth_Final.csv) serta kontrak JSON & API di `ae/production/` (`schema.py`, `api/main.py`) — **wajib melalui persetujuan tim (*human-in-the-loop*)** sebelum diterapkan.
@@ -91,6 +93,7 @@ flowchart LR
 
 ## 6. Peta Roadmap per *Learning Path*
 
+- **Checklist Rubrik Resmi Asah 2026 (Main Quest, Side Quest & Deadline)**: [`CHECKLIST_CAPSTONE.md`](CHECKLIST_CAPSTONE.md)
 - **Data Science (Gabriel & Aristya)**: [`ds/ROADMAP_DS.md`](ds/ROADMAP_DS.md)
 - **Applied AI (Naufal & Fatiyya)**: [`ae/ROADMAP_AE.md`](ae/ROADMAP_AE.md)
 - **Full-Stack Web (Samuel & Jelita)**: [`fs/ROADMAP_FS.md`](fs/ROADMAP_FS.md)

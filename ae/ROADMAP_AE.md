@@ -1,6 +1,6 @@
 # Roadmap Kolaborasi & Konvensi Tim Applied AI (`ae/`)
 
-> **Navigasi**: Kembali ke [`../ROADMAP.md`](../ROADMAP.md) | Lihat juga: [`../ds/ROADMAP_DS.md`](../ds/ROADMAP_DS.md) · [`../fs/ROADMAP_FS.md`](../fs/ROADMAP_FS.md)
+> **Navigasi**: Kembali ke [`../ROADMAP.md`](../ROADMAP.md) | **Rubrik & Deadline Resmi**: [`../CHECKLIST_CAPSTONE.md`](../CHECKLIST_CAPSTONE.md) | Lihat juga: [`../ds/ROADMAP_DS.md`](../ds/ROADMAP_DS.md) · [`../fs/ROADMAP_FS.md`](../fs/ROADMAP_FS.md)
 
 Dokumen ini mengatur pembagian ruang lingkup kerja, aturan kolaborasi Git, serta rencana integrasi bertahap antara anggota tim **Applied AI (Naufal & Fatiyya)** menuju layanan produksi **`ae/production/`** yang dikonsumsi oleh tim **Full-Stack Web (`fs/` — Samuel & Jelita)**.
 
