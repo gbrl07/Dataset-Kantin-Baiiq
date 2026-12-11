@@ -1,4 +1,4 @@
-// Satu-satunya tempat FE tahu URL backend. [BARU] = belum ada di kontrak awal (lihat ../backend-tambahan).
+// Satu-satunya tempat FE tahu URL backend. [BARU] = tambahan di luar kontrak awal.
 import client from './client';
 
 export const api = {

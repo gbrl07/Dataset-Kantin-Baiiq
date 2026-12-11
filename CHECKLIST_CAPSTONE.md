@@ -40,7 +40,7 @@
 - [x] Checkpoint 1: Logbook Individu (15 Nov 2026)
 - [x] Pengisian Formulir Laporan Kemajuan Individu (4–6 Des 2026)
 - [x] Checkpoint 2: Logbook Individu (6 Des 2026)
-- [ ] **Sesi Mentoring bersama Advisor** via Dicoding Mentoring Platform + kirim Form Feedback setelah sesi (batas **13 Des 2026**)
+- [x] **Sesi Mentoring bersama Advisor** via Dicoding Mentoring Platform + kirim Form Feedback setelah sesi (batas **13 Des 2026**) — *Terlaksana 11 Des 2026, kehadiran lengkap 6/6; menunggu Gabriel submit Form Feedback di Platform Mentoring Dicoding*
 - [ ] **Pengerjaan Capstone Project & Penyusunan Project Brief** (20 Nov–**20 Des 2026**)
 - [ ] Menyusun Slide Presentasi Akhir (target internal **15 Des 2026**)
 - [ ] Membuat Video Presentasi Proyek durasi 10 menit — seluruh anggota tampil wajah & upload YouTube (target internal **16 Des 2026**)
@@ -133,14 +133,18 @@
 
 ### Catatan & Action Items Hasil Mentoring
 
-- **Tanggal & Waktu Sesi**: *(isi setelah sesi mentoring selesai)*
+- **Tanggal & Waktu Sesi**: **11 Desember 2026** (kehadiran lengkap **6/6** anggota bersama Advisor **Bernadetta Sri Endah Dwi P / Kak Tita**).
 - **Ringkasan Jawaban & Arahan Advisor**:
-  - **Pertanyaan #1 (Model Utama CRF & Fine-Tuning IndoBERT)**: *(menunggu hasil sesi)*
-  - **Pertanyaan #2 (Ukuran Test Set 71 Baris & Konteks Multi-Pesan)**: *(menunggu hasil sesi)*
-  - **Pertanyaan #3 (Integrasi Forecast DS ke Aplikasi)**: *(menunggu hasil sesi)*
-  - **Pertanyaan #4 (Fitur Generatif AI — Rekap Harian Dapur & Pemilik)**: *(menunggu hasil sesi)*
-- **Action Items Tindak Lanjut**:
-  - [ ] *(Tambahkan poin tindak lanjut spesifik hasil mentoring di sini)*
+  1. **Validasi Model Utama & Pembanding**: *Fine-tuning* IndoBERT tetap dihitung "membangun model sendiri" dan pemilihan `Stacked CRF` sebagai model produksi utama disetujui/sah secara rubrik (karena ada perbandingan adil dengan metrik sama dan justifikasi teknis/*resource*).
+  2. **Keterbatasan Test Set & HITL**: Alur menandai pesan ambigu/lintas *bubble* dengan `needs_review` untuk dicek admin UMKM sudah tepat. Saran opsional (jika waktu cukup): tambah beberapa sampel *hard negative* dari data asli WA untuk uji ketahanan.
+  3. **Dataset Asli vs Sintetis (DS)**: Advisor sepakat tetap gunakan data asli WA (jangan pakai data sintetis agar konteks bahasa tidak melenceng). 350 data berlabel asli dinilai cukup untuk `Stacked CRF`; jika perlu peningkatan akurasi di masa depan, tambah pelabelan dari data asli.
+  4. **Integrasi Forecast DS**: Karena timeline mepet, model prediksi permintaan tim DS tidak wajib diintegrasikan ke aplikasi web — cukup menjadi deliverable analisis tren DS di laporan akhir (namun tetap menjadi nilai tambah jika ikut ditampilkan/diringkas).
+  5. **Persetujuan Fitur Generatif AI (Main Quest AE)**: Rencana fitur *Rekap Harian Dapur & Pemilik* (summary total porsi, sisa kuota, dan catatan khusus pelanggan) menggunakan API proprietary (Gemini / OpenAI) dengan prompt terstruktur dan mekanisme *fallback* saat kuota habis **disetujui** untuk langsung dieksekusi tim AE. Fitur ekstraksi pesanan utama tetap murni memakai model latih sendiri (CRF) tanpa bergantung pada LLM agar sesuai ketentuan *Main Quest*.
+  6. **Status Integrasi & Follow-up**: FS melaporkan uji integrasi awal FE + BE + FastAPI sudah dicoba dan berjalan; fokus lanjut penyempurnaan FE, *smoke test* BE, fitur Generatif AI, dan *deployment* online. Kak Tita membuka *follow-up* via email/Meet jika diperlukan tanpa booking ulang.
+- **Action Items Segera**:
+  - [ ] Gabriel mengisi Formulir Feedback di Platform Mentoring Dicoding.
+  - [ ] Tim menyalin ringkasan hasil mentoring ke kolom *Notes & Action Items* pada Google Sheet worksheet tim.
+  - [ ] Tim AE segera membangun endpoint Generatif AI (`POST /api/v1/generate-summary`) & melakukan *deployment* FastAPI secara online.
 
 ### Catatan Teknis & Sinkronisasi Pra-Deploy
 

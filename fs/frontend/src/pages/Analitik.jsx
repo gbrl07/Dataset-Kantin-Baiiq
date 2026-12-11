@@ -1,4 +1,4 @@
-import kpi from '../../../../../ds/aris/kpi_referensi_fs.json';
+import kpi from '../../../../ds/aris/kpi_referensi_fs.json';
 import { api } from '../api';
 import { PageHeader } from '../components/layout';
 import { Card, ErrorState, SectionTitle, Skeleton } from '../components/ui';
