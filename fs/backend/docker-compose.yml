@@ -29,5 +29,10 @@ services:
       interval: 10s
       timeout: 3s
       retries: 10
+  ai:
+    build: ../../ae/production
+    ports: ["8000:8000"]
+    environment:
+      ORDER_PARSER_MODEL_DIR: /app/artifacts/stacked_crf_v1
 volumes:
   pgdata:

@@ -7,4 +7,5 @@ module.exports = {
   confirmExisting: handle((req) => s.confirmExisting(req.params.id, req.body)),
   cancel: handle((req) => s.cancel(req.params.id)),
   statusDapur: handle((req) => s.markKitchenDone(req.params.id)),
+  parse: handle((req) => s.parse(req.body)),
 };

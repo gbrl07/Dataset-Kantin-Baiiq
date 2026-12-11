@@ -12,4 +12,5 @@ router.post('/confirm', auth, validate({ body: v.confirmSchema }), c.confirm);
 router.put('/:id/confirm', auth, validate({ params: idParam, body: v.confirmExistingSchema }), c.confirmExisting);
 router.post('/:id/cancel', auth, validate({ params: idParam }), requireRole('owner'), c.cancel);
 router.patch('/:id/status-dapur', auth, validate({ params: idParam, body: v.statusDapurSchema }), c.statusDapur);
+router.post('/parse', auth, validate({ body: v.parseSchema }), c.parse);
 module.exports = router;
