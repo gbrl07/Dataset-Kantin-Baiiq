@@ -450,34 +450,41 @@ if __name__ == "__main__":
 
 ## 8. Ringkasan Benchmark Applied AI & Panduan Menjalankan FastAPI (`ae/production/`)
 
-### 8.1 Perbandingan Hasil Benchmark Model 1 vs Model 2
+### 8.1 Perbandingan Hasil Benchmark Model 1 vs Model 2 (Standar Resmi Fase 2)
 
-Evaluasi dilakukan secara *group-aware* anti-leakage terhadap `Dataset_Ground_Truth_Final.csv` (350 baris). Berikut ringkasan hasil aktual pada masing-masing *pipeline* eksperimen tim AE:
+Evaluasi resmi Fase 2 dilakukan secara *group-aware* bebas *data leakage* di atas split tunggal [`ae/fatiyya/data_ner/split.csv`](ae/fatiyya/data_ner/split.csv) (**279 baris `dev` 5-fold / 71 baris *locked test***), menggunakan tokenisasi `parser_crf.tokenisasi`, *post-processing* hybrid terpadu (`ae/production/src/postprocess_hybrid.py::decode_hybrid()`), serta evaluator utama [`ae/fatiyya/evaluasi.py`](ae/fatiyya/evaluasi.py) (`ITEM_F1`) dan metrik pelengkap [`ae/production/src/evaluate.py`](ae/production/src/evaluate.py). Ringkasan lengkap tersimpan di [`ae/production/artifacts/final_benchmark_report.json`](ae/production/artifacts/final_benchmark_report.json).
 
-#### A. Pipeline Produksi (`ae/naufal/evaluation_report.json` — Dev 281 / Locked Test 69)
+#### A. Evaluasi 5-Fold CV Dev (279 Baris, Out-of-Fold)
 
-| Metrik Evaluasi | Model 1: TF-IDF + LinearSVC + BIO-CRF | Model 2: IndoBERT Two-Stage (`indobert-base-p1`) |
+| Metrik Evaluasi | Model 1: `Stacked CRF + decode_hybrid` (`289.4 KB`) | Model 2: `IndoBERT Two-Stage + decode_hybrid` (`~947 MB`) |
 | :--- | :---: | :---: |
-| **Order Detection F1 (CV 5-Fold / Locked Test)** | `0.9870 ± 0.0044` / **`0.9907`** | `0.9777 ± 0.0195` / `0.9725` |
-| **Hard-Negative FPR (Locked Test)** | **`0.5000` (`1/2`)** | `1.0000` (`2/2`) |
-| **Menu Normalized Exact F1 (Locked Test)** | `0.9382` | **`0.9721`** |
-| **Menu Fuzzy F1 >= 85 (Locked Test)** | `0.9831` | **`0.9832`** |
-| **Unseen Menu Fuzzy Recall (Locked Test)** | `0.9667` | **`1.0000`** |
-| **Quantity Exact Acc (Locked Test)** | **`0.9886`** | `0.9830` |
-| **Item Note F1 / Tx Logistic F1 (Locked Test)** | `0.8750` / `0.8333` | **`0.9730`** / `0.8333` |
-| **Latensi CPU P50 / P95 (Locked Test)** | **`7.85 / 12.05 ms`** | `17.06 / 22.63 ms` |
-| **Composite Score (Seleksi Otomatis)** | `0.9767` | **`0.9777`** |
+| **`ITEM_F1` (Menu + Porsi) [Utama]** | **`0.9756`** (`0.976 ± 0.011` / fold) | `0.9683` (`0.968 ± 0.010` / fold) |
+| **`is_order` F1** | **`0.9821`** | `0.9777` |
+| **Hard-Negative Lolos** | `2/14` | `2/14` |
+| **`menu_f1`** | **`0.9783`** | `0.9710` |
+| **Pesanan Sempurna** | **`0.9200`** | `0.8889` |
+| **Akurasi Nama Pemesan** | `0.9556` | **`0.9600`** |
+| **`item_note_f1` / `tx_logistic_f1`** | `0.8398` / **`0.9492`** | **`0.8448`** / `0.9180` |
+| **Latensi P50** | **`1.57 ms`** (CPU; `decode` `0.23 ms`) | `17.67 ms` (T4 GPU) |
 
-#### B. Pipeline Stacking CRF Ringan (`ae/fatiyya/hasil_eksperimen/tabel_perbandingan.csv` — Dev 279, 5-Fold OOF)
+#### B. Evaluasi Final 1× *Locked Test* (71 Baris, Zero-Leakage)
 
-| Model | `is_order` F1 | Hard-Negative Lolos | `ITEM_F1` (Menu + Porsi) | Pesanan Sempurna |
-| :--- | :---: | :---: | :---: | :---: |
-| Baseline Rule-Based (mode adil) | `0.898` | `14/14` | `0.774` | `0.533` |
-| **Model 1 FINAL: Stacking TF-IDF+Fitur CRF + CRF Lengkap** (`296 KB`) | **`0.982`** | **`2/14`** | **`0.974 ± 0.012`** | **`0.916`** |
-| Model 2: IndoBERT NER + IndoBERT Classifier | `0.976` | `3/14` | `0.954 ± 0.012` | `0.853` |
+| Metrik Evaluasi | Model 1: `Stacked CRF + decode_hybrid` (`stacked_crf_v1`) | Model 2: `IndoBERT Two-Stage + decode_hybrid` |
+| :--- | :---: | :---: |
+| **`ITEM_F1` (Menu + Porsi) [Utama]** | `0.9106` | **`0.9529`** |
+| **`is_order` F1** | `0.9828` | **`0.9915`** |
+| **Hard-Negative Lolos** | `1/3` | `1/3` |
+| **`menu_f1`** | `0.9106` | **`0.9640`** |
+| **Pesanan Sempurna** | `0.8448` | **`0.8793`** |
+| **Akurasi Nama Pemesan** | `0.9655` | `0.9655` |
+| **`item_note_f1` / `tx_logistic_f1`** | **`0.8718`** / **`1.0000`** | `0.8500` / `0.8000` |
+| **Edge Case 2 `needs_review` Recall** | `N/A (0/0)`* | `N/A (0/0)`* |
+| **Latensi P50 (P95)** | **`1.52 ms`** (`2.26 ms`, CPU) | `22.59 ms` (T4 GPU) |
+
+*\*Catatan*: Seluruh 7 sampel Edge Case 2 (nominal rupiah & pesanan bersyarat) berada di `dev.csv` (`edge2_total = 0` di `test.csv`), sehingga metrik Edge Case 2 pada *locked test* bernilai `N/A` (bukan kegagalan model; di `dev.csv` recall Model 1 tercatat `0.7143`).
 
 > [!TIP]
-> Rencana penggabungan kelebihan Model 1 Stacking CRF (ringan di CPU, < 1 MB) dengan kontrak JSON produksi (`ae/production/`) didokumentasikan secara rinci pada [`ae/ROADMAP_AE.md`](ae/ROADMAP_AE.md).
+> **Keputusan Model Produksi (`stacked_crf_v1`)**: Model produksi resmi dikunci pada **`Stacked CRF + decode_hybrid`** karena unggul di 5-Fold CV Dev (`ITEM_F1` `0.9756` vs `0.9683`), unggul pada `item_note_f1` (`0.8718`) dan `tx_logistic_f1` (`1.0000`) di test, hanya berukuran **`289.4 KB` (`~296 KB`)** (vs `~947 MB`), berjalan di CPU murni tanpa `torch`/`transformers`, dan berlatensi **`1.52 ms` P50**. Rincian lengkap & arsip eksperimen Fase 1 (`ae/naufal/evaluation_report.json` pada split lama 281/69) terdokumentasi di [`ae/ROADMAP_AE.md`](ae/ROADMAP_AE.md).
 
 ### 8.2 Cara Menjalankan FastAPI Microservice & Pengujian (`ae/production/`)
 
@@ -488,12 +495,12 @@ Evaluasi dilakukan secara *group-aware* anti-leakage terhadap `Dataset_Ground_Tr
    ../../.venv/bin/uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
    ```
    Variabel lingkungan opsional:
-   - `ORDER_PARSER_MODEL_DIR`: path ke direktori artefak model (default: `ae/production/artifacts/order_parser_v1`).
-   - `QUANTIZE_CPU=true`: mengaktifkan *dynamic INT8 quantization* di CPU untuk model IndoBERT.
+   - `ORDER_PARSER_MODEL_DIR`: path ke direktori artefak model (default otomatis memakai `ae/production/artifacts/stacked_crf_v1` jika `order_parser_v1` tidak tersedia).
+   - `QUANTIZE_CPU=true`: mengaktifkan *dynamic INT8 quantization* di CPU apabila memilih model IndoBERT.
 
 2. **Jalankan seluruh unit & integration test**:
    ```bash
-   .venv/bin/python -m pytest ae/production/tests/test_parser_edges.py -v
+   .venv/bin/python -m pytest ae/production/tests/ -v
    ```
 
 ---

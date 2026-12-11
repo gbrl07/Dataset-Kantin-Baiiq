@@ -15,8 +15,6 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from src.models.baseline_crf import BaselineCRFOrderParser  # noqa: E402
-from src.models.neural_parser import IndoBERTOrderParser  # noqa: E402
 from src.schema import (  # noqa: E402
     BatchOrderParseRequest,
     BatchOrderParseResponse,
@@ -24,7 +22,10 @@ from src.schema import (  # noqa: E402
     OrderParseResponse,
 )
 
-DEFAULT_MODEL_DIR = ROOT_DIR / "artifacts" / "order_parser_v1"
+# Model di-import saat dimuat (lazy) agar container CPU dengan stacked_crf tidak butuh torch/transformers.
+# Default: artifacts/order_parser_v1 bila ada, selain itu artifacts/stacked_crf_v1 (Model 1, ~300 KB, ikut di Git).
+_ORDER_PARSER_V1 = ROOT_DIR / "artifacts" / "order_parser_v1"
+DEFAULT_MODEL_DIR = _ORDER_PARSER_V1 if _ORDER_PARSER_V1.exists() else ROOT_DIR / "artifacts" / "stacked_crf_v1"
 _STATE: dict[str, Any] = {"model": None, "meta": {}}
 
 
@@ -36,9 +37,17 @@ def load_parser_from_dir(model_dir: Path) -> tuple[Any, dict[str, Any]]:
         meta = json.load(f)
 
     mtype = meta.get("model_type")
-    if mtype == "baseline_crf":
+    if mtype == "stacked_crf":
+        from src.models.stacked_crf import StackedCRFOrderParser
+
+        model = StackedCRFOrderParser.load(model_dir)
+    elif mtype == "baseline_crf":
+        from src.models.baseline_crf import BaselineCRFOrderParser
+
         model = BaselineCRFOrderParser.load(model_dir)
     elif mtype == "indobert_two_stage":
+        from src.models.neural_parser import IndoBERTOrderParser
+
         quantize_cpu = os.getenv("QUANTIZE_CPU", "false").lower() == "true"
         model = IndoBERTOrderParser.load(model_dir, quantize_cpu=quantize_cpu)
     else:

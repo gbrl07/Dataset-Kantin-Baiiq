@@ -57,7 +57,7 @@ flowchart LR
 
 ### Progres Terkini Lintas Tim
 - **Data Science (`ds/`)**: Dasbor interaktif Streamlit ([`ds/aris/dashboard_streamlit/app.py`](ds/aris/dashboard_streamlit/app.py)), model *forecasting* permintaan harian ([`ds/aris/forecasting/train_demand_model.py`](ds/aris/forecasting/train_demand_model.py)), dan KPI referensi siap pakai untuk tim FS ([`ds/aris/kpi_referensi_fs.json`](ds/aris/kpi_referensi_fs.json)) sudah di-*merge* ke `main`.
-- **Applied AI (`ae/`)**: Telah menyepakati *single split* resmi ([`ae/fatiyya/data_ner/split.csv`](ae/fatiyya/data_ner/split.csv): 279 `dev` 5-fold / 71 *locked* `test`), evaluator utama tunggal ([`ae/fatiyya/evaluasi.py`](ae/fatiyya/evaluasi.py), metrik `ITEM_F1` + pelengkap `notes F1` & `latensi P50`), serta penyatuan post-processing ([`ae/production/src/postprocess.py`](ae/production/src/postprocess.py)) untuk perbandingan *head-to-head* Stacking CRF vs IndoBERT.
+- **Applied AI (`ae/`)**: **Fase 2 tuntas (10 Des 2026)** — evaluasi adil 5-Fold CV Dev (279 baris) dan 1× *Locked Test* (71 baris) selesai dijalankan untuk `Stacked CRF` dan `IndoBERT Two-Stage` dengan *post-processing* hybrid ([`ae/production/artifacts/final_benchmark_report.json`](ae/production/artifacts/final_benchmark_report.json)). Model produksi resmi dikunci pada **`Stacked CRF + decode_hybrid`** ([`ae/production/artifacts/stacked_crf_v1/`](ae/production/artifacts/stacked_crf_v1/), `289.4 KB`, latensi CPU `1.52 ms` P50, bebas `torch`/`transformers`, lulus 15/15 `pytest`), siap masuk tahap integrasi & *deployment* bersama tim FS.
 - **Full-Stack Web (`fs/`)**: Penyelarasan kontrak database & API backend berjalan di branch fitur, termasuk konfirmasi input nama pengirim / `AKUN_STAF` bersama tim AE.
 
 ---
