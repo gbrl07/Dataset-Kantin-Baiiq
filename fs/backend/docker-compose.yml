@@ -1,0 +1,38 @@
+name: kantin-baiiq
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./migrations/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  backend:
+    build: .
+    env_file: .env
+    ports: ["3000:3000"]
+    depends_on:
+      db: { condition: service_healthy }
+    volumes:
+      - ./src:/app/src
+    command: npx nodemon src/index.js
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+  ai:
+    build: ../../ae/production
+    ports: ["8000:8000"]
+    environment:
+      ORDER_PARSER_MODEL_DIR: /app/artifacts/stacked_crf_v1
+volumes:
+  pgdata:

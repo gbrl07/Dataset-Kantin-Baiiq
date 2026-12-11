@@ -1,11 +1,32 @@
-// Kantin Baiiq MBR — Database Schema (v1.0)
+// Kantin Baiiq MBR — Database Schema
+// Sumber: fs/docs/ERD_AND_API_CONTRACT.md (kontrak final)
 // Generate SQL: npx @dbml/cli dbml2sql schema.dbml --postgres -o schema.sql
-// CATATAN: trigger set_updated_at() & CREATE EXTENSION tidak bisa diekspresikan di DBML
-//          -> pakai db/init.sql sebagai sumber SQL final.
+// CATATAN: trigger set_updated_at() & CREATE EXTENSION tidak bisa diekspresikan
+//          di DBML -> sumber SQL final = fs/docs/init.sql (disalin ke
+//          fs/backend/migrations/001_init.sql saat scaffold).
+// Nama constraint (uq_daily_menu_per_date, orders_created_by_user_id_fkey) dipakai errorHandler — jangan di-rename.
 
 Project kantin_baiiq_mbr {
   database_type: 'PostgreSQL'
   Note: 'A26-CS265 — Rotating daily menu + WhatsApp order parsing.'
+}
+
+Table users {
+  id uuid [pk, default: `gen_random_uuid()`]
+  username varchar(150) [not null, note: 'Handle login (boleh email), dibandingkan case-insensitive. Keunikan dijaga index uq_users_username_lower (tidak ada UNIQUE kolom).']
+  password_hash varchar(255) [not null]
+  nama_lengkap varchar(100) [not null]
+  role varchar(20) [not null, default: 'admin', note: 'admin | owner']
+  created_at timestamptz [not null, default: `NOW()`]
+  updated_at timestamptz [not null, default: `NOW()`]
+
+  indexes {
+    `lower(username)` [unique, name: 'uq_users_username_lower']
+  }
+  Note: 'Seed via env (config/seed.js); register invite-gated opsional. Trigger set_updated_at ada di init.sql.'
+  checks {
+    `role IN ('admin','owner')` [name: 'chk_role']
+  }
 }
 
 Table daily_operational {
@@ -15,7 +36,7 @@ Table daily_operational {
   catatan_harian text
   updated_at timestamptz [not null, default: `NOW()`]
 
-  Note: 'Kalau tidak ada row untuk tanggal X, dianggap BUKA_REGULER.'
+  Note: 'Kalau tidak ada row untuk tanggal X, dianggap BUKA_REGULER. Trigger set_updated_at ada di init.sql.'
   checks {
     `status_operasional IN ('BUKA_REGULER','MODE_RAMADAN_PO','PO_KHUSUS','LIBUR')` [name: 'chk_status_operasional']
   }
@@ -34,7 +55,7 @@ Table daily_menus {
 
   indexes {
     (tanggal) [name: 'idx_daily_menus_tanggal']
-    (tanggal, nama_menu) [unique, name: 'uq_daily_menu_per_date']
+    `tanggal, lower(nama_menu)` [unique, name: 'uq_daily_menu_per_date']
   }
   checks {
     `kuota_awal >= 0` [name: 'chk_kuota_awal']
@@ -47,6 +68,7 @@ Table daily_menus {
 
 Table orders {
   id uuid [pk, default: `gen_random_uuid()`]
+  created_by_user_id uuid [note: 'User yang pertama kali menyimpan order. Diambil dari JWT, immutable. NULL untuk data lama/seed. Tidak diekspos di API.']
   tanggal_pesan date [not null, default: `(NOW() AT TIME ZONE 'Asia/Jakarta')::date`, note: 'WIB, bukan UTC']
   pengirim_akun varchar(100) [note: 'Akun WA pengirim, mis. Pelanggan_5']
   nama_pemesan_aktual varchar(100) [not null, note: 'Nama asli / hasil parsing']
@@ -55,63 +77,47 @@ Table orders {
   metode_antar varchar(100)
   status varchar(20) [not null, default: 'confirmed',
     note: 'needs_review | confirmed | cancelled']
+  status_dapur varchar(10) [not null, default: 'diproses',
+    note: 'diproses | selesai (progres dapur, hanya order confirmed)']
   alasan_review text [note: 'Terisi hanya jika status = needs_review']
   created_at timestamptz [not null, default: `NOW()`]
   confirmed_at timestamptz [note: 'Set saat transisi ke confirmed']
   cancelled_at timestamptz [note: 'Set saat transisi ke cancelled — audit trail']
 
-  Note: 'Kolom needs_review (boolean) DIHAPUS — sumber kebenaran hanya status.'
+  Note: 'Sumber kebenaran status hanya kolom status. Tidak ada boolean needs_review terpisah.'
   indexes {
     (tanggal_pesan, status) [name: 'idx_orders_tanggal_status']
     (nama_pemesan_aktual) [name: 'idx_orders_nama_pemesan']
   }
   checks {
     `status IN ('needs_review','confirmed','cancelled')` [name: 'chk_order_status']
+    `status_dapur IN ('diproses','selesai')` [name: 'chk_status_dapur']
   }
 }
 
 Table order_items {
   id uuid [pk, default: `gen_random_uuid()`]
   order_id uuid [not null]
-  daily_menu_id uuid [note: 'NULL jika ad-hoc / menu dihapus']
-  nama_menu varchar(150) [not null, note: 'Snapshot nama saat pesanan dibuat']
+  daily_menu_id uuid [note: 'NULL jika ad-hoc / menu dihapus. Wajib non-null saat status=confirmed (app-layer).']
+  nama_menu varchar(150) [not null, note: 'Snapshot. Diisi SERVER dari daily_menus.nama_menu kalau daily_menu_id ada; nilai client hanya dipakai kalau daily_menu_id NULL (needs_review).']
   jumlah_porsi integer [not null]
   catatan_item text
-  harga_satuan integer [note: 'Snapshot dari daily_menus.harga; NULL kalau ad-hoc']
+  harga_satuan integer [note: 'Snapshot dari daily_menus.harga saat confirm (diisi server); NULL kalau harga menu NULL atau daily_menu_id NULL.']
 
   indexes {
     (order_id) [name: 'idx_order_items_order_id']
     (daily_menu_id) [name: 'idx_order_items_menu_id']
-    (order_id, daily_menu_id) [unique, name: 'uq_order_item_per_menu',
-      note: 'NULL di Postgres dianggap berbeda, jadi item ad-hoc (NULL) tetap boleh banyak']
   }
   checks {
     `jumlah_porsi > 0` [name: 'chk_jumlah_porsi']
     `harga_satuan IS NULL OR harga_satuan >= 0` [name: 'chk_harga_satuan']
   }
-}
-
-Table menu_alias {
-  id uuid [pk, default: `gen_random_uuid()`]
-  alias_text varchar(200) [not null, note: 'e.g. "ayam kaleo", "oreg tempe", "bala2"']
-  canonical_name varchar(150) [not null]
-  daily_menu_id uuid [note: 'NULL jika alias global (lintas tanggal)']
-  source varchar(50) [note: 'manual | mined_gt | ai_suggestion']
-  created_at timestamptz [not null, default: `NOW()`]
-
-  indexes {
-    `lower(alias_text)` [name: 'idx_menu_alias_text']
-    (alias_text, canonical_name) [unique, name: 'uq_menu_alias']
-  }
-  checks {
-    `source IN ('manual','mined_gt','ai_suggestion')` [name: 'chk_alias_source']
-  }
-  Note: 'Dipakai backend untuk resolve nama AI -> daily_menus.nama_menu.'
+  Note: 'Tidak ada unique (order_id, daily_menu_id). Satu order boleh punya beberapa baris menu sama dengan catatan_item berbeda.'
 }
 
 Ref: order_items.order_id > orders.id [delete: cascade]
 Ref: order_items.daily_menu_id > daily_menus.id [delete: set null]
-Ref: menu_alias.daily_menu_id > daily_menus.id [delete: cascade]
+Ref: orders.created_by_user_id > users.id [delete: set null]
 
 // Relasi soft (tidak enforced FK):
 // daily_menus.tanggal -> daily_operational.tanggal (tidak ada row = BUKA_REGULER)
