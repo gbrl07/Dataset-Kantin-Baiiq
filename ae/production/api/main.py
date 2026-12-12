@@ -8,7 +8,7 @@ import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
-
+from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi import FastAPI, HTTPException
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -72,8 +72,20 @@ app = FastAPI(
     version="1.0.0",
     description="Microservice ekstraksi entitas pesanan WhatsApp open-vocabulary untuk backend Express.",
     lifespan=lifespan,
+    docs_url=None,
 )
 
+SWAGGER_CDN = "https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14"
+
+
+@app.get("/docs", include_in_schema=False)
+def swagger_ui():
+    return get_swagger_ui_html(
+        openapi_url=app.openapi_url,
+        title=f"{app.title} — Swagger UI",
+        swagger_js_url=f"{SWAGGER_CDN}/swagger-ui-bundle.js",
+        swagger_css_url=f"{SWAGGER_CDN}/swagger-ui.css",
+    )
 
 def _get_model() -> Any:
     if _STATE["model"] is None:

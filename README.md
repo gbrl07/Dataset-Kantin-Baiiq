@@ -503,6 +503,70 @@ Evaluasi resmi Fase 2 dilakukan secara *group-aware* bebas *data leakage* di ata
    .venv/bin/python -m pytest ae/production/tests/ -v
    ```
 
+3. **Jalankan sebagai container Docker (CPU-only, sama dengan lingkungan produksi)**: lihat §8.6.
+
+### 8.3 Sumber Data, Model, & Library
+
+| Komponen | Sumber / Keterangan |
+| :--- | :--- |
+| **Data latih & uji** | `ds/Dataset_Ground_Truth_Final.csv` (350 baris berlabel) dari tim Data Science, berasal dari log grup WhatsApp pemesanan Kantin Baiiq MBR yang telah dianonimkan (§2.2, §4). Data mentah ber-PII (`chat_mentah.txt`, `dataset_wa.csv`) **tidak** disertakan di repositori. Kolom `Kategori_Pesan` **tidak** dipakai sebagai fitur model karena bocor terhadap label dan tidak tersedia saat inferensi (admin hanya menempel teks). |
+| **Model 1 — Stacked CRF (produksi)** | Dilatih **dari nol** oleh tim pada 279 baris `dev` ([`ae/fatiyya/6_model_crf.ipynb`](ae/fatiyya/6_model_crf.ipynb), [`ae/fatiyya/parser_crf.py`](ae/fatiyya/parser_crf.py)). Tidak memakai model pretrained. |
+| **Model 2 — IndoBERT Two-Stage (pembanding)** | *Fine-tuning* model pretrained [`indobenchmark/indobert-base-p1`](https://huggingface.co/indobenchmark/indobert-base-p1) (IndoNLU) sebagai *sequence classifier* + *token classifier* ([`ae/naufal/4b_indobert_official_split_colab.ipynb`](ae/naufal/4b_indobert_official_split_colab.ipynb)). Hanya untuk perbandingan, tidak di-deploy. |
+| **Library utama** | `sklearn-crfsuite` (CRF), `scikit-learn` (TF-IDF + LogisticRegression), `rapidfuzz` (pencocokan menu *fuzzy*), `pandas`/`numpy`/`scipy`, `fastapi` + `pydantic` v2 + `uvicorn` (serving), `pytest` (pengujian); `transformers`/`torch`/`seqeval` hanya untuk Model 2. Versi produksi dikunci di [`ae/production/requirements-prod.txt`](ae/production/requirements-prod.txt). |
+| **API proprietary** | Google Gemini API (`google-genai`) khusus untuk fitur generatif ringkasan harian, **bukan** untuk ekstraksi pesanan (lihat §8.8). |
+
+### 8.4 Penanganan *Class Imbalance*
+
+Data berlabel tidak seimbang: **283 pesanan (80,86%)** berbanding **67 non-pesanan (19,14%)**, dan hanya **17** di antaranya *hard negative* (pesan yang mirip pesanan tetapi bukan pesanan). Model naif yang selalu menjawab "pesanan" sudah mendapat akurasi ±81% tanpa belajar apa pun, sehingga akurasi tidak dipakai sebagai acuan. Penanganannya dilakukan di tiga tempat:
+
+1. **Split**: pembagian 80/20 **terstratifikasi 5 strata** (pesanan Mudah / Sedang / Sulit, basa-basi, *hard negative*) dan *group-aware* (teks identik selalu berada di bagian yang sama), `random_state=42`, sehingga proporsi kelas minoritas terjaga di `dev` (279 baris, 5-fold) maupun *locked test* (71 baris). Sumber tunggal: [`ae/fatiyya/data_ner/split.csv`](ae/fatiyya/data_ner/split.csv).
+2. **Model**: classifier Tahap 1 (pesanan / bukan) memakai `LogisticRegression(class_weight='balanced')`, sehingga kesalahan pada kelas non-pesanan diberi bobot lebih besar sebanding dengan kelangkaannya.
+3. **Metrik**: metrik utama adalah **`ITEM_F1`** (menu + porsi harus benar) dan `is_order` **F1**, bukan akurasi. Jumlah *hard negative* yang lolos dilaporkan terpisah (`2/14` di dev, `1/3` di test) agar kelemahan pada kelas tersulit tidak tertutup oleh skor rata-rata.
+
+### 8.5 Riwayat Eksperimen & Dampak Tuning (Model 1, 5-Fold CV Dev)
+
+Setiap perubahan diukur dengan evaluator dan split yang sama ([`ae/fatiyya/evaluasi.py`](ae/fatiyya/evaluasi.py), `ITEM_F1` *out-of-fold* pada 279 baris dev).
+
+| Tahap | `ITEM_F1` dev | Dampak / Keputusan |
+| :--- | :---: | :--- |
+| Baseline *rule-based* (regex tim DS) | `0.774` | Titik awal; semua *hard negative* lolos, presisi item rendah (`0.712`). |
+| CRF fitur dasar (kata ±2, bentuk, angka, kurung, kamus menu/catatan/logistik) | `0.935` | +0.161 dari baseline. |
+| + perbaikan angka harga (`10k`, `20 rb`) & arah QTY → menu | `0.941` | +0.006. |
+| + fitur posisi (`nomor_urut`, `nempel_huruf`, `awal_isi_baris`) & pemecahan span menu | `0.970` | +0.029; perbaikan terbesar setelah model dasar. |
+| Tahap 1 varian A: TF-IDF saja | `0.968` | **Ditolak**: pesanan terlewat naik 6 → 11. |
+| Tahap 1 varian B: TF-IDF + fitur keluaran CRF (*stacking* OOF) | `0.974 ± 0.012` | **Dipilih**: `is_order` F1 `0.982`, non-pesanan lolos 2/54. |
+| *Grid search* `c1 × c2` CRF (5 × 4 kombinasi) | `0.965`–`0.971` | Selisih antarkombinasi lebih kecil dari simpangan antar-fold (±0.012) → tetap default `c1 = c2 = 0.1` untuk menghindari *overfitting* pada dev. |
+| *Post-processing* hybrid `decode_hybrid()` (item dari CRF + lapisan kontrak produksi) | **`0.976 ± 0.011`** | **Konfigurasi produksi** (`stacked_crf_v1`). |
+
+**Perbandingan *post-processing*** (tag BIO sama, hanya decoder berbeda; [`ae/fatiyya/hasil_eksperimen/banding_postprocessing.csv`](ae/fatiyya/hasil_eksperimen/banding_postprocessing.csv)): decoder `ke_json` `0.974` vs `decode_predictions_to_order` `0.957`. Selisih ini sebagian besar berasal dari satu *bug* normalisasi menu (`ayam goreng serundeng` tergandakan); setelah *bug* diperbaiki di `src/preprocess.py`, selisihnya menyusut menjadi `0.974` vs `0.968`, dan keduanya digabung menjadi `decode_hybrid()`.
+
+> [!NOTE]
+> Fitur dan kamus CRF diperbaiki berdasarkan analisis error pada data dev, sehingga skor dev Model 1 cenderung **optimistis**. Hal ini konsisten dengan hasil *locked test* yang dibuka sekali di akhir (§8.1B), di mana IndoBERT menggeneralisasi lebih baik (`0.953` vs `0.911`). Stacked CRF tetap dipilih untuk produksi karena alasan ukuran, latensi, dan kebutuhan CPU (§8.1).
+
+### 8.6 Deployment (Docker CPU-only)
+
+Model produksi di-*serve* sebagai container Docker ringan tanpa `torch`/`transformers` ([`ae/production/Dockerfile`](ae/production/Dockerfile), dependensi di [`requirements-prod.txt`](ae/production/requirements-prod.txt)). Ukuran image ±769 MB di disk (±174 MB terkompresi); artefak model hanya ±296 KB.
+
+```bash
+cd ae/production
+docker build -t kantin-ai:dev .
+docker run --rm -p 8000:8000 --env-file .env kantin-ai:dev
+# Swagger: http://localhost:8000/docs · Health: http://localhost:8000/health
+```
+
+- **Variabel lingkungan**: salin [`ae/production/.env.example`](ae/production/.env.example) menjadi `.env` (`GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_TIMEOUT_SECONDS`). Tanpa `GEMINI_API_KEY`, parser tetap berjalan dan fitur ringkasan memakai *fallback*.
+- **Keamanan rahasia**: `.env` dikecualikan oleh `.gitignore` dan [`.dockerignore`](ae/production/.dockerignore), sehingga API key tidak masuk ke Git maupun ke image.
+- **Integrasi**: service `ai` didefinisikan di [`fs/backend/docker-compose.yml`](fs/backend/docker-compose.yml) dan dipanggil backend Express melalui `AI_SERVICE_URL` (`POST /api/v1/parse-order`).
+- **Catatan hosting**: Hugging Face Spaces tidak dipakai karena Docker Space pada CPU gratis kini memerlukan langganan PRO.
+
+### 8.7 Keterbatasan
+
+1. **Test set kecil**: *locked test* hanya 71 baris dengan 3 *hard negative*, sehingga satu kesalahan menggeser skor cukup besar; hasil test perlu dibaca bersama hasil 5-fold dev.
+2. **Konteks lintas *bubble***: model membaca satu pesan (*single-turn*). Pesan yang merujuk pesan sebelumnya (mis. anafora tanpa nama menu, pesan staf tanpa tag nama) tidak dapat diselesaikan sepenuhnya dan ditandai `needs_review = true` untuk dicek admin (*human-in-the-loop*).
+3. **Nama pemesan tanpa format tebal WhatsApp**: nama yang ditulis tanpa `*Nama*` (mis. `Bu Rina` di baris pertama) dapat terlewat; sistem kemudian memakai nama akun pengirim, dan admin dapat mengoreksinya saat validasi.
+4. **Skor dev Model 1 optimistis** karena perbaikan fitur berbasis error dev (lihat catatan §8.5).
+5. **Cakupan data**: 350 pesan berlabel dari satu UMKM dengan gaya penulisan khas; penerapan ke UMKM lain memerlukan pelabelan tambahan dari data asli.
+
 ---
 
 *Dokumentasi ini disusun berdasarkan verifikasi langsung terhadap seluruh berkas pipeline dan dataset pada direktori proyek Capstone Kantin Baiiq MBR.*
