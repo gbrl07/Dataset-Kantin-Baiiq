@@ -1,0 +1,16 @@
+# Rahasia — jangan pernah masuk ke image
+.env
+.env.*
+!.env.example
+
+# Tidak dibutuhkan saat serving
+data/
+tests/
+scripts/
+.pytest_cache/
+__pycache__/
+**/__pycache__/
+*.pyc
+
+# Artefak model selain yang di-deploy
+artifacts/order_parser_v1/
