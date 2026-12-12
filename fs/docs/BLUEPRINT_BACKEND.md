@@ -158,9 +158,10 @@ Dataset-Kantin-Baiiq/
 │   │   ├── Dockerfile
 │   │   ├── .dockerignore
 │   │   ├── .env.example
-│   │   ├── package.json
+│   │   ├── package.json                ← scripts: start, dev, migrate, migrate:down
 │   │   ├── migrations/
-│   │   │   └── 001_init.sql           ← salinan apa adanya dari fs/docs/init.sql
+│   │   │   ├── 001_init.sql           ← salinan apa adanya dari fs/docs/init.sql (jangan diedit)
+│   │   │   └── 002_ai_parse_logs.sql  ← riwayat panggilan AI (Up/Down Migration)
 │   │   └── src/
 │   │       ├── index.js                ← entry point (app.listen + seed)
 │   │       ├── app.js                  ← express setup, mount /api/v1 + alias /api
@@ -198,7 +199,8 @@ Dataset-Kantin-Baiiq/
 │   │       │   ├── user.repository.js  ← findByUsername (case-insensitive), findById, create, count
 │   │       │   ├── menu.repository.js
 │   │       │   ├── order.repository.js
-│   │       │   └── operational.repository.js
+│   │       │   ├── operational.repository.js
+│   │       │   └── ai-log.repository.js ← create() riwayat parse AI
 │   │       └── utils/
 │   │           ├── response.js         ← success() / error()
 │   │           ├── errors.js           ← class AppError(status, code, message, details)
@@ -246,6 +248,7 @@ Dataset-Kantin-Baiiq/
 | `order.repository` | `getSummaryByTanggal(tanggal, client)` | GET /dashboard/summary |
 | `operational.repository` | `findByTanggal(tanggal, client)` | GET /menus (`status_operasional` + `catatan_harian`) |
 | `operational.repository` | `upsert(tanggal, payload, client)` | PUT /operational |
+| `ai-log.repository` | `create(log, client)` | POST /orders/parse (riwayat AI; gagal simpan tidak menggagalkan request) |
 
 > **Tidak ada `GET /menus/:id`** dan tidak ada `menu.repository.findById`. List per tanggal sudah cukup untuk FE. Kalau suatu saat dibutuhkan → tambah ke ERD dulu.
 >
@@ -550,6 +553,8 @@ service:
   order = orderRepo.findByIdForUpdate(id, client)
     null                    → throw 404 NOT_FOUND
     status='cancelled'      → throw 400 VALIDATION_ERROR ("Pesanan sudah dibatalkan")
+    status_dapur='selesai'  → throw 400 VALIDATION_ERROR ("Pesanan sudah selesai dimasak,
+                              tidak bisa dibatalkan") — cek SEBELUM restore kuota
     status='needs_review'   → orderRepo.update(id, { status:'cancelled', cancelled_at: NOW() })
                               COMMIT → { id, status:'cancelled', quota_restored:false }
     status='confirmed'      → items = orderRepo.findItemsByOrderId(id, client)
@@ -639,9 +644,11 @@ service:
   kalau menus.length === 0 → throw 400 VALIDATION_ERROR
     ("Belum ada menu untuk tanggal X. Input menu dulu via POST /api/v1/menus
      sebelum parse.")
-  ai = await aiService.parse({ raw_text_wa: body.raw_text_wa,
-                               pengirim_akun: blankToNull(body.pengirim_akun),
-                               daily_menus: menus.map(m => m.nama_menu) })
+  input = { raw_text_wa: body.raw_text_wa, pengirim_akun: blankToNull(body.pengirim_akun) }
+  try   { ai = await aiService.parse({ ...input, daily_menus: menus.map(m => m.nama_menu) }) }
+  catch (err) { await logParse({ user_id, tanggal, ...input, status: 'failed', error_message: err.message })
+                throw err }
+  await logParse({ user_id, tanggal, ...input, status: 'success', response: ai })  // sebelum enrichment
   // enrichment daily_menu_id: CASE-INSENSITIVE + trim, nama diganti kanonik DB
   byName = Map(menus.map(m => [m.nama_menu.trim().toLowerCase(), m]))
   ai.items = ai.items.map(i => {
@@ -684,6 +691,8 @@ parse({ raw_text_wa, pengirim_akun, daily_menus }):
 Kontrak AE diverifikasi langsung di `ae/production/api/main.py` + `src/schema.py` (field `pesan`/`pengirim`/`daily_active_menu`, response 7 field). `tanggal`, `waktu`, `context_messages` ada di AE tapi **belum dipakai** backend.
 
 `POST /api/v1/orders/parse` **tidak** menyentuh `daily_menus` (read-only — `sisa_kuota` belum berubah).
+
+**Riwayat AI (`ai_parse_logs`):** `logParse` = `aiLogRepo.create(...)` dibungkus `try/catch` — gagal menyimpan hanya `console.error`, parse tetap lanjut. `user_id` = `req.user.id` (controller meneruskannya ke service). `response` = hasil adapter yang sudah dinormalisasi, **sebelum** `daily_menu_id` dicocokkan. Pre-check menu kosong (400) tidak memanggil AI → tidak dicatat. Ini log pemakaian AI, bukan audit aksi pengguna.
 
 Catatan: `created_by_user_id` diisi dari `req.user.id` (JWT), **bukan** dari body request. Ini satu-satunya audit trail di MVP; aksi lain (ubah menu, cancel) belum di-audit.
 
@@ -934,7 +943,8 @@ docker compose exec db psql -U postgres -d kantin_baiiq
 |---|---|
 | `password authentication failed` | Volume lama punya password beda → `docker compose down -v` |
 | Backend crash start sebelum DB siap | `depends_on: condition: service_healthy` |
-| Migration baru nggak jalan | Jalankan manual: `docker compose exec -T db psql -U postgres -d kantin_baiiq < migrations/002_xxx.sql` |
+| Migrasi baru belum diterapkan | `docker compose run --rm backend npm run migrate` (backend juga menjalankannya otomatis saat start) |
+| Backend langsung exit saat start di DB lama (error `already exists`) | DB dibuat sebelum ada node-pg-migrate. Tandai 001 sudah jalan: `docker compose run --rm backend npm run migrate -- 1 --fake`, lalu `... npm run migrate`, lalu `docker compose up -d` |
 | Ubah `package.json` nggak kebaca | `docker compose up -d --build backend` |
 | Port 5432 bentrok | Ubah ke `"5433:5432"` |
 | Healthcheck backend gagal | Pakai alias `GET /health` (bukan `/api/v1/health`) di `docker-compose.yml` |
@@ -944,7 +954,8 @@ docker compose exec db psql -U postgres -d kantin_baiiq
 - **Semua development WAJIB lewat Docker.**
 - Volume `./src` untuk hot-reload (nodemon).
 - `node_modules` **jangan** di-mount.
-- `001_init.sql` hanya dieksekusi Postgres **sekali, saat volume data masih kosong**. Ubah skema di dev → `docker compose down -v` (data hilang) atau jalankan migration baru manual.
+- Skema dikelola **node-pg-migrate**: file SQL berurutan di `migrations/`, tercatat di tabel `pgmigrations`. Backend menjalankan `npm run migrate` otomatis sebelum start (compose dev dan `Dockerfile`). Rollback satu langkah: `npm run migrate:down`.
+- `001_init.sql` = salinan `fs/docs/init.sql` (jangan diedit, tanpa rollback). Ubah skema → buat file baru (`003_nama.sql`) dengan blok `-- Up Migration` dan `-- Down Migration`; jangan edit file yang sudah pernah dijalankan. Tidak perlu `docker compose down -v`.
 
 ### 8.4 Referensi `docker-compose.yml`
 
@@ -960,7 +971,6 @@ services:
     ports: ["5432:5432"]
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./migrations/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
@@ -989,7 +999,8 @@ services:
       ai: { condition: service_healthy }
     volumes:
       - ./src:/app/src
-    command: npx nodemon src/index.js
+      - ./migrations:/app/migrations
+    command: sh -c "npm run migrate && npx nodemon src/index.js"
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:3000/health || exit 1"]
       interval: 10s
@@ -1000,7 +1011,7 @@ volumes:
   pgdata:
 ```
 `docker compose up -d --build` dijalankan **dari `fs/backend/`**. `ai` di-build dari `ae/production` apa adanya — backend **tidak boleh** gagal start hanya karena model AI belum tersedia.
-`backend/Dockerfile`: base `node:20-alpine`, `WORKDIR /app`, `COPY package*.json`, `RUN npm ci`, `COPY . .`. Dependencies: `express`, `pg`, `jsonwebtoken`, `bcrypt`, `joi`, `axios`, `cors`, `morgan`; dev: `nodemon`.
+`backend/Dockerfile`: base `node:20-alpine`, `WORKDIR /app`, `COPY package*.json`, `RUN npm ci`, `COPY . .`, `CMD ["sh", "-c", "npm run migrate && node src/index.js"]`. Dependencies: `express`, `pg`, `jsonwebtoken`, `bcrypt`, `joi`, `axios`, `cors`, `morgan`, `node-pg-migrate`; dev: `nodemon`.
 
 ---
 
@@ -1100,7 +1111,7 @@ Register **tidak wajib**: halaman Daftar FE memanggil `POST /api/v1/auth/registe
 |---|---|---|
 | Nginx / reverse proxy | ❌ Belum | Render/VPS handle |
 | Frontend container | ❌ Belum | Tim FE urus |
-| Migration tool (`node-pg-migrate`) | ❌ Belum | Initdb cukup untuk MVP |
+| Migration tool (`node-pg-migrate`) | ✅ Ada | `npm run migrate` / `migrate:down`; jalan otomatis saat start (§8.3) |
 | CI/CD (GitHub Actions) | ❌ Belum | Manual deploy cukup |
 | Rate limiting | ❌ Belum | Internal admin, low traffic |
 | Refresh token | ❌ Belum | JWT 7d cukup |
@@ -1108,6 +1119,7 @@ Register **tidak wajib**: halaman Daftar FE memanggil `POST /api/v1/auth/registe
 | Manajemen user (CRUD) | ⚠️ Manual SQL / register | 2–6 user internal, belum perlu UI. Role `admin`/`owner` diatur manual |
 | RBAC penuh | ⚠️ Minimal | 2 role (admin, owner). Owner-only: hapus menu, ubah `kuota_awal`, **cancel pesanan (semua status)**. |
 | Dashboard analitik/tren (Streamlit) | ⚠️ Opsional, terpisah | Tim DS konsumsi PostgreSQL **read-only** langsung; bukan lewat API. Tidak dihitung dalam MVP backend. |
+| Riwayat Gen AI | ✅ Ada | Tabel `ai_parse_logs` (migrasi 002): input, hasil AI, status sukses/gagal, user. Belum ada endpoint untuk membacanya — query lewat SQL |
 | Audit trail penuh | ⚠️ Minimal | Hanya `orders.created_by_user_id` (confirm order). Ubah/hapus menu, cancel, ubah status operasional **belum** di-audit. Kalau butuh, tambah tabel `audit_log` di iterasi berikutnya. |
 | Unit test | ⚠️ Opsional | Prioritas manual Postman |
 | Swagger / OpenAPI | ⚠️ Opsional | Kontrak ERD sudah acuan |

@@ -115,6 +115,19 @@ Table order_items {
   Note: 'Tidak ada unique (order_id, daily_menu_id). Satu order boleh punya beberapa baris menu sama dengan catatan_item berbeda.'
 }
 
+Table ai_parse_logs {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [ref: > users.id]
+  tanggal date [not null]
+  pengirim_akun varchar(100)
+  raw_text_wa text [not null]
+  status varchar(10) [not null, note: "success | failed"]
+  response jsonb
+  error_message text
+  created_at timestamptz [not null, default: `now()`]
+  indexes { created_at }
+}
+
 Ref: order_items.order_id > orders.id [delete: cascade]
 Ref: order_items.daily_menu_id > daily_menus.id [delete: set null]
 Ref: orders.created_by_user_id > users.id [delete: set null]

@@ -5,6 +5,7 @@ const { blankToNull } = require('../utils/text');
 const { todayWIB } = require('../utils/date');
 const { AppError } = require('../utils/errors');
 const ai = require('./ai.service');
+const aiLogs = require('../repositories/ai-log.repository');
 
 const invalid = (msg) => new AppError(400, 'VALIDATION_ERROR', msg);
 const notFound = (msg = 'Pesanan tidak ditemukan') => new AppError(404, 'NOT_FOUND', msg);
@@ -146,16 +147,30 @@ const markKitchenDone = async (id) => {
   throw invalid('Pesanan ini sudah selesai atau belum dikonfirmasi.');
 };
 
-const parse = async ({ tanggal, raw_text_wa, pengirim_akun }) => {
+// gagal nulis log ga boleh bikin parse ikut gagal
+const logParse = async (entry) => {
+  try {
+    await aiLogs.create(entry);
+  } catch (err) {
+    console.error('[ai-log] gagal menyimpan riwayat:', err.message);
+  }
+};
+
+const parse = async ({ tanggal, raw_text_wa, pengirim_akun }, userId) => {
   const daily = await menus.findAllByTanggal(tanggal);
   if (!daily.length)
     throw invalid(`Belum ada menu untuk tanggal ${tanggal}. Input menu dulu via POST /api/v1/menus sebelum parse.`);
 
-  const result = await ai.parse({
-    raw_text_wa,
-    pengirim_akun: blankToNull(pengirim_akun),
-    daily_menus: daily.map((m) => m.nama_menu),
-  });
+  const input = { raw_text_wa, pengirim_akun: blankToNull(pengirim_akun) };
+  const entry = { user_id: userId, tanggal, ...input };
+  let result;
+  try {
+    result = await ai.parse({ ...input, daily_menus: daily.map((m) => m.nama_menu) });
+  } catch (err) {
+    await logParse({ ...entry, status: 'failed', error_message: err.message });
+    throw err;
+  }
+  await logParse({ ...entry, status: 'success', response: result });
 
   const byName = new Map(daily.map((m) => [m.nama_menu.trim().toLowerCase(), m]));
   result.items = result.items.map((i) => {
