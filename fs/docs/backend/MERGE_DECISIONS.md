@@ -12,7 +12,7 @@
 |---|---|---|
 | `MERGE_DECISIONS.md` (ini) | `fs/docs/backend/` | keputusan, delta kontrak, delta skema, adapter AI, matriks FE, checklist |
 | `BLUEPRINT_BACKEND.md` | `fs/docs/` | cara implementasi backend: layout, middleware, transaction, repo method, env, Docker, §13 Joi |
-| `ai.service.js` | `fs/backend/src/services/` | referensi adapter AI (sudah diletakkan; butuh `utils/errors.js` saat scaffold) |
+| `ai.service.js` | `fs/backend/src/services/` | adapter AI (dipakai `order.service.js`) |
 | `FE_OPTIONAL_PATCHES.md` | `fs/docs/backend/` | patch FE opsional (tidak wajib) |
 
 ---
@@ -29,9 +29,11 @@
 | 6 | Lampiran memanggil AI `POST /parse` + field lama | adapter wajib ke **`POST /api/v1/parse-order`** + `pesan/pengirim/daily_active_menu`. Response sudah sama. |
 | 7 | FE tidak mengimplementasikan aturan pre-set `needs_review` | backend menormalkan hasil parse (item tanpa `daily_menu_id` → `needs_review: true`). |
 | 8 | FE bisa kirim `alasan_review: null` saat `needs_review` | server mengisi default `"Dicek manual oleh admin"`. |
-| 9 | `fs/docs/*` sudah disinkronkan dari lampiran + revisi ini (`users`, `status_dapur`, tanpa `menu_alias`) | pakai `fs/docs/init.sql` sebagai skema final. Belum ada DB/migration — DB belum dibuat. |
+| 9 | `fs/docs/*` sudah disinkronkan dari lampiran + revisi ini (`users`, `status_dapur`, tanpa `menu_alias`) | pakai `fs/docs/init.sql` sebagai skema final. Migrasi lewat node-pg-migrate: `001_init.sql` = `init.sql`, `002_ai_parse_logs.sql` menambah tabel riwayat AI. |
+| 10 | Hasil Gen AI perlu disimpan | tabel `ai_parse_logs`, ditulis tiap `POST /orders/parse` (sukses & gagal); gagal menulis log tidak menggagalkan parse. |
+| 11 | Order yang sudah dimasak tidak boleh dibatalkan | `POST /orders/:id/cancel` → `400` kalau `status_dapur = selesai`; kuota tidak kembali. |
 
-Hasil akhir: **0 perubahan wajib di FE**, **0 perubahan di AE**, dan backend hanya menambah 4 area di atas lampiran (path alias, auth, bulk, status dapur) + 2 normalisasi perilaku.
+Hasil akhir: **0 perubahan wajib di FE**, **0 perubahan di AE**, dan backend hanya menambah 4 area di atas lampiran (path alias, auth, bulk, status dapur) + 2 normalisasi perilaku. Setelah itu ditambah riwayat AI (`ai_parse_logs`) dan blokir cancel untuk pesanan yang sudah dimasak.
 
 ---
 
@@ -60,7 +62,7 @@ Yang diambil dari Jelita **hanya 3 fitur** yang benar-benar dipanggil FE: regist
 | `src/statusDapur.js` | ⚠️ logika saja | cocok setelah kolom `status_dapur` ada; pindahkan ke repository/service |
 | `src/auth.js` | ❌ | skema users beda, JWT `{sub}`, tanpa `role`, bcryptjs; pakai §3.2 |
 | `src/http.js` | ❌ | blueprint sudah punya `utils/response.js` + `AppError` + `errorHandler` |
-| `migrations/002_tambahan_fe.sql` | ❌ | lihat warning di atas |
+| `migrations/002_tambahan_fe.sql` | ❌ | lihat warning di atas. Jangan tertukar dengan `fs/backend/migrations/002_ai_parse_logs.sql` (migrasi resmi, isinya beda) |
 | `test/api.test.js` | ⚠️ referensi | memakai PGlite; bisa jadi contoh, bukan test resmi |
 
 ---
@@ -330,9 +332,9 @@ Skema final ada di [`fs/docs/init.sql`](../init.sql) dan [`fs/docs/schema.dbml`]
 2. `orders.status_dapur VARCHAR(10) NOT NULL DEFAULT 'diproses'` + `CHECK (status_dapur IN ('diproses','selesai'))`.
 3. `uq_daily_menu_per_date` = unique `(tanggal, lower(nama_menu))` — nama menu **case-insensitive**.
 
-Tidak ada tabel/kolom lain. `created_by_user_id`, `alasan_review`, `cancelled_at`, `harga_satuan`, dan `status` tetap seperti lampiran.
+Tidak ada tabel/kolom lain di `init.sql`. Satu tabel tambahan lewat migrasi `002_ai_parse_logs.sql`: `ai_parse_logs` (riwayat panggilan AI, lihat kontrak §3). `created_by_user_id`, `alasan_review`, `cancelled_at`, `harga_satuan`, dan `status` tetap seperti lampiran.
 
-> **Belum ada migration / DB.** Database belum dibuat. Saat scaffold, salin `fs/docs/init.sql` → `fs/backend/migrations/001_init.sql` (ini file pertama), lalu biarkan Postgres membuat tabel dari file itu lewat Docker initdb. Migration berikutnya baru dibuat kalau skema berubah **setelah** DB jalan.
+> **Migrasi.** Skema dibuat lewat node-pg-migrate (`npm run migrate`, otomatis saat backend start). `fs/backend/migrations/001_init.sql` = salinan apa adanya `fs/docs/init.sql`; `002_ai_parse_logs.sql` menambah tabel riwayat AI. Perubahan skema berikutnya = file migrasi baru (lihat `BLUEPRINT_BACKEND.md` §8.3).
 
 ---
 
@@ -449,7 +451,7 @@ Lihat [`FE_OPTIONAL_PATCHES.md`](FE_OPTIONAL_PATCHES.md). Semua opsional; tidak 
 
 **Setup**
 
-1. Buat DB dari `fs/docs/init.sql` (final) — saat scaffold, salin ke `fs/backend/migrations/001_init.sql`. Belum ada migration lain karena DB belum dibuat.
+1. `docker compose up -d --build` — backend menjalankan migrasi otomatis (`001_init.sql` = `fs/docs/init.sql`, lalu `002_ai_parse_logs.sql`). DB lama dari sebelum ada node-pg-migrate: jalankan dulu `docker compose run --rm backend npm run migrate -- 1 --fake`.
 2. `.env`: `JWT_SECRET`, `AI_SERVICE_URL=http://ai:8000`, `CORS_ORIGIN=http://localhost:5173`, `INVITE_CODE=BAIIQ2026`, `SEED_ADMIN_USERNAME=admin@kantin.test`, `SEED_ADMIN_PASSWORD=admin123`, `SEED_ADMIN_ROLE=owner`.
 3. Seed user; jalankan AE (`uvicorn api.main:app --port 8000`) dan backend.
 
@@ -525,6 +527,8 @@ Kalau salah satu di atas dibutuhkan, update lampiran dulu — bukan ditambahkan 
 - `schema.dbml`: `users.username varchar(150)` + index `lower(username)` (tanpa `UNIQUE` kolom), `orders.status_dapur` + check, `uq_daily_menu_per_date` = `(tanggal, lower(nama_menu))`.
 - `init.sql`: `username VARCHAR(150)` + `uq_users_username_lower`, `orders.status_dapur` + `chk_status_dapur`, `uq_daily_menu_per_date` case-insensitive, komentar kolom.
 - `BLUEPRINT_BACKEND.md`: **disalin ke repo (`fs/docs/`) dan diselaraskan** dengan kontrak final — layout repo (`fs/backend`, `ae/production`), alias `/api`, login `username|email`, register invite, `POST /menus/bulk`, `PATCH /orders/:id/status-dapur`, adapter AI `/api/v1/parse-order` + normalisasi parse, seed `admin@kantin.test`, `INVITE_CODE`, `catatan_harian` di `GET /menus`, §12 & §13 diperbarui. **Versi di `CAPSTONE 1/docs/` tidak berlaku lagi.**
+- Revisi berikutnya (`ERD_AND_API_CONTRACT.md`, `BLUEPRINT_BACKEND.md`): tabel `ai_parse_logs` + riwayat parse AI, blokir cancel untuk `status_dapur = selesai`, dan migrasi lewat node-pg-migrate (`001`, `002`).
+- **Belum disinkronkan:** `schema.dbml` masih belum memuat tabel `ai_parse_logs` — tambahkan supaya ERD yang di-generate dari DBML ikut berubah.
 
 **Perlu diketahui**
 

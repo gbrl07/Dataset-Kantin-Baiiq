@@ -1,6 +1,6 @@
 # Patch FE Opsional
 
-Semua di bawah **tidak wajib** untuk alur utama. Kontrak backend dirancang kompatibel dengan FE apa adanya (backend belum dibangun — lihat [`fs/backend/README.md`](../../backend/README.md); matriks kompatibilitas per pemanggilan ada di [`MERGE_DECISIONS.md`](MERGE_DECISIONS.md) §6). Patch ini hanya memperbaiki UX/konsistensi.
+Semua di bawah **tidak wajib** untuk alur utama. Kontrak backend dirancang kompatibel dengan FE apa adanya (backend sudah dibangun — lihat [`fs/backend/README.md`](../../backend/README.md); matriks kompatibilitas per pemanggilan ada di [`MERGE_DECISIONS.md`](MERGE_DECISIONS.md) §6). Patch ini hanya memperbaiki UX/konsistensi.
 
 Semua path file di bawah relatif terhadap [`fs/jelita/frontend/`](../../jelita/frontend/).
 
@@ -110,3 +110,15 @@ Backend sudah menerima key `email` maupun `username`, jadi tidak ada perubahan l
 ## 7. Komentar usang
 
 `src/lib/orderItems.js` masih menyebut `uq_order_item_per_menu` (constraint skema lama sudah dihapus). Fungsinya (merge duplikat) tetap aman dan tidak perlu diubah — cukup perbarui komentarnya kalau mau rapi.
+
+---
+
+## 8. Sembunyikan tombol "Batalkan" untuk pesanan yang sudah selesai dimasak
+
+Backend menolak `POST /orders/:id/cancel` dengan `400` ("Pesanan sudah selesai dimasak, tidak bisa dibatalkan") kalau `status_dapur === 'selesai'`. Supaya pengguna tidak melihat error, tombol Batalkan di halaman Detail pesanan cukup ditampilkan dengan kondisi (sesuaikan dengan kode tombolnya):
+
+```js
+const bisaDibatalkan = order.status !== 'cancelled' && order.status_dapur !== 'selesai';
+```
+
+Backend tetap memvalidasi hal yang sama, jadi patch ini hanya mempercepat umpan balik.

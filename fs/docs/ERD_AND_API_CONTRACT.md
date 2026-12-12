@@ -46,6 +46,7 @@ erDiagram
     }
 
     USERS ||--o{ ORDERS : "membuat"
+    USERS |o--o{ AI_PARSE_LOGS : "memicu"
     DAILY_OPERATIONAL ||..o{ DAILY_MENUS : "mengatur_hari (LOGIS, tanpa FK)"
     DAILY_MENUS ||--o{ ORDER_ITEMS : "direferensikan_oleh"
     ORDERS ||--|{ ORDER_ITEMS : "memiliki"
@@ -95,6 +96,18 @@ erDiagram
         text catatan_item
         int harga_satuan
     }
+
+    AI_PARSE_LOGS {
+        uuid id PK
+        uuid user_id FK
+        date tanggal
+        varchar pengirim_akun
+        text raw_text_wa
+        varchar status
+        jsonb response
+        text error_message
+        timestamp created_at
+    }
 ```
 
 > **Relasi `daily_operational` → `daily_menus` digambar putus-putus karena hanya LOGIS**, bukan FK: `daily_menus.tanggal` = `daily_operational.tanggal`, dan tidak ada baris `daily_operational` untuk tanggal X berarti `BUKA_REGULER`. Jangan menambahkan FK-nya saat scaffold.
@@ -106,12 +119,13 @@ Catatan singkat soal tabel:
 - **`orders`**: `pengirim_akun` = akun pengirim WA (mis. `Pelanggan_5`), `nama_pemesan_aktual` = nama asli (mis. `Bu Lita`, `Melina`). **Status adalah satu-satunya sumber kebenaran**: `needs_review`, `confirmed`, `cancelled` — tidak ada kolom boolean `needs_review` terpisah. `status_dapur` (`diproses`/`selesai`) hanya progres dapur, bukan status pesanan.
 - **`orders.created_by_user_id`**: user (admin/owner) yang **pertama kali menyimpan** order (lewat `POST /orders/confirm`, baik `confirmed` maupun `needs_review`). Immutable — `PUT /orders/:id/confirm` tidak menimpanya. **Nullable** untuk data lama/seed/test manual. Diisi backend dari JWT (`req.user.id`), **bukan** dari body request. Tidak diekspos di response API — internal audit only.
 - **`order_items`**: `daily_menu_id` **nullable hanya untuk baris berstatus `needs_review`**. Saat pesanan dikonfirmasi, setiap item **wajib** punya `daily_menu_id` valid (lihat §5 edge case). `nama_menu` & `harga_satuan` adalah **snapshot yang diisi server** dari `daily_menus` (lihat §5 #19) — client tidak menentukan harga.
+- **`ai_parse_logs`**: riwayat setiap panggilan layanan Gen AI dari `POST /orders/parse` (sukses maupun gagal). `status` = `success` | `failed`. `response` (JSONB) = hasil AI yang sudah dinormalisasi adapter, **sebelum** `daily_menu_id` dicocokkan; `NULL` kalau gagal. `error_message` terisi kalau gagal. `user_id` dari JWT, `ON DELETE SET NULL`. Tabel ini **bukan bagian `init.sql`** — ditambahkan lewat migrasi `002_ai_parse_logs.sql`. Hanya ditulis, belum ada endpoint untuk membacanya (query lewat SQL).
 
 ---
 
 ## 3. SQL PostgreSQL (versi logis)
 
-> Blok ini = versi logis skema. **Sumber eksekusi final = `init.sql`**, yang juga memuat `CREATE EXTENSION pgcrypto`, function `set_updated_at()`, trigger `updated_at` untuk `users`/`daily_operational`/`daily_menus`, dan `COMMENT ON` untuk dokumentasi inline. Jangan duplicate trigger/extension di sini. Nama constraint di `init.sql` (`uq_daily_menu_per_date`, `uq_users_username_lower`, `chk_*`, `orders_created_by_user_id_fkey` — nama default Postgres untuk FK) dipakai `errorHandler` untuk mapping error; jangan di-rename tanpa update [`BLUEPRINT_BACKEND.md`](BLUEPRINT_BACKEND.md) §5.4.
+> Blok ini = versi logis skema. **Sumber eksekusi final = `init.sql`**, yang juga memuat `CREATE EXTENSION pgcrypto`, function `set_updated_at()`, trigger `updated_at` untuk `users`/`daily_operational`/`daily_menus`, dan `COMMENT ON` untuk dokumentasi inline. Jangan duplicate trigger/extension di sini. Nama constraint di `init.sql` (`uq_daily_menu_per_date`, `uq_users_username_lower`, `chk_*`, `orders_created_by_user_id_fkey` — nama default Postgres untuk FK) dipakai `errorHandler` untuk mapping error; jangan di-rename tanpa update [`BLUEPRINT_BACKEND.md`](BLUEPRINT_BACKEND.md) §5.4. Tabel `ai_parse_logs` (no. 5 di bawah) **tidak ada di `init.sql`**; ia dibuat oleh migrasi `fs/backend/migrations/002_ai_parse_logs.sql`.
 
 ```sql
 -- 0. Akun Admin/Owner (seed via env; register invite opsional)
@@ -192,6 +206,21 @@ CREATE TABLE order_items (
 
 CREATE INDEX idx_order_items_order_id ON order_items (order_id);
 CREATE INDEX idx_order_items_menu_id ON order_items (daily_menu_id);
+
+-- 5. Riwayat Panggilan Gen AI (migrasi 002 — BUKAN bagian init.sql)
+CREATE TABLE ai_parse_logs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+    tanggal DATE NOT NULL,
+    pengirim_akun VARCHAR(100),
+    raw_text_wa TEXT NOT NULL,
+    status VARCHAR(10) NOT NULL CHECK (status IN ('success','failed')),
+    response JSONB,
+    error_message TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_ai_parse_logs_created_at ON ai_parse_logs (created_at);
 ```
 
 > **Catatan constraint aplikasi (bukan DB):**
@@ -600,6 +629,8 @@ Backend terima teks WA mentah, ambil daftar menu hari itu, kirim ke AI Python, l
 
 **Validasi Joi:** `tanggal` wajib (`YYYY-MM-DD`); `raw_text_wa` wajib string non-kosong maks 20000 char; `pengirim_akun` opsional string maks 100 / `null`.
 
+**Riwayat AI:** setiap panggilan ke layanan AI dicatat di `ai_parse_logs` — `success` (dengan hasil AI) atau `failed` (dengan pesan error, termasuk saat respons `502 AI_SERVICE_ERROR`). Pre-check menu kosong (`400`) tidak memanggil AI, jadi tidak dicatat. Kalau penyimpanan log gagal, parse tetap berjalan dan response ke FE tidak berubah.
+
 **Pre-check:** kalau `daily_menus` untuk `tanggal` kosong → `400 VALIDATION_ERROR`:
 ```json
 {
@@ -750,7 +781,7 @@ Aturan porsi untuk AI: `items[].jumlah_porsi` wajib integer `>= 1`. Untuk nomina
 - Menu beda tanggal dengan `tanggal_pesan` → `400 VALIDATION_ERROR`.
 - `sisa_kuota < sum per menu` → `409 INSUFFICIENT_QUOTA` (`details`: `{ "nama_menu", "sisa_kuota", "diminta" }`).
 
-> **Tidak ada idempotency key di MVP.** Klik ganda "Konfirmasi" akan membuat 2 order (dan memotong kuota 2×). **FE wajib** men-disable tombol saat request berjalan. Kalau terlanjur dobel → owner cancel salah satunya (kuota otomatis kembali). Lihat [`BLUEPRINT_BACKEND.md`](BLUEPRINT_BACKEND.md) §12.
+> **Tidak ada idempotency key di MVP.** Klik ganda "Konfirmasi" akan membuat 2 order (dan memotong kuota 2×). **FE wajib** men-disable tombol saat request berjalan. Kalau terlanjur dobel → owner cancel salah satunya (kuota otomatis kembali; hanya selama belum ditandai selesai dimasak). Lihat [`BLUEPRINT_BACKEND.md`](BLUEPRINT_BACKEND.md) §12.
 
 ---
 
@@ -794,6 +825,7 @@ Tandai pesanan selesai diproses dapur. Dipakai halaman Detail & Rekap FE. Admin 
 - Order ada tapi bukan `confirmed` / sudah `selesai` → `400 VALIDATION_ERROR` ("Pesanan ini sudah selesai atau belum dikonfirmasi.").
 - Sukses → `200 OK` `{ "id": "...", "status": "confirmed", "status_dapur": "selesai" }`.
 - Tidak ada transisi balik ke `diproses`; tidak mengubah `status` pesanan/kuota.
+- Setelah `selesai`, pesanan **tidak bisa dibatalkan** (`POST /orders/:id/cancel` → `400`), karena porsinya sudah dimasak.
 
 ---
 
@@ -833,6 +865,7 @@ Alasan owner-only untuk semua status: cancel `confirmed` mengembalikan kuota (bi
 
 **Aturan:**
 - Kalau `orders.status` sudah `cancelled` → `400 VALIDATION_ERROR` ("Pesanan sudah dibatalkan").
+- Kalau `orders.status_dapur = selesai` (sudah selesai dimasak) → `400 VALIDATION_ERROR` ("Pesanan sudah selesai dimasak, tidak bisa dibatalkan"). Status dan kuota tidak berubah.
 - Kalau `orders.status = needs_review` → langsung `cancelled`, tidak restore kuota (belum pernah dipotong), set `cancelled_at = NOW()`. Response: `quota_restored: false`.
 - Kalau `orders.status = confirmed` → restore kuota per menu (agregasi sum per `daily_menu_id` kalau ada duplikat), set `cancelled_at = NOW()`. Response: `quota_restored: true`.
 - `alasan_review` & `order_items` **tidak dihapus** saat cancel (jejak audit).
@@ -901,9 +934,9 @@ Rekap untuk dapur. `tanggal` opsional (default **hari ini WIB**). Admin & owner 
 6. **Parse tidak memotong kuota** → hanya `confirm` yang memotong, di dalam transaction.
 7. **User & role** → user di-seed via env; **register invite-gated opsional** (`POST /auth/register`, `INVITE_CODE`). Akun hasil register dibuat `owner` karena FE belum punya UI role. Aksi owner-only: `DELETE /menus/:id`, `PUT /menus/:id` yang mengubah `kuota_awal`, `POST /orders/:id/cancel` (semua status).
 8. **Timezone** → `tanggal_pesan` default WIB (`Asia/Jakarta`), bukan UTC. Kolom lain `TIMESTAMPTZ` (UTC-stored, WIB-rendered di FE).
-9. **Audit trail minimal** → `orders.created_by_user_id` mencatat user yang confirm. Aksi yang **tidak** di-audit (belum ada): ubah/hapus menu, ubah status operasional, cancel order. Kalau butuh, tambah kolom serupa atau tabel `audit_log` di iterasi berikutnya (lihat [`BLUEPRINT_BACKEND.md`](BLUEPRINT_BACKEND.md) §12).
+9. **Audit trail minimal** → `orders.created_by_user_id` mencatat user yang confirm. Aksi yang **tidak** di-audit (belum ada): ubah/hapus menu, ubah status operasional, cancel order. Kalau butuh, tambah kolom serupa atau tabel `audit_log` di iterasi berikutnya (lihat [`BLUEPRINT_BACKEND.md`](BLUEPRINT_BACKEND.md) §12). Riwayat panggilan AI dicatat terpisah di `ai_parse_logs` (#35) — itu log pemakaian AI, bukan audit aksi pengguna.
 10. **Duplikat `daily_menu_id` di items[]** → diizinkan. Contoh: satu order berisi `{ Ayam, 2, "paha" }` dan `{ Ayam, 1, "dada" }` → 2 baris `order_items` dengan `daily_menu_id` sama. Service **agregasi sum** per `daily_menu_id` (total 3) untuk cek kuota & decrement. Saat cancel, restore 3. Tidak ada unique constraint DB.
-11. **Hapus menu yang sudah dipakai order confirmed** → ditolak `409 MENU_IN_USE`. Admin harus cancel order tersebut dulu (sehingga `daily_menu_id` bisa di-set null) atau biarkan menunya.
+11. **Hapus menu yang sudah dipakai order confirmed** → ditolak `409 MENU_IN_USE`. Admin harus cancel order tersebut dulu (sehingga `daily_menu_id` bisa di-set null) atau biarkan menunya. Order yang sudah `status_dapur = selesai` tidak bisa di-cancel (#36), jadi menunya tidak bisa dihapus.
 12. **Invariant `sisa_kuota + confirmed_porsi <= kuota_awal`** → dijaga di `PUT /menus/:id` untuk **state final** (bukan hanya saat `kuota_awal` berubah). Kalau dilanggar → `400 VALIDATION_ERROR`. Ini mencegah overflow saat cancel order confirmed di masa depan (yang akan melanggar `chk_sisa_kuota_le_awal` di DB).
 13. **Parse saat `daily_menus` kosong untuk tanggal tsb** → `400 VALIDATION_ERROR` ("Belum ada menu untuk tanggal X"). Cegah AI call yang tidak berguna.
 14. **`PUT /orders/:id/confirm` menghapus semua `order_items` lama** lalu insert dari payload baru. Tidak ada diff — kalau admin menambah 1 item, FE tetap kirim semua items, backend replace semua. Simpel, tidak ada edge case diff.
@@ -920,11 +953,13 @@ Rekap untuk dapur. `tanggal` opsional (default **hari ini WIB**). Admin & owner 
 25. **Tanggal sebagai string.** Kolom `DATE` dikembalikan `YYYY-MM-DD` apa adanya (type parser `pg` diatur di `config/db.js`) — tidak ada konversi timezone yang bisa menggeser tanggal sehari.
 26. **`nama_pemesan_aktual` wajib non-kosong** bahkan untuk `needs_review` (kolom `NOT NULL`). FE isi placeholder kalau AI tidak menemukan nama.
 27. **Token milik user yang sudah dihapus/di-reseed** → ditolak `401 INVALID_TOKEN` oleh middleware auth di semua endpoint ber-auth. Mapping FK `orders_created_by_user_id_fkey` tetap ada sebagai jaring pengaman. FE: logout & login ulang.
-28. **Order `confirmed` tidak bisa diedit.** Salah input setelah confirm → owner `cancel` lalu input ulang. Order `needs_review` hanya bisa dikonfirmasi (`PUT`) atau dibatalkan (`cancel`) — tidak ada "simpan perubahan tetap needs_review".
+28. **Order `confirmed` tidak bisa diedit.** Salah input setelah confirm → owner `cancel` (hanya selama belum `status_dapur = selesai`) lalu input ulang. Order `needs_review` hanya bisa dikonfirmasi (`PUT`) atau dibatalkan (`cancel`) — tidak ada "simpan perubahan tetap needs_review".
 29. **`GET /orders` dibatasi 200 baris**, urut terbaru dulu. Kalau nanti kurang, tambah pagination sebagai iterasi berikutnya (bukan MVP).
-30. **Klik ganda konfirmasi → order dobel** (tidak ada idempotency key di MVP). Mitigasi: FE disable tombol selama request; remediasi: owner cancel.
+30. **Klik ganda konfirmasi → order dobel** (tidak ada idempotency key di MVP). Mitigasi: FE disable tombol selama request; remediasi: owner cancel (selama belum selesai dimasak).
 31. **`status_dapur` satu arah.** Hanya `diproses → selesai` untuk order `confirmed`, lewat `PATCH /orders/:id/status-dapur`. Bukan pengganti `status`; tidak menyentuh kuota. Order yang belum/tidak confirmed → `400`.
 32. **`alasan_review` kosong saat `needs_review`** → server mengisi `"Dicek manual oleh admin"`. FE boleh mengirim `null` (tombol "Simpan dulu, cek nanti") tanpa kena `400`.
 33. **`username` = handle login (boleh email), case-insensitive.** Register menyimpan `lower(email)`; login membandingkan `lower(username)`. Register dengan email yang sudah ada → `409 DUPLICATE_USER`.
 34. **Field `needs_review` (boolean) dari FE di-strip.** Yang disimpan hanya `orders.status` + `orders.alasan_review` dari payload confirm.
 35. **Nama menu unik case-insensitive.** `uq_daily_menu_per_date` = `UNIQUE (tanggal, lower(nama_menu))`; input `Ayam` saat sudah ada `ayam` di tanggal yang sama → `409 DUPLICATE_MENU`.
+35. **Riwayat Gen AI disimpan.** Setiap `POST /orders/parse` yang sampai ke layanan AI menulis satu baris `ai_parse_logs` (`success` + hasil AI, atau `failed` + pesan error). Penulisan log best-effort: gagal menulis tidak menggagalkan parse. Input (`raw_text_wa`) disimpan apa adanya, sama seperti `orders.raw_text_wa`.
+36. **Order yang sudah selesai dimasak tidak bisa dibatalkan.** `POST /orders/:id/cancel` pada `status_dapur = selesai` → `400 VALIDATION_ERROR`; kuota tidak dikembalikan karena makanan sudah dibuat dan tetap terhitung di rekap. Cancel hanya untuk order yang belum selesai dimasak (atau `needs_review`).
