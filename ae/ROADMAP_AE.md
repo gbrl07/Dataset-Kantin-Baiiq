@@ -149,22 +149,34 @@ Disepakati 11 Des 2026 setelah sesi mentoring (fitur *Rekap Harian Dapur & Pemil
 **Kontrak & konfigurasi bersama**
 - Endpoint `POST /api/v1/generate-summary`: input memakai field `dashboard/summary` milik Samuel (`tanggal`, `ringkasan_pesanan`, `rekap_dapur_per_menu`) + opsional `catatan_khusus`, `forecast_besok`; output `ringkasan_dapur`, `ringkasan_pemilik`, `poin_penting`, `source` (`"gemini"` | `"fallback"`), `model_used`, `fallback_reason`.
 - Variabel lingkungan (template: [`ae/production/.env.example`](production/.env.example)): `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-2.5-flash`), `GEMINI_TIMEOUT_SECONDS` (default `10`, harus < timeout `ai.service.js` Express 30 detik).
-- **API key**: key production milik Fatiyya (free tier, tanpa billing), hanya dipasang di *Secrets* hosting; **tidak dibagikan via chat dan tidak di-commit** (`.env` sudah di `.gitignore`). Tes lokal memakai key masing-masing; pytest memakai *mock*. Naufal ditambahkan sebagai *collaborator* hosting.
+- **API key**: key production milik Fatiyya (free tier, tanpa billing), hanya dipasang di environment server produksi (`.env` server / dashboard env hosting) oleh Fatiyya sendiri, atau bila terpaksa dikirim lewat chat pribadi lalu pesannya dihapus; **tidak dikirim ke grup dan tidak di-commit** (`.env` sudah di `.gitignore` & `.dockerignore`). Di `docker-compose.yml` hanya rujukan `GEMINI_API_KEY: ${GEMINI_API_KEY}`. Tes lokal memakai key masing-masing; pytest memakai *mock*.
 - Data yang dikirim ke Gemini seminimal mungkin (nama panggilan pemesan, tanpa nomor HP/alamat).
 
 **Alur kerja**
 1. [ ] **11 Des — Bekukan kontrak**: sepakati skema `generate-summary` & env var; Naufal kirim skema ke Samuel.
-2. [ ] **12 Des — Kerja paralel**:
-   - Naufal: `src/genai/summary.py` (ringkasan template deterministik dibuat dulu = fallback → panggilan Gemini dengan prompt template + *few-shot* → validasi angka keluaran terhadap input, tak cocok → fallback), route di `main.py`, pytest *mock* 4 skenario (sukses, timeout, kuota habis/429, key kosong).
-   - Fatiyya: `requirements-prod.txt` tanpa `torch`/`transformers` (sudah memuat `google-genai`), kunci versi `scikit-learn` + ekspor ulang `model1_crf.joblib` agar *warning* versi hilang (cek `tests/test_stacked_crf.py` & `eval_hybrid_dev.py` tetap **ITEM_F1 0.976**; **locked test tidak dibuka lagi**), `Dockerfile` CPU-only, uji `docker run` lokal.
-3. [ ] **13 Des — Merge berurutan & deploy**: PR deploy Fatiyya di-merge dulu → deploy (Samuel langsung dapat URL publik `parse-order`) → PR Generatif AI Naufal di-merge → redeploy. Hosting yang diusulkan: **Hugging Face Spaces (Docker)** (Render free tidur setelah ±15 menit; *cold start* bisa melebihi timeout Express 30 detik).
-4. [ ] **13–14 Des — Uji end-to-end dengan FS**: tempel chat → `parse-order` → validasi admin → dashboard → `generate-summary` dari web Jelita/Samuel ke URL publik; uji juga sekali dengan key kosong (fallback tampil rapi). Bug diperbaiki pemilik file terkait.
-5. [ ] **14–15 Des — README**: masing-masing menulis bagiannya lalu *review* silang; rapikan penyebutan "LLM structured output" di README agar tidak terkesan parser memakai LLM.
+2. **12–13 Des — Kerja paralel**:
+   - [ ] Naufal: `src/genai/summary.py` (ringkasan template deterministik dibuat dulu = fallback → panggilan Gemini dengan prompt template + *few-shot* → validasi angka keluaran terhadap input, tak cocok → fallback), route di `main.py`, pytest *mock* 4 skenario (sukses, timeout, kuota habis/429, key kosong).
+   - [x] Fatiyya (13 Des, branch `ae/fatiyya/deploy-hf`):
+     - `Dockerfile` CPU-only & `requirements-prod.txt` ternyata sudah dibuat Samuel (commit `12cdbfc`, untuk service `ai` di `fs/backend/docker-compose.yml`); Fatiyya melanjutkan: tambah `google-genai==3.9.0` + `.dockerignore` (`.env`, `data/`, `tests/`, `scripts/` dikecualikan).
+     - **Tidak perlu ekspor ulang `model1_crf.joblib`**: model dimuat tanpa *warning* di `scikit-learn==1.6.1` (versi yang dikunci = versi saat model disimpan); pytest 14 passed / 1 skipped.
+     - `api/main.py` (file milik Naufal, perlu persetujuannya di PR): Swagger `/docs` memuat aset dari cdnjs karena `cdn.jsdelivr.net` diblokir DNS sebagian ISP Indonesia (halaman `/docs` putih).
+     - Uji Docker lokal lulus: image ±769 MB (±174 MB terkompresi), `pip check` bersih, `.env` tidak ada di image, `/health` → `stacked_crf`, `parse-order` & non-pesanan benar.
+3. [ ] **13 Des — Merge & deploy** (rencana berubah):
+   - **Hugging Face Spaces tidak bisa dipakai**: Docker Space di CPU gratis kini wajib langganan PRO (Space organisasi `kantin-baiiq` berstatus `PAUSED`, kuota `cpu-basic` = 0; Space perlu dihapus agar secret `GEMINI_API_KEY` di dalamnya ikut terhapus). **Render** meminta verifikasi kartu pembayaran (kartu ditolak).
+   - **Sementara (uji e2e)**: container dijalankan di laptop Fatiyya + **Cloudflare Quick Tunnel** (`cloudflared tunnel --url http://localhost:8000`) → URL publik `*.trycloudflare.com` (berganti tiap restart, hidup selama laptop menyala). `/health`, `/docs`, `parse-order` terverifikasi lewat URL publik.
+   - **Permanen (rencana)**: AI ikut di-deploy bersama backend lewat service `ai` pada `fs/backend/docker-compose.yml` (dipanggil internal `http://ai:8000`; port 8000 tetap dibuka agar `/docs` dapat diakses reviewer). Menunggu keputusan FS soal tempat hosting; Samuel diminta menambahkan `GEMINI_API_KEY: ${GEMINI_API_KEY}`, `GEMINI_MODEL`, `GEMINI_TIMEOUT_SECONDS` di `environment:` service `ai`.
+   - Urutan merge tetap: PR Fatiyya (`ae/fatiyya/deploy-hf`) → PR Generatif AI Naufal (pull `main` dulu karena sama-sama menyentuh `api/main.py`) → redeploy.
+4. [ ] **13–14 Des — Uji end-to-end dengan FS**: tempel chat → `parse-order` → validasi admin → dashboard → `generate-summary` dari web Jelita/Samuel ke URL publik; uji juga sekali dengan key kosong (fallback tampil rapi). Bug diperbaiki pemilik file terkait. *Status 13 Des: URL tunnel sudah dikirim ke FS.*
+5. **14–15 Des — README**:
+   - [x] Fatiyya: README §8.3–8.7 (sumber data/model/library, *class imbalance*, riwayat eksperimen & tuning, deployment Docker, keterbatasan) di branch `ae/fatiyya/deploy-hf`.
+   - [ ] Naufal: README §8.8 fitur Generatif AI + mekanisme fallback.
+   - [ ] *Review* silang README bagian AI.
+   - [ ] Tim DS: rapikan penyebutan "LLM / structured output" di README baris ±16, 28, 332 agar tidak terkesan parser memakai LLM.
 6. [ ] **15–20 Des — Final deliverables**: slide AE (15 Des), rekam segmen video (16 Des), review tautan/repo + unggah model ke Google Drive dengan akses `capstone@student.devacademy.id` (18–19 Des), kumpulkan sebelum **20 Des 23.59 WIB**.
 
 **Definition of Done Fase 4**
-- [ ] `GET /health`, `POST /api/v1/parse-order`, `POST /api/v1/generate-summary`, dan Swagger `/docs` dapat diakses dari URL publik.
-- [ ] Image Docker tanpa `torch`; tidak ada *warning* versi `scikit-learn`.
+- [ ] `GET /health`, `POST /api/v1/parse-order`, `POST /api/v1/generate-summary`, dan Swagger `/docs` dapat diakses dari URL publik permanen. *(13 Des: `/health`, `parse-order`, `/docs` sudah publik via tunnel sementara; `generate-summary` & hosting permanen belum.)*
+- [x] Image Docker tanpa `torch`; tidak ada *warning* versi `scikit-learn`.
 - [ ] Dev `ITEM_F1` tetap 0.976; seluruh pytest hijau termasuk 4 skenario fallback.
 - [ ] Tidak ada API key, data PII, atau file > 100 MB di Git.
 - [ ] README memuat sumber data, model pretrained, library, Gemini API, penanganan imbalance, perbandingan model, dan fallback.
