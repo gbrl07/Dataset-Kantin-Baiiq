@@ -26,7 +26,7 @@ Service di `docker-compose.yml`:
 |---|---|---|
 | `db` | `postgres:16-alpine` | port 5432, volume `pgdata`, healthcheck `pg_isready` |
 | `backend` | build `.` | port 3000, jalan setelah `db` healthy, mount `./src` dan `./migrations`, dev pakai `nodemon` |
-| `ai` | build `../../ae/production` | port 8000, butuh `ORDER_PARSER_MODEL_DIR` berisi artefak model |
+| `ai` | build `../../ae/production` | port 8000, butuh `ORDER_PARSER_MODEL_DIR` berisi artefak model; env `GEMINI_*` untuk fitur ringkasan |
 
 Catatan:
 
@@ -43,6 +43,7 @@ Lihat `.env.example`.
 | `DATABASE_URL` | koneksi PostgreSQL |
 | `JWT_SECRET`, `JWT_EXPIRES_IN` | token login |
 | `AI_SERVICE_URL`, `AI_TIMEOUT_MS` | alamat dan timeout layanan AI (`http://ai:8000` di Docker) |
+| `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_TIMEOUT_SECONDS` | dipakai service `ai` untuk `generate-summary`. Key kosong = ringkasan fallback. Timeout harus lebih kecil dari `AI_TIMEOUT_MS` |
 | `CORS_ORIGIN` | origin FE, pisahkan dengan koma |
 | `SEED_ADMIN_*` | akun admin awal |
 | `INVITE_CODE` | kode register; kosong = register selalu ditolak |
@@ -81,7 +82,9 @@ Semua di bawah `/api/v1`, kecuali login dan register wajib header `Authorization
 | Menu | `GET /menus`, `POST /menus`, `POST /menus/bulk`, `PUT /menus/:id`, `DELETE /menus/:id` (owner) |
 | Operasional | `PUT /operational/:tanggal` |
 | Pesanan | `GET /orders`, `GET /orders/:id`, `POST /orders/parse`, `POST /orders/confirm`, `PUT /orders/:id/confirm`, `POST /orders/:id/cancel` (owner), `PATCH /orders/:id/status-dapur` |
-| Dashboard | `GET /dashboard/summary` |
+| Dashboard | `GET /dashboard/summary`, `POST /dashboard/generate-summary` |
+
+`POST /dashboard/generate-summary` — body opsional `{ tanggal, forecast_besok }`. Backend mengambil sendiri dari DB: `ringkasan_pesanan`, `rekap_dapur_per_menu` (sama dengan `GET /dashboard/summary`) dan `catatan_khusus` (item pesanan `confirmed` hari itu: `nama_pemesan`, `nama_menu`, `jumlah_porsi`, `catatan_item`, `catatan_transaksi`, `metode_antar`, maks 500 baris). Semua diteruskan ke `ai` (`/api/v1/generate-summary`), lalu balasannya dikembalikan: `tanggal`, `ringkasan_dapur`, `ringkasan_pemilik`, `poin_penting`, `source` (`gemini` | `fallback`), `model_used`, `fallback_reason`. Gemini timeout/kuota habis = AI sendiri yang membalas `source: "fallback"` (tetap 200). Timeout Gemini di AI 10 detik, timeout backend ke AI 30 detik (`AI_TIMEOUT_MS`). `502 AI_SERVICE_ERROR` hanya kalau service `ai` mati atau balasannya rusak.
 
 Aturan penting:
 
