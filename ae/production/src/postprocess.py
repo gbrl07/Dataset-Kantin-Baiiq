@@ -56,24 +56,38 @@ def detect_metode_antar(catatan_tx: Optional[str], is_multi_dest: bool = False) 
     return None
 
 
+def _kunci_menu(nama: str) -> str:
+    """Kunci pembanding nama menu tanpa spasi/tanda baca: 'Cap Cay' == 'Capcay', 'Sop Kimlo' == 'sopkimlo'."""
+    return re.sub(r"[^a-z0-9]", "", str(nama).lower())
+
+
 def _snap_to_daily_menu(menu_name: str, daily_active_menu: Optional[list[str]]) -> str:
-    """Pencocokan konservatif ke daftar Daily Active Menu jika kemiripan sangat tinggi (>= 92)."""
+    """Pencocokan konservatif ke daftar Daily Active Menu jika kemiripan sangat tinggi (>= 92).
+
+    Mengembalikan nama **asli** dari daftar menu harian (bukan hasil normalisasi kamus), karena backend
+    mencocokkan nama_menu ke daftar itu secara persis (case-insensitive) untuk mengisi daily_menu_id.
+    """
     if not daily_active_menu:
         return menu_name
     m_low = menu_name.lower()
     m_words = m_low.split()
+    m_key = _kunci_menu(menu_name)
     best_cand = None
     best_score = 0.0
     for cand in daily_active_menu:
-        c_norm = norm_nama_menu(cand)
+        cand_asli = str(cand).strip()
+        c_norm = norm_nama_menu(cand_asli) or cand_asli
         if not c_norm:
             continue
+        # Sama persis bila spasi & tanda baca diabaikan (mentah maupun setelah kamus normalisasi)
+        if m_key and m_key in {_kunci_menu(cand_asli), _kunci_menu(c_norm)}:
+            return cand_asli
         if abs(len(c_norm.split()) - len(m_words)) > 1:
             continue
         score = fuzz.token_set_ratio(m_low, c_norm.lower())
         if score > best_score:
             best_score = score
-            best_cand = c_norm
+            best_cand = cand_asli
     if best_cand and best_score >= 92.0:
         return best_cand
     return menu_name

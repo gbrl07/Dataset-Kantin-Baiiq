@@ -16,7 +16,8 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from src.models import parser_crf as pc  # noqa: E402
-from src.models.stacked_crf import StackedCRFOrderParser  # noqa: E402
+from src.models.stacked_crf import StackedCRFOrderParser, pecah_menu_menyatu  # noqa: E402
+from src.postprocess import _snap_to_daily_menu  # noqa: E402
 from src.postprocess_hybrid import decode_hybrid  # noqa: E402
 
 ARTEFAK = ROOT_DIR / "artifacts" / "stacked_crf_v1"
@@ -142,3 +143,30 @@ def test_fastapi_dengan_stacked_crf(model: StackedCRFOrderParser) -> None:
     finally:
         os.environ.pop("ORDER_PARSER_MODEL_DIR", None)
         api_main._STATE.update({"model": None, "meta": {}})
+
+
+def test_snap_menu_harian_kembalikan_nama_asli() -> None:
+    """Snap harus mengembalikan nama persis di daftar menu harian (backend mencocokkan nama secara persis)."""
+    harian = ["Cap Cay", "Sop Kimlo", "Ayam Bakar"]
+    assert _snap_to_daily_menu("Capcay", harian) == "Cap Cay"  # kamus DS menormalkan "Cap Cay" -> "Capcay"
+    assert _snap_to_daily_menu("Sopkimlo", harian) == "Sop Kimlo"  # beda spasi saja
+    assert _snap_to_daily_menu("Ayam Bakar", harian) == "Ayam Bakar"
+    assert _snap_to_daily_menu("Rendang", harian) == "Rendang"  # tidak ada di daftar -> apa adanya
+    assert _snap_to_daily_menu("Capcay", None) == "Capcay"
+
+
+def test_pecah_menu_menyatu() -> None:
+    harian = ["Sop Kimlo", "Ayam Bakar", "Tempe"]
+    assert pecah_menu_menyatu("sopkimlo 1", harian) == "sop kimlo 1"
+    assert pecah_menu_menyatu("SopKimlo2", harian) == "Sop Kimlo2"  # huruf asli & angka menempel dipertahankan
+    assert pecah_menu_menyatu("supsopkimlo 1", harian) == "supsopkimlo 1"  # bukan kata utuh -> tidak diubah
+    assert pecah_menu_menyatu("tempe 1", harian) == "tempe 1"  # menu satu kata tidak disentuh
+    assert pecah_menu_menyatu("sopkimlo 1", None) == "sopkimlo 1"
+
+
+def test_menu_menyatu_dan_beda_spasi_dikenali(model: StackedCRFOrderParser) -> None:
+    harian = ["Sop Kimlo", "Cap Cay", "Ayam Bakar"]
+    r = model.predict_one("*Mia*\nsopkimlo 1", "Pelanggan_99", daily_active_menu=harian)
+    assert r.is_order and [(i.nama_menu, i.jumlah_porsi) for i in r.items] == [("Sop Kimlo", 1)]
+    r = model.predict_one("*Mia*\nCap cay (2)", "Pelanggan_99", daily_active_menu=harian)
+    assert [(i.nama_menu, i.jumlah_porsi) for i in r.items] == [("Cap Cay", 2)]
