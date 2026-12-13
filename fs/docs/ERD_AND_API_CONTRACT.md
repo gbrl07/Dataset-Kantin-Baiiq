@@ -2,7 +2,7 @@
 
 Dokumen ini buat pegangan bareng antara **Backend** (Node.js + Express + PostgreSQL), **Frontend** (React.js), dan **AI Service** (Python) sebelum mulai ngoding.
 
-> **Status:** kontrak final repo — revisi 10 Des 2026. Menggantikan draf lama yang masih memakai `menu_alias`. Perubahan dari lampiran dicatat di [`fs/docs/backend/MERGE_DECISIONS.md`](backend/MERGE_DECISIONS.md).
+> **Status:** kontrak final repo — revisi 10 Des 2026, ditambah `POST /dashboard/generate-summary` (13 Des 2026). Menggantikan draf lama yang masih memakai `menu_alias`. Perubahan dari lampiran dicatat di [`fs/docs/backend/MERGE_DECISIONS.md`](backend/MERGE_DECISIONS.md).
 
 Acuan: `[Asah 2026] Project Plan - A26-CS265.pdf` & `Dataset-Kantin-Baiiq/README.md`.
 
@@ -16,7 +16,7 @@ Acuan: `[Asah 2026] Project Plan - A26-CS265.pdf` & `Dataset-Kantin-Baiiq/README
 flowchart LR
     FE["Frontend (React.js)"] -->|"HTTP REST JSON + Bearer JWT"| BE["Backend API (Node.js + Express)"]
     BE -->|"SQL"| DB[("PostgreSQL")]
-    BE -->|"POST /parse (JSON)"| AI["AI Order Parser (Python)"]
+    BE -->|"POST /api/v1/parse-order & /api/v1/generate-summary (JSON)"| AI["AI Service (Python)"]
 ```
 
 Alur kerjanya:
@@ -24,6 +24,7 @@ Alur kerjanya:
 2. **Parse chat WA:** Admin paste teks chat WA di Frontend → Frontend kirim ke Backend (`POST /api/v1/orders/parse`) → Backend lempar ke AI Service Python → hasil ekstraksi balik ke Frontend buat dicek admin. **Tahap parse bersifat read-only terhadap `daily_menus`; `sisa_kuota` belum berubah.**
 3. **Konfirmasi pesanan:** Admin cek/edit hasil ekstraksi, lalu klik konfirmasi (`POST /api/v1/orders/confirm` atau `PUT /api/v1/orders/:id/confirm`) → Backend simpan ke PostgreSQL dan **baru pada tahap ini** memotong `sisa_kuota` di dalam satu DB transaction. Kalau stok kurang, seluruh transaksi di-rollback (`409 INSUFFICIENT_QUOTA`).
 4. **Pantau dapur:** Frontend ambil data rekap porsi yang harus dimasak hari ini lewat `GET /api/v1/dashboard/summary`.
+5. **Ringkasan harian (Gen AI):** Frontend panggil `POST /api/v1/dashboard/generate-summary` → Backend menyusun rekap + catatan khusus dari DB, kirim ke AI Service → AI membuat ringkasan untuk dapur & pemilik lewat Gemini, atau template **fallback** kalau Gemini gagal. Read-only terhadap DB.
 
 > Catatan interpretasi Project Plan Minggu 3 ("langsung mengurangi sisa stok harian"): yang dimaksud "langsung" adalah end-to-end setelah admin menekan konfirmasi — bukan saat parse. Human-in-the-loop tetap ada.
 
@@ -276,6 +277,7 @@ Berlaku untuk **semua endpoint**. Di luar batas → `400 VALIDATION_ERROR`. Angk
 | `nama_pemesan_aktual` | 1–100 char |
 | `pengirim_akun`, `metode_antar` | maks `100` char |
 | `alasan_review` | maks `500` char |
+| `forecast_besok` (generate-summary) | string maks `1000` char, object bebas, atau `null` |
 | `raw_text_wa` | 1–20000 char |
 | `nama` (register) | 1–100 char |
 | `email` (register) | format email valid, maks `150` char |
@@ -920,6 +922,70 @@ Rekap untuk dapur. `tanggal` opsional (default **hari ini WIB**). Admin & owner 
 }
 ```
 
+#### `POST /api/v1/dashboard/generate-summary`
+Ringkasan harian untuk **dapur** dan **pemilik**, dibuat AI (Gemini) dengan **fallback template** kalau Gemini gagal. Admin & owner boleh. **Read-only**: tidak mengubah data apa pun dan tidak memotong kuota.
+
+**Body (semua opsional):**
+```json
+{
+  "tanggal": "2026-12-13",
+  "forecast_besok": {
+    "tanggal": "2026-12-14",
+    "estimasi_pesanan": 15,
+    "estimasi_porsi": 40,
+    "catatan": "Hari Senin cenderung padat di jam 08.00-09.59 WIB."
+  }
+}
+```
+- `tanggal`: `YYYY-MM-DD`, default **hari ini WIB**.
+- `forecast_besok`: prediksi permintaan besok dari tim DS. Boleh string (maks 1000 char), object bebas (bentuk yang dikenali AI: `tanggal`, `estimasi_pesanan`, `estimasi_porsi`, `catatan`), atau `null`/tidak dikirim.
+- Field lain **di-strip**, termasuk `catatan_khusus` kiriman client: backend mengisinya sendiri dari DB supaya angka ringkasan selalu cocok dengan `GET /dashboard/summary`.
+
+**Yang dikirim backend ke AI** (`POST {AI_SERVICE_URL}/api/v1/generate-summary`):
+
+| Field | Isi |
+| :--- | :--- |
+| `tanggal` | sama dengan body / hari ini WIB |
+| `ringkasan_pesanan` | sama persis dengan `GET /dashboard/summary` |
+| `rekap_dapur_per_menu` | sama persis dengan `GET /dashboard/summary` (boleh `[]`) |
+| `catatan_khusus` | array dari item order `confirmed` di tanggal itu: `nama_pemesan`, `nama_menu`, `jumlah_porsi`, `catatan_item`, `catatan_transaksi`, `metode_antar` (nilai kosong = `null`). Maks `500` baris, urut `created_at`. Tidak ada pesanan → `[]` |
+| `forecast_besok` | dari body, default `null` |
+
+`raw_text_wa`, `pengirim_akun`, dan harga **tidak** dikirim.
+
+**Response `200 OK`:**
+```json
+{
+  "success": true,
+  "data": {
+    "tanggal": "2026-12-13",
+    "ringkasan_dapur": "Total 34 porsi dari 12 pesanan terkonfirmasi pada 2026-12-13: Ayam Penyet Cabe Ijo 18 porsi dan Sop Kimlo 16 porsi. Perhatian dapur untuk Melina: Ayam Penyet Cabe Ijo 2 porsi (paha, sambal dipisah, Antar MBR).",
+    "ringkasan_pemilik": "Per 2026-12-13 tercatat 12 pesanan terkonfirmasi (34 porsi) dan 2 pesanan masih perlu review admin. Menu Sop Kimlo sudah habis (sisa 0) dan Ayam Penyet Cabe Ijo menipis (sisa 2).",
+    "poin_penting": [
+      "Total 34 porsi terpesan dari 12 pesanan terkonfirmasi.",
+      "Menu habis: Sop Kimlo (sisa 0); menipis: Ayam Penyet Cabe Ijo (sisa 2).",
+      "Ada 2 pesanan needs_review yang menunggu konfirmasi admin."
+    ],
+    "source": "gemini",
+    "model_used": "gemini-2.5-flash",
+    "fallback_reason": null
+  }
+}
+```
+
+| Field | Arti |
+| :--- | :--- |
+| `source` | `"gemini"` = ditulis Gemini dan lolos validasi angka; `"fallback"` = template deterministik |
+| `model_used` | nama model Gemini, atau `"template-deterministik"` saat fallback |
+| `fallback_reason` | `null` kalau `source = "gemini"`. Saat fallback: `missing_api_key`, `timeout`, `quota_exceeded`, `api_error`, `invalid_json`, atau `validation_mismatch` (angka keluaran Gemini tidak cocok dengan input). Diteruskan apa adanya dari AI |
+
+**Gemini gagal bukan error.** Timeout (batas Gemini **10 detik** di AI, env `GEMINI_TIMEOUT_SECONDS`), kuota habis, atau key kosong → tetap `200` dengan `source: "fallback"`. Timeout backend ke AI = `AI_TIMEOUT_MS` (**30 detik**).
+
+**Error:**
+- `400 VALIDATION_ERROR` — `tanggal` bukan tanggal valid, `forecast_besok` bukan string/object/`null`, atau melebihi batas.
+- `401` — tanpa/ salah token.
+- `502 AI_SERVICE_ERROR` — service AI mati, tidak merespons dalam 30 detik, atau balasannya tidak sesuai bentuk di atas.
+
 > Dashboard analitik/tren (Streamlit) **bukan** bagian kontrak ini. Tim DS mengonsumsi PostgreSQL langsung secara read-only (lihat [`BLUEPRINT_BACKEND.md`](BLUEPRINT_BACKEND.md) §12).
 
 ---
@@ -948,7 +1014,7 @@ Rekap untuk dapur. `tanggal` opsional (default **hari ini WIB**). Admin & owner 
 20. **Menu harus milik tanggal pesanan.** `daily_menus.tanggal` harus sama dengan `tanggal_pesan` (di `PUT`: `tanggal_pesan` order yang tersimpan). Beda → `400 VALIDATION_ERROR`. Mencegah kuota hari lain terpotong. Berlaku untuk `confirmed` dan `needs_review` yang membawa `daily_menu_id`.
 21. **`LIBUR` / status operasional tidak memblokir apa pun.** Parse, confirm, dan input menu tetap jalan di hari `LIBUR`; status hanya informasi untuk FE (banner/peringatan).
 22. **`PUT /operational/:tanggal` = upsert replace penuh** (lihat §4.3). Tidak ada `GET /operational/:tanggal` terpisah; FE baca `status_operasional` **dan `catatan_harian`** dari `GET /menus`.
-23. **Default tanggal = hari ini WIB** untuk `GET /menus`, `GET /orders` (kalau `status` juga kosong), `GET /dashboard/summary`, dan `tanggal_pesan` di confirm. `tanggal` di body `POST /orders/parse`, `POST /menus`, dan `POST /menus/bulk` **wajib** eksplisit.
+23. **Default tanggal = hari ini WIB** untuk `GET /menus`, `GET /orders` (kalau `status` juga kosong), `GET /dashboard/summary`, `tanggal` di body `POST /dashboard/generate-summary`, dan `tanggal_pesan` di confirm. `tanggal` di body `POST /orders/parse`, `POST /menus`, dan `POST /menus/bulk` **wajib** eksplisit.
 24. **Parse: AI mengembalikan JSON polos; backend yang membungkus & mengisi `daily_menu_id`** dengan pencocokan **case-insensitive + trim** ke nama kanonik DB (AE menormalkan nama ke Title Case). Backend juga menormalkan `needs_review` bila ada item tanpa `daily_menu_id`/items kosong. Balasan AI yang tidak sesuai bentuk → `502 AI_SERVICE_ERROR`.
 25. **Tanggal sebagai string.** Kolom `DATE` dikembalikan `YYYY-MM-DD` apa adanya (type parser `pg` diatur di `config/db.js`) — tidak ada konversi timezone yang bisa menggeser tanggal sehari.
 26. **`nama_pemesan_aktual` wajib non-kosong** bahkan untuk `needs_review` (kolom `NOT NULL`). FE isi placeholder kalau AI tidak menemukan nama.
@@ -963,3 +1029,6 @@ Rekap untuk dapur. `tanggal` opsional (default **hari ini WIB**). Admin & owner 
 35. **Nama menu unik case-insensitive.** `uq_daily_menu_per_date` = `UNIQUE (tanggal, lower(nama_menu))`; input `Ayam` saat sudah ada `ayam` di tanggal yang sama → `409 DUPLICATE_MENU`.
 35. **Riwayat Gen AI disimpan.** Setiap `POST /orders/parse` yang sampai ke layanan AI menulis satu baris `ai_parse_logs` (`success` + hasil AI, atau `failed` + pesan error). Penulisan log best-effort: gagal menulis tidak menggagalkan parse. Input (`raw_text_wa`) disimpan apa adanya, sama seperti `orders.raw_text_wa`.
 36. **Order yang sudah selesai dimasak tidak bisa dibatalkan.** `POST /orders/:id/cancel` pada `status_dapur = selesai` → `400 VALIDATION_ERROR`; kuota tidak dikembalikan karena makanan sudah dibuat dan tetap terhitung di rekap. Cancel hanya untuk order yang belum selesai dimasak (atau `needs_review`).
+37. **`generate-summary` read-only dan datanya dari DB.** Backend yang mengambil `ringkasan_pesanan`, `rekap_dapur_per_menu`, dan `catatan_khusus` (item order `confirmed` hari itu); FE hanya boleh menentukan `tanggal` dan `forecast_besok`. Hasilnya **tidak disimpan** dan **tidak dicatat** di `ai_parse_logs`; setiap panggilan memanggil AI (dan memakai kuota Gemini) lagi. Belum ada rate limiting atau cache.
+38. **Gemini gagal ≠ error.** Key kosong, timeout, kuota habis, JSON rusak, atau angka keluaran tidak cocok dengan input → AI membalas `200` dengan `source: "fallback"` + `fallback_reason`. FE boleh menampilkan `source` (mis. label "template") supaya admin tahu ringkasan itu bukan dari Gemini. Hanya service AI yang mati/rusak yang menghasilkan `502 AI_SERVICE_ERROR`.
+39. **Data ke pihak ketiga.** Kalau `GEMINI_API_KEY` terisi, isi `catatan_khusus` (nama panggilan pemesan dan teks bebas `catatan_item` / `catatan_transaksi` / `metode_antar`) bisa diteruskan AI ke Gemini. `raw_text_wa`, `pengirim_akun`, harga, dan UUID tidak ikut. Karena `catatan_transaksi` teks bebas, isinya bisa memuat alamat atau nomor HP yang diketik pelanggan; pemfilteran isi teks itu **belum ada** di backend maupun di AI (target roadmap AE: tanpa nomor HP/alamat). Keputusan tim sebelum deploy.

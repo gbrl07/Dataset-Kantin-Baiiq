@@ -30,6 +30,8 @@ const DEFAULT_AI_URL = 'http://ai:8000';
 const DEFAULT_TIMEOUT_MS = 30000;
 /** Path AKTUAL ae/production/api/main.py (BUKAN `/parse`). */
 const PARSE_PATH = '/api/v1/parse-order';
+/** Fitur generatif (Gemini + fallback template) di AE. */
+const SUMMARY_PATH = '/api/v1/generate-summary';
 
 const isStringOrNull = (v) => v === null || v === undefined || typeof v === 'string';
 
@@ -78,41 +80,41 @@ const timeoutMs = () => {
   return Number.isFinite(n) && n > 0 ? n : DEFAULT_TIMEOUT_MS;
 };
 
-/**
- * @param {{ raw_text_wa: string, pengirim_akun?: string|null, daily_menus: string[] }} input
- * @returns {Promise<{is_order:boolean,nama_pemesan:string|null,items:Array,catatan_transaksi:string|null,metode_antar_terdeteksi:string|null,needs_review:boolean,alasan_review:string|null}>}
- */
-async function parse({ raw_text_wa, pengirim_akun, daily_menus }) {
-  let response;
+/** POST JSON ke AI. Jaringan, timeout, 4xx/5xx (termasuk 503) -> AppError 502. */
+async function callAi(path, body, failMessage = 'Layanan AI tidak merespons dengan benar. Coba lagi atau isi pesanan manual.') {
   try {
-    response = await axios.post(
-      `${baseUrl()}${PARSE_PATH}`,
-      {
-        pesan: raw_text_wa,
-        // `pengirim` = nama field AE; `pengirim_akun` = nama field kontrak BE.
-        pengirim: pengirim_akun ?? null,
-        daily_active_menu: Array.isArray(daily_menus) && daily_menus.length ? daily_menus : null,
-      },
-      {
-        timeout: timeoutMs(),
-        headers: { 'Content-Type': 'application/json' },
-      },
-    );
+    const response = await axios.post(`${baseUrl()}${path}`, body, {
+      timeout: timeoutMs(),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    return response.data;
   } catch (err) {
-    // Jaringan, timeout, 4xx/5xx (termasuk 503 "model belum tersedia") -> 502.
     console.error(
       '[ai.service] gagal memanggil AI:',
+      path,
       err.code ?? err.message,
       err.response?.status ?? '',
     );
     throw new AppError(
       502,
       'AI_SERVICE_ERROR',
-      'Layanan AI tidak merespons dengan benar. Coba lagi atau isi pesanan manual.',
+      failMessage,
     );
   }
+}
 
-  const ai = response.data;
+/**
+ * @param {{ raw_text_wa: string, pengirim_akun?: string|null, daily_menus: string[] }} input
+ * @returns {Promise<{is_order:boolean,nama_pemesan:string|null,items:Array,catatan_transaksi:string|null,metode_antar_terdeteksi:string|null,needs_review:boolean,alasan_review:string|null}>}
+ */
+async function parse({ raw_text_wa, pengirim_akun, daily_menus }) {
+  const ai = await callAi(PARSE_PATH, {
+    pesan: raw_text_wa,
+    // `pengirim` = nama field AE; `pengirim_akun` = nama field kontrak BE.
+    pengirim: pengirim_akun ?? null,
+    daily_active_menu: Array.isArray(daily_menus) && daily_menus.length ? daily_menus : null,
+  });
+
   if (!isValidResponse(ai)) {
     console.error('[ai.service] balasan AI tidak sesuai kontrak:', String(JSON.stringify(ai)).slice(0, 500));
     throw new AppError(502, 'AI_SERVICE_ERROR', 'Balasan layanan AI tidak sesuai kontrak.');
@@ -121,4 +123,56 @@ async function parse({ raw_text_wa, pengirim_akun, daily_menus }) {
   return normalize(ai);
 }
 
-module.exports = { parse, isValidResponse, PARSE_PATH };
+const SUMMARY_SOURCES = ['gemini', 'fallback'];
+
+/** Bentuk balasan generate-summary (kontrak AE 13 Des). Bentuk lain -> 502. */
+const isValidSummary = (ai) =>
+  ai !== null &&
+  typeof ai === 'object' &&
+  isStringOrNull(ai.tanggal) &&
+  typeof ai.ringkasan_dapur === 'string' &&
+  typeof ai.ringkasan_pemilik === 'string' &&
+  Array.isArray(ai.poin_penting) &&
+  ai.poin_penting.every((p) => typeof p === 'string') &&
+  SUMMARY_SOURCES.includes(ai.source) &&
+  isStringOrNull(ai.model_used) &&
+  isStringOrNull(ai.fallback_reason);
+
+/**
+ * Ringkasan harian dapur & pemilik. AI sendiri yang jatuh ke template
+ * (`source: "fallback"`) kalau Gemini gagal, jadi 502 di sini hanya kalau AI
+ * service-nya mati / balasannya rusak.
+ *
+ * @param {{ tanggal: string, ringkasan_pesanan: object, rekap_dapur_per_menu: Array,
+ *           catatan_khusus?: Array<{nama_pemesan,nama_menu,jumlah_porsi,catatan_item,catatan_transaksi,metode_antar}>,
+ *           forecast_besok?: any }} input
+ * @returns {Promise<{tanggal:string,ringkasan_dapur:string,ringkasan_pemilik:string,poin_penting:string[],source:'gemini'|'fallback',model_used:string|null,fallback_reason:string|null}>}
+ */
+async function generateSummary({
+  tanggal,
+  ringkasan_pesanan,
+  rekap_dapur_per_menu,
+  catatan_khusus = [],
+  forecast_besok = null,
+}) {
+  // Sesuai kontrak AE: catatan_khusus default [], forecast_besok default null.
+  const body = { tanggal, ringkasan_pesanan, rekap_dapur_per_menu, catatan_khusus, forecast_besok };
+
+  const ai = await callAi(SUMMARY_PATH, body, 'Layanan AI tidak merespons dengan benar. Coba lagi sebentar lagi.');
+  if (!isValidSummary(ai)) {
+    console.error('[ai.service] balasan summary tidak sesuai kontrak:', String(JSON.stringify(ai)).slice(0, 500));
+    throw new AppError(502, 'AI_SERVICE_ERROR', 'Balasan layanan AI tidak sesuai kontrak.');
+  }
+
+  return {
+    tanggal: ai.tanggal ?? tanggal,
+    ringkasan_dapur: ai.ringkasan_dapur,
+    ringkasan_pemilik: ai.ringkasan_pemilik,
+    poin_penting: ai.poin_penting,
+    source: ai.source,
+    model_used: ai.model_used ?? null,
+    fallback_reason: ai.fallback_reason ?? null,
+  };
+}
+
+module.exports = { parse, generateSummary, isValidResponse, isValidSummary, PARSE_PATH, SUMMARY_PATH };
