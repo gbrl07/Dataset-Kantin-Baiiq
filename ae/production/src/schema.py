@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import re
-from typing import Any, Optional
+from typing import Any, Literal, Optional, Union
 
 import pandas as pd
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 EXPECTED_GT_COLUMNS = [
@@ -99,6 +99,144 @@ class BatchOrderParseResponse(BaseModel):
 
     results: list[OrderParseResponse]
     total: int
+
+
+class OrderSummaryStats(BaseModel):
+    """Statistik agregat pesanan harian dari dashboard backend."""
+
+    total_confirmed: int = Field(..., ge=0, description="Jumlah transaksi pesanan terkonfirmasi.")
+    total_needs_review: int = Field(..., ge=0, description="Jumlah pesanan yang masih menunggu review admin.")
+    total_porsi_terpesan: int = Field(..., ge=0, description="Total seluruh porsi terpesan yang terkonfirmasi.")
+
+
+class MenuRekapItem(BaseModel):
+    """Rekap kuota dan porsi dipesan untuk satu menu harian."""
+
+    daily_menu_id: Optional[str] = Field(default=None, description="ID unik menu harian dari database (opsional).")
+    nama_menu: str = Field(..., min_length=1, description="Nama menu aktif hari tersebut.")
+    kuota_awal: Optional[int] = Field(default=None, ge=0, description="Kuota awal harian (opsional).")
+    sisa_kuota: int = Field(..., ge=0, description="Sisa kuota yang masih tersedia.")
+    total_porsi_dipesan: int = Field(..., ge=0, description="Total porsi terkonfirmasi untuk menu ini.")
+
+
+class CatatanKhususItem(BaseModel):
+    """Catatan khusus pelanggan atau logistik pengantaran dari pesanan terkonfirmasi."""
+
+    nama_pemesan: Optional[str] = Field(default=None, description="Nama panggilan pemesan aktual.")
+    nama_menu: Optional[str] = Field(default=None, description="Nama menu terkait catatan (opsional).")
+    jumlah_porsi: Optional[int] = Field(default=None, ge=1, description="Jumlah porsi item terkait (opsional).")
+    catatan_item: Optional[str] = Field(default=None, description="Catatan khusus masakan/kemasan per item.")
+    catatan_transaksi: Optional[str] = Field(default=None, description="Catatan tingkat transaksi/alamat/pembayaran.")
+    metode_antar: Optional[str] = Field(default=None, description="Metode pengantaran (mis. Antar MBR, Titip Satpam).")
+
+
+class ForecastBesok(BaseModel):
+    """Prediksi permintaan untuk hari berikutnya (opsional, dari modul forecasting DS)."""
+
+    model_config = ConfigDict(extra="allow")
+
+    tanggal: Optional[str] = Field(default=None, description="Tanggal target prediksi (YYYY-MM-DD).")
+    estimasi_pesanan: Optional[int] = Field(default=None, ge=0, description="Perkiraan jumlah pesanan besok.")
+    estimasi_porsi: Optional[int] = Field(default=None, ge=0, description="Perkiraan total porsi besok.")
+    catatan: Optional[str] = Field(default=None, description="Catatan tambahan terkait prediksi permintaan.")
+
+
+class GenerateSummaryRequest(BaseModel):
+    """Payload permintaan ringkasan harian dapur & pemilik dari backend Express."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "tanggal": "2026-12-13",
+                "ringkasan_pesanan": {
+                    "total_confirmed": 12,
+                    "total_needs_review": 2,
+                    "total_porsi_terpesan": 34,
+                },
+                "rekap_dapur_per_menu": [
+                    {
+                        "daily_menu_id": "b1a2c3d4-1111-2222-3333-444455556666",
+                        "nama_menu": "Ayam Penyet Cabe Ijo",
+                        "kuota_awal": 20,
+                        "sisa_kuota": 2,
+                        "total_porsi_dipesan": 18,
+                    },
+                    {
+                        "daily_menu_id": "c2d3e4f5-1111-2222-3333-444455556666",
+                        "nama_menu": "Sop Kimlo",
+                        "kuota_awal": 16,
+                        "sisa_kuota": 0,
+                        "total_porsi_dipesan": 16,
+                    },
+                ],
+                "catatan_khusus": [
+                    {
+                        "nama_pemesan": "Melina",
+                        "nama_menu": "Ayam Penyet Cabe Ijo",
+                        "jumlah_porsi": 2,
+                        "catatan_item": "paha, sambal dipisah",
+                        "catatan_transaksi": "alamat mbr f9/33",
+                        "metode_antar": "Antar MBR",
+                    }
+                ],
+                "forecast_besok": {
+                    "tanggal": "2026-12-14",
+                    "estimasi_pesanan": 15,
+                    "estimasi_porsi": 40,
+                    "catatan": "Hari Senin cenderung padat di jam 08.00-09.59 WIB.",
+                },
+            }
+        }
+    )
+
+    tanggal: str = Field(..., min_length=1, description="Tanggal rekap operasional (YYYY-MM-DD).")
+    ringkasan_pesanan: OrderSummaryStats = Field(..., description="Statistik pesanan harian dari dashboard backend.")
+    rekap_dapur_per_menu: list[MenuRekapItem] = Field(
+        default_factory=list,
+        description="Daftar rekap porsi dan sisa kuota per menu harian.",
+    )
+    catatan_khusus: list[CatatanKhususItem] = Field(
+        default_factory=list,
+        description="Daftar catatan khusus masak, pengemasan, dan logistik pengantaran.",
+    )
+    forecast_besok: Optional[Union[ForecastBesok, str, dict[str, Any]]] = Field(
+        default=None,
+        description="Prediksi permintaan besok dari tim DS (opsional).",
+    )
+
+
+class GenerateSummaryResponse(BaseModel):
+    """Respons ringkasan harian dapur & pemilik beserta metadata sumber/fallback."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "tanggal": "2026-12-13",
+                "ringkasan_dapur": "Total 34 porsi dari 12 pesanan terkonfirmasi pada 2026-12-13: Ayam Penyet Cabe Ijo 18 porsi dan Sop Kimlo 16 porsi. Perhatian dapur untuk Melina: Ayam Penyet Cabe Ijo 2 porsi (paha, sambal dipisah, Antar MBR).",
+                "ringkasan_pemilik": "Per 2026-12-13 tercatat 12 pesanan terkonfirmasi (34 porsi) dan 2 pesanan masih perlu review admin. Menu Sop Kimlo sudah habis (sisa 0) dan Ayam Penyet Cabe Ijo menipis (sisa 2). Perkiraan besok 2026-12-14: sekitar 15 pesanan (40 porsi).",
+                "poin_penting": [
+                    "Total 34 porsi terpesan dari 12 pesanan terkonfirmasi.",
+                    "Menu habis: Sop Kimlo (sisa 0); menipis: Ayam Penyet Cabe Ijo (sisa 2).",
+                    "Ada 2 pesanan needs_review yang menunggu konfirmasi admin.",
+                    "Catatan khusus Melina: Ayam Penyet Cabe Ijo 2 porsi (paha, sambal dipisah).",
+                ],
+                "source": "gemini",
+                "model_used": "gemini-2.5-flash",
+                "fallback_reason": None,
+            }
+        }
+    )
+
+    tanggal: str = Field(..., description="Tanggal rekap operasional.")
+    ringkasan_dapur: str = Field(..., description="Ringkasan operasional singkat untuk staf dapur.")
+    ringkasan_pemilik: str = Field(..., description="Ringkasan bisnis dan stok untuk pemilik kantin.")
+    poin_penting: list[str] = Field(..., description="Daftar poin penting siap baca/kirim WhatsApp.")
+    source: Literal["gemini", "fallback"] = Field(..., description="Sumber pembangkitan ringkasan.")
+    model_used: str = Field(..., description="Nama model Gemini atau 'template-deterministik'.")
+    fallback_reason: Optional[str] = Field(
+        default=None,
+        description="Kode alasan fallback jika source='fallback' (None jika sukses dari Gemini).",
+    )
 
 
 def validate_ground_truth(df: pd.DataFrame, expected_rows: Optional[int] = 350) -> None:

@@ -567,6 +567,25 @@ docker run --rm -p 8000:8000 --env-file .env kantin-ai:dev
 4. **Skor dev Model 1 optimistis** karena perbaikan fitur berbasis error dev (lihat catatan §8.5).
 5. **Cakupan data**: 350 pesan berlabel dari satu UMKM dengan gaya penulisan khas; penerapan ke UMKM lain memerlukan pelabelan tambahan dari data asli.
 
+### 8.8 Fitur Generatif AI (`POST /api/v1/generate-summary`) & Mekanisme Fallback
+
+Untuk memenuhi kebutuhan operasional dapur dan pemilik kantin sekaligus rubrik *Main Quest* fitur generatif AI, layanan [`ae/production/api/main.py`](ae/production/api/main.py) menyediakan endpoint terpisah `POST /api/v1/generate-summary` ([`ae/production/src/genai/summary.py`](ae/production/src/genai/summary.py)) menggunakan SDK resmi **`google-genai`** (**bukan** untuk ekstraksi pesanan, yang tetap sepenuhnya dijalankan oleh model latih sendiri `stacked_crf_v1`).
+
+1. **Tujuan & Kontrak JSON**:
+   - **Input (`GenerateSummaryRequest`)**: menerima payload dashboard harian dari backend Express (`tanggal`, `ringkasan_pesanan` dengan `total_confirmed`, `total_needs_review`, `total_porsi_terpesan`, serta `rekap_dapur_per_menu`) ditambah daftar opsional `catatan_khusus` (`nama_pemesan`, `nama_menu`, `jumlah_porsi`, `catatan_item`, `catatan_transaksi`, `metode_antar`) dan `forecast_besok`. UUID internal (`daily_menu_id`) maupun data sensitif (nomor HP/PII) tidak dikirim ke prompt LLM.
+   - **Output (`GenerateSummaryResponse`)**: mengembalikan `tanggal`, `ringkasan_dapur` (fokus porsi masak & catatan khusus), `ringkasan_pemilik` (fokus performa pesanan, stok habis/menipis, antrean `needs_review`, dan forecast), `poin_penting` (daftar ringkas siap baca/kirim WhatsApp), serta metadata transparansi `source` (`"gemini"` | `"fallback"`), `model_used`, dan `fallback_reason`.
+2. **Teknik Prompting Terstruktur & *Few-Shot***:
+   - Memakai *system instruction* operasional Bahasa Indonesia, *temperature* rendah (`0.2`), mode keluaran JSON ketat (`response_mime_type="application/json"`), dan **2 contoh *few-shot*** (hari aktif dengan catatan khusus & stok menipis, serta hari kosong dengan antrean `needs_review`).
+3. **Validasi Angka Anti-Halusinasi (`validate_summary_numbers`)**:
+   - Seluruh bilangan bulat yang muncul pada keluaran Gemini (`ringkasan_dapur`, `ringkasan_pemilik`, `poin_penting`) dicocokkan terhadap himpunan angka valid dari payload input (`total_confirmed`, `total_porsi_terpesan`, `sisa_kuota`, `total_porsi_dipesan`, `jumlah_porsi`, angka tanggal/catatan/forecast). Bila muncul angka baru yang dikarang LLM atau total porsi/pesanan utama hilang pada hari aktif, keluaran Gemini otomatis ditolak (`validation_mismatch`).
+4. **Mekanisme *Graceful Fallback* Template Deterministik**:
+   - Sebelum integrasi LLM, `build_deterministic_summary()` selalu menyiapkan ringkasan berbasis template deterministik yang tetap informatif (termasuk untuk hari tanpa pesanan terkonfirmasi). Endpoint tetap mengembalikan **HTTP `200`** dengan `source="fallback"` dan `model_used="template-deterministik"` tanpa mengganggu alur admin saat terjadi kondisi berikut:
+     - `missing_api_key`: `GEMINI_API_KEY` kosong (langsung fallback tanpa panggilan jaringan).
+     - `timeout`: panggilan melewati batas `GEMINI_TIMEOUT_SECONDS` (default `10` detik, di bawah timeout 30 detik backend Express).
+     - `quota_exceeded`: respons HTTP `429` / `RESOURCE_EXHAUSTED`.
+     - `invalid_json` / `validation_mismatch` / `api_error`: JSON LLM rusak, gagal lolos validator angka, atau gangguan jaringan/API lainnya.
+5. **Variabel Lingkungan**: dikonfigurasi lewat [`ae/production/.env.example`](ae/production/.env.example) (`GEMINI_API_KEY`, `GEMINI_MODEL=gemini-2.5-flash`, `GEMINI_TIMEOUT_SECONDS=10`) dan diuji otomatis melalui 8 skenario *mock* di [`ae/production/tests/test_generate_summary.py`](ae/production/tests/test_generate_summary.py).
+
 ---
 
 *Dokumentasi ini disusun berdasarkan verifikasi langsung terhadap seluruh berkas pipeline dan dataset pada direktori proyek Capstone Kantin Baiiq MBR.*

@@ -153,9 +153,9 @@ Disepakati 11 Des 2026 setelah sesi mentoring (fitur *Rekap Harian Dapur & Pemil
 - Data yang dikirim ke Gemini seminimal mungkin (nama panggilan pemesan, tanpa nomor HP/alamat).
 
 **Alur kerja**
-1. [ ] **11 Des — Bekukan kontrak**: sepakati skema `generate-summary` & env var; Naufal kirim skema ke Samuel.
+1. [x] **11–13 Des — Bekukan kontrak**: skema `generate-summary` & env var disepakati dan selaras dengan `dashboard/summary` backend Express (`fs/`).
 2. **12–13 Des — Kerja paralel**:
-   - [ ] Naufal: `src/genai/summary.py` (ringkasan template deterministik dibuat dulu = fallback → panggilan Gemini dengan prompt template + *few-shot* → validasi angka keluaran terhadap input, tak cocok → fallback), route di `main.py`, pytest *mock* 4 skenario (sukses, timeout, kuota habis/429, key kosong).
+   - [x] Naufal (13 Des, branch `feat/ae-generate-summary`): `src/schema.py` (model Pydantic + contoh Swagger), `src/genai/summary.py` (template deterministik fallback → prompt terstruktur + 2 *few-shot* → panggilan `google-genai` dengan timeout terukur → validator angka anti-halusinasi), route `POST /api/v1/generate-summary` + optional `load_dotenv` di `api/main.py`, dan `tests/test_generate_summary.py` (8 skenario *mock* termasuk sukses, key kosong, timeout, 429/kuota habis, halusinasi angka, JSON rusak, dan hari kosong/forecast).
    - [x] Fatiyya (13 Des, branch `ae/fatiyya/deploy-hf`):
      - `Dockerfile` CPU-only & `requirements-prod.txt` ternyata sudah dibuat Samuel (commit `12cdbfc`, untuk service `ai` di `fs/backend/docker-compose.yml`); Fatiyya melanjutkan: tambah `google-genai==3.9.0` + `.dockerignore` (`.env`, `data/`, `tests/`, `scripts/` dikecualikan).
      - **Tidak perlu ekspor ulang `model1_crf.joblib`**: model dimuat tanpa *warning* di `scikit-learn==1.6.1` (versi yang dikunci = versi saat model disimpan); pytest 14 passed / 1 skipped.
@@ -169,7 +169,7 @@ Disepakati 11 Des 2026 setelah sesi mentoring (fitur *Rekap Harian Dapur & Pemil
 4. [ ] **13–14 Des — Uji end-to-end dengan FS**: tempel chat → `parse-order` → validasi admin → dashboard → `generate-summary` dari web Jelita/Samuel ke URL publik; uji juga sekali dengan key kosong (fallback tampil rapi). Bug diperbaiki pemilik file terkait. *Status 13 Des: URL tunnel sudah dikirim ke FS.*
 5. **14–15 Des — README**:
    - [x] Fatiyya: README §8.3–8.7 (sumber data/model/library, *class imbalance*, riwayat eksperimen & tuning, deployment Docker, keterbatasan) di branch `ae/fatiyya/deploy-hf`.
-   - [ ] Naufal: README §8.8 fitur Generatif AI + mekanisme fallback.
+   - [x] Naufal: README §8.8 fitur Generatif AI + mekanisme fallback.
    - [ ] *Review* silang README bagian AI.
    - [ ] Tim DS: rapikan penyebutan "LLM / structured output" di README baris ±16, 28, 332 agar tidak terkesan parser memakai LLM.
 6. [ ] **15–20 Des — Final deliverables**: slide AE (15 Des), rekam segmen video (16 Des), review tautan/repo + unggah model ke Google Drive dengan akses `capstone@student.devacademy.id` (18–19 Des), kumpulkan sebelum **20 Des 23.59 WIB**.
@@ -177,6 +177,6 @@ Disepakati 11 Des 2026 setelah sesi mentoring (fitur *Rekap Harian Dapur & Pemil
 **Definition of Done Fase 4**
 - [ ] `GET /health`, `POST /api/v1/parse-order`, `POST /api/v1/generate-summary`, dan Swagger `/docs` dapat diakses dari URL publik permanen. *(13 Des: `/health`, `parse-order`, `/docs` sudah publik via tunnel sementara; `generate-summary` & hosting permanen belum.)*
 - [x] Image Docker tanpa `torch`; tidak ada *warning* versi `scikit-learn`.
-- [ ] Dev `ITEM_F1` tetap 0.976; seluruh pytest hijau termasuk 4 skenario fallback.
+- [x] Dev `ITEM_F1` tetap 0.976; seluruh pytest hijau termasuk 8 skenario `generate-summary` & fallback (`23/23 passed`).
 - [ ] Tidak ada API key, data PII, atau file > 100 MB di Git.
 - [ ] README memuat sumber data, model pretrained, library, Gemini API, penanganan imbalance, perbandingan model, dan fallback.
