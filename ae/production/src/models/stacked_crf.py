@@ -10,6 +10,7 @@ split resmi. Hanya butuh scikit-learn + sklearn-crfsuite (tanpa torch/transforme
 from __future__ import annotations
 
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -25,6 +26,39 @@ from src.schema import OrderParseResponse
 sys.modules.setdefault("parser_crf", pc)
 
 NAMA_BOBOT = "model1_crf.joblib"
+
+
+def pecah_menu_menyatu(pesan: str, daily_active_menu: Optional[list[str]]) -> str:
+    """Sisipkan spasi pada nama menu harian yang ditulis menyatu, sebelum teks masuk model.
+
+    Model tidak melihat daftar menu harian, sehingga kata gabungan yang tidak ada di data latih
+    ("sopkimlo") tidak dikenali sebagai MENU. Kata yang sama persis dengan nama menu harian
+    berkata >= 2 tanpa spasi ("Sop Kimlo" -> "sopkimlo") dipecah mengikuti batas kata menu itu,
+    dengan huruf besar/kecil teks asli dipertahankan ("SopKimlo" -> "Sop Kimlo"). Hanya kata utuh
+    yang dipecah (tidak di tengah kata lain); angka yang menempel di belakang tetap ("sopkimlo2").
+    """
+    if not pesan or not daily_active_menu:
+        return pesan
+    peta: dict[str, list[int]] = {}
+    for menu in daily_active_menu:
+        kata = re.findall(r"[a-z]+", str(menu).lower())
+        if len(kata) >= 2:
+            peta.setdefault("".join(kata), [len(k) for k in kata])
+    if not peta:
+        return pesan
+    pola = re.compile(
+        r"(?<![a-z])(" + "|".join(re.escape(k) for k in sorted(peta, key=len, reverse=True)) + r")(?![a-z])",
+        flags=re.IGNORECASE,
+    )
+
+    def _sisip(m: re.Match) -> str:
+        asli, potong, i = m.group(1), [], 0
+        for n in peta[asli.lower()]:
+            potong.append(asli[i:i + n])
+            i += n
+        return " ".join(potong)
+
+    return pola.sub(_sisip, pesan)
 
 
 class StackedCRFOrderParser:
@@ -64,6 +98,7 @@ class StackedCRFOrderParser:
         daily_active_menu: Optional[list[str]] = None,
         context_messages: Optional[list[dict[str, Any]]] = None,
     ) -> OrderParseResponse:
+        pesan = pecah_menu_menyatu(pesan, daily_active_menu)
         r, tags, proba = self.predict_detail(pesan, pengirim)
         return decode_hybrid(
             pesan=r["teks"],
