@@ -18,7 +18,7 @@ from src.schema import (
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_GEMINI_TIMEOUT_SECONDS = 10.0
 FALLBACK_MODEL_NAME = "template-deterministik"
 LOW_QUOTA_THRESHOLD = 5
@@ -503,16 +503,23 @@ def call_gemini_api(
     return text
 
 
+def _safe_status_code(exc: Exception) -> Any:
+    """Mengambil status code HTTP/API dari exception bila tersedia."""
+    return getattr(exc, "code", None) or getattr(exc, "status_code", None)
+
+
 def _classify_exception(exc: Exception) -> str:
     """Mengklasifikasikan exception panggilan Gemini ke kode fallback_reason standar."""
     exc_name = type(exc).__name__.lower()
     msg = str(exc).lower()
-    status_code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+    status_code = _safe_status_code(exc)
 
     if isinstance(exc, TimeoutError) or "timeout" in exc_name or "timed out" in msg or "timeout" in msg or "deadline_exceeded" in msg:
         return "timeout"
     if status_code == 429 or "429" in msg or "resource_exhausted" in msg or "quota" in msg or "rate limit" in msg:
         return "quota_exceeded"
+    if status_code == 404 or "404" in msg or "not_found" in msg or "is no longer available" in msg:
+        return "model_not_found"
     return "api_error"
 
 
@@ -542,30 +549,72 @@ def generate_daily_summary(req: GenerateSummaryRequest) -> GenerateSummaryRespon
     """Menghasilkan ringkasan harian via Gemini dengan validasi ketat & fallback deterministik."""
     api_key, model, timeout_seconds = get_gemini_config()
     if not api_key:
+        logger.warning("[genai.summary] fallback dipicu (reason=missing_api_key)")
         return _fallback_response(req, "missing_api_key")
 
     system_instruction, user_prompt = build_summary_prompt(req)
+    active_model = model
     try:
         raw_text = call_gemini_api(
             system_instruction=system_instruction,
             user_prompt=user_prompt,
             api_key=api_key,
-            model=model,
+            model=active_model,
             timeout_seconds=timeout_seconds,
         )
     except Exception as exc:
         reason = _classify_exception(exc)
-        logger.warning("[genai.summary] fallback dipicu (%s: %s)", reason, type(exc).__name__)
-        return _fallback_response(req, reason)
+        status_code = _safe_status_code(exc)
+        if reason == "model_not_found" and active_model != DEFAULT_GEMINI_MODEL:
+            logger.warning(
+                "[genai.summary] model tidak tersedia (model=%s, status=%s, exc=%s); "
+                "mencoba ulang dengan default=%s",
+                active_model,
+                status_code,
+                type(exc).__name__,
+                DEFAULT_GEMINI_MODEL,
+            )
+            active_model = DEFAULT_GEMINI_MODEL
+            try:
+                raw_text = call_gemini_api(
+                    system_instruction=system_instruction,
+                    user_prompt=user_prompt,
+                    api_key=api_key,
+                    model=active_model,
+                    timeout_seconds=timeout_seconds,
+                )
+            except Exception as retry_exc:
+                retry_reason = _classify_exception(retry_exc)
+                logger.warning(
+                    "[genai.summary] fallback dipicu (reason=%s, model=%s, status=%s, exc=%s)",
+                    retry_reason,
+                    active_model,
+                    _safe_status_code(retry_exc),
+                    type(retry_exc).__name__,
+                )
+                return _fallback_response(req, retry_reason)
+        else:
+            logger.warning(
+                "[genai.summary] fallback dipicu (reason=%s, model=%s, status=%s, exc=%s)",
+                reason,
+                active_model,
+                status_code,
+                type(exc).__name__,
+            )
+            return _fallback_response(req, reason)
 
     parsed = _parse_json_payload(raw_text)
     if parsed is None:
-        logger.warning("[genai.summary] fallback dipicu (invalid_json)")
+        logger.warning("[genai.summary] fallback dipicu (reason=invalid_json, model=%s)", active_model)
         return _fallback_response(req, "invalid_json")
 
     is_valid, invalid_reason = validate_summary_numbers(req, parsed)
     if not is_valid:
-        logger.warning("[genai.summary] fallback dipicu (%s)", invalid_reason or "validation_mismatch")
+        logger.warning(
+            "[genai.summary] fallback dipicu (reason=%s, model=%s)",
+            invalid_reason or "validation_mismatch",
+            active_model,
+        )
         return _fallback_response(req, invalid_reason or "validation_mismatch")
 
     return GenerateSummaryResponse(
@@ -574,6 +623,6 @@ def generate_daily_summary(req: GenerateSummaryRequest) -> GenerateSummaryRespon
         ringkasan_pemilik=parsed["ringkasan_pemilik"].strip(),
         poin_penting=[p.strip() for p in parsed["poin_penting"]],
         source="gemini",
-        model_used=model,
+        model_used=active_model,
         fallback_reason=None,
     )

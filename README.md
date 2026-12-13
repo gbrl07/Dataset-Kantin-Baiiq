@@ -583,8 +583,9 @@ Untuk memenuhi kebutuhan operasional dapur dan pemilik kantin sekaligus rubrik *
      - `missing_api_key`: `GEMINI_API_KEY` kosong (langsung fallback tanpa panggilan jaringan).
      - `timeout`: panggilan melewati batas `GEMINI_TIMEOUT_SECONDS` (default `10` detik, di bawah timeout 30 detik backend Express).
      - `quota_exceeded`: respons HTTP `429` / `RESOURCE_EXHAUSTED`.
+     - `model_not_found`: model Gemini yang dikonfigurasi mengembalikan HTTP `404` (bila bukan model default, sistem otomatis mencoba ulang 1× ke `gemini-3.5-flash-lite` sebelum jatuh ke fallback).
      - `invalid_json` / `validation_mismatch` / `api_error`: JSON LLM rusak, gagal lolos validator angka, atau gangguan jaringan/API lainnya.
-5. **Variabel Lingkungan**: dikonfigurasi lewat [`ae/production/.env.example`](ae/production/.env.example) (`GEMINI_API_KEY`, `GEMINI_MODEL=gemini-2.5-flash`, `GEMINI_TIMEOUT_SECONDS=10`) dan diuji otomatis melalui 8 skenario *mock* di [`ae/production/tests/test_generate_summary.py`](ae/production/tests/test_generate_summary.py).
+5. **Variabel Lingkungan**: dikonfigurasi lewat [`ae/production/.env.example`](ae/production/.env.example) (`GEMINI_API_KEY`, `GEMINI_MODEL` dengan default operasional `gemini-3.5-flash-lite`, `GEMINI_TIMEOUT_SECONDS=10`) dan diuji otomatis melalui 10 skenario *mock* di [`ae/production/tests/test_generate_summary.py`](ae/production/tests/test_generate_summary.py).
 
 ---
 

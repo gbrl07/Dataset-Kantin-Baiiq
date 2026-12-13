@@ -221,7 +221,7 @@ class GenerateSummaryResponse(BaseModel):
                     "Catatan khusus Melina: Ayam Penyet Cabe Ijo 2 porsi (paha, sambal dipisah).",
                 ],
                 "source": "gemini",
-                "model_used": "gemini-2.5-flash",
+                "model_used": "gemini-3.5-flash-lite",
                 "fallback_reason": None,
             }
         }
