@@ -69,7 +69,7 @@ def _sample_payload(*, with_forecast: bool = True) -> dict:
 
 def test_generate_summary_gemini_success(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("GEMINI_API_KEY", "dummy-test-key")
-    monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-flash")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     monkeypatch.setenv("GEMINI_TIMEOUT_SECONDS", "10")
 
     captured: dict = {}
@@ -103,7 +103,7 @@ def test_generate_summary_gemini_success(monkeypatch: pytest.MonkeyPatch) -> Non
     body = resp.json()
     assert body["tanggal"] == "2026-12-13"
     assert body["source"] == "gemini"
-    assert body["model_used"] == "gemini-2.5-flash"
+    assert body["model_used"] == "gemini-3.5-flash-lite"
     assert body["fallback_reason"] is None
     assert "34" in body["ringkasan_dapur"]
     assert len(body["poin_penting"]) == 3
@@ -267,12 +267,71 @@ def test_call_gemini_api_wires_timeout_ms_and_json_config(monkeypatch: pytest.Mo
         system_instruction="sys",
         user_prompt="usr",
         api_key="key-123",
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         timeout_seconds=10.0,
     )
     assert "ringkasan_dapur" in out
     assert recorded["api_key"] == "key-123"
     assert recorded["timeout_ms"] == 10000
-    assert recorded["model"] == "gemini-2.5-flash"
+    assert recorded["model"] == "gemini-3.5-flash-lite"
     assert recorded["config"].response_mime_type == "application/json"
     assert recorded["config"].temperature == 0.2
+
+
+def test_generate_summary_deprecated_model_404_retries_default_model(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "dummy-test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-flash")
+
+    class FakeNotFoundError(Exception):
+        code = 404
+
+    attempted_models: list[str] = []
+
+    def fake_call_gemini(**kwargs) -> str:
+        attempted_models.append(kwargs["model"])
+        if kwargs["model"] == "gemini-2.5-flash":
+            raise FakeNotFoundError("404 NOT_FOUND: models/gemini-2.5-flash is no longer available")
+        return json.dumps(
+            {
+                "ringkasan_dapur": (
+                    "Total 34 porsi dari 12 pesanan terkonfirmasi pada 2026-12-13: "
+                    "Ayam Penyet Cabe Ijo 18 porsi dan Sop Kimlo 16 porsi."
+                ),
+                "ringkasan_pemilik": "Tercatat 12 pesanan (34 porsi) dan 2 pesanan needs_review.",
+                "poin_penting": ["Total 34 porsi dari 12 pesanan terkonfirmasi."],
+            }
+        )
+
+    monkeypatch.setattr(genai_summary, "call_gemini_api", fake_call_gemini)
+
+    resp = client.post("/api/v1/generate-summary", json=_sample_payload())
+    assert resp.status_code == 200
+    body = resp.json()
+    assert attempted_models == ["gemini-2.5-flash", "gemini-3.5-flash-lite"]
+    assert body["source"] == "gemini"
+    assert body["model_used"] == "gemini-3.5-flash-lite"
+    assert body["fallback_reason"] is None
+
+
+def test_generate_summary_model_not_found_on_default_falls_back(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "dummy-test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+
+    class FakeNotFoundError(Exception):
+        code = 404
+
+    def fake_404(**kwargs) -> str:
+        raise FakeNotFoundError("404 NOT_FOUND")
+
+    monkeypatch.setattr(genai_summary, "call_gemini_api", fake_404)
+
+    resp = client.post("/api/v1/generate-summary", json=_sample_payload())
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["source"] == "fallback"
+    assert body["model_used"] == "template-deterministik"
+    assert body["fallback_reason"] == "model_not_found"
