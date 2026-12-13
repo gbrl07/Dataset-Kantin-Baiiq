@@ -15,9 +15,19 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(ROOT_DIR / ".env")
+except ImportError:
+    pass
+
+from src.genai.summary import generate_daily_summary  # noqa: E402
 from src.schema import (  # noqa: E402
     BatchOrderParseRequest,
     BatchOrderParseResponse,
+    GenerateSummaryRequest,
+    GenerateSummaryResponse,
     OrderParseRequest,
     OrderParseResponse,
 )
@@ -139,3 +149,17 @@ def parse_batch(req: BatchOrderParseRequest) -> BatchOrderParseResponse:
             )
         )
     return BatchOrderParseResponse(results=results, total=len(results))
+
+
+@app.post(
+    "/api/v1/generate-summary",
+    response_model=GenerateSummaryResponse,
+    summary="Generate Rekap Harian Dapur & Pemilik (Generatif AI + Fallback)",
+    description=(
+        "Menghasilkan ringkasan operasional harian untuk dapur dan pemilik Kantin Baiiq MBR "
+        "menggunakan Google Gemini API dengan validasi angka anti-halusinasi dan mekanisme "
+        "graceful fallback template deterministik."
+    ),
+)
+def generate_summary(req: GenerateSummaryRequest) -> GenerateSummaryResponse:
+    return generate_daily_summary(req)
