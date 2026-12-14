@@ -15,7 +15,7 @@
 - **Semua SQL wajib di `repositories/`**, **semua transaction di `services/`**, **controller wajib tipis**
 - **Wajib Docker.** `docker compose up -d --build` dari `fs/backend` harus jalan tanpa setup manual tambahan.
 - **Tiga jebakan `pg` yang WAJIB ditangani di `config/db.js`** (§5.7): kolom `DATE` → string, `COUNT/SUM` → number, dan semua tanggal dari client divalidasi sebagai **string** (bukan `Joi.date()`).
-- **Delta di luar lampiran** (detail & alasan di [`backend/MERGE_DECISIONS.md`](backend/MERGE_DECISIONS.md)): alias `/api`, login `username|email`, register invite-gated, `POST /menus/bulk`, `orders.status_dapur` + `PATCH /orders/:id/status-dapur`, normalisasi hasil parse, `catatan_harian` di `GET /menus`, dan unique nama menu **case-insensitive**.
+- **Delta di luar lampiran** (detail & alasan di [`backend/MERGE_DECISIONS.md`](backend/MERGE_DECISIONS.md)): alias `/api`, login `username|email`, register invite-gated, `POST /menus/bulk`, `orders.status_dapur` + `PATCH /orders/:id/status-dapur`, normalisasi hasil parse, `catatan_harian` di `GET /menus`, unique nama menu **case-insensitive**, dan `POST /dashboard/generate-summary` (ringkasan harian Gen AI: Gemini + fallback template).
 
 ---
 
@@ -180,7 +180,7 @@ Dataset-Kantin-Baiiq/
 │   │       │   ├── operational.schema.js
 │   │       │   ├── menu.schema.js      ← create, update, bulk, list query
 │   │       │   ├── order.schema.js     ← confirm, confirmExisting, parse, list, status-dapur
-│   │       │   └── dashboard.schema.js
+│   │       │   └── dashboard.schema.js ← dashboardQuery, generateSummarySchema
 │   │       ├── routes/
 │   │       │   ├── auth.routes.js
 │   │       │   ├── operational.routes.js
@@ -193,8 +193,8 @@ Dataset-Kantin-Baiiq/
 │   │       │   ├── operational.service.js
 │   │       │   ├── menu.service.js     ← create, bulkCreate, update (invariant kuota), delete
 │   │       │   ├── order.service.js    ← confirm, confirmExisting, cancel, markKitchenDone, parse
-│   │       │   ├── dashboard.service.js
-│   │       │   └── ai.service.js       ← adapter AI (SUDAH ADA di repo)
+│   │       │   ├── dashboard.service.js ← summary, generateSummary
+│   │       │   └── ai.service.js       ← adapter AI: parse, generateSummary (SUDAH ADA di repo)
 │   │       ├── repositories/
 │   │       │   ├── user.repository.js  ← findByUsername (case-insensitive), findById, create, count
 │   │       │   ├── menu.repository.js
@@ -246,6 +246,7 @@ Dataset-Kantin-Baiiq/
 | `order.repository` | `findItemsByOrderId(orderId, client)` | cancel (restore), GET /orders/:id |
 | `order.repository` | `findItemsByOrderIds(orderIds, client)` | GET /orders (anti N+1, `WHERE order_id = ANY($1)`) |
 | `order.repository` | `getSummaryByTanggal(tanggal, client)` | GET /dashboard/summary |
+| `order.repository` | `findConfirmedItemNotes(tanggal, client)` | POST /dashboard/generate-summary (bahan `catatan_khusus`; item order `confirmed`, `LIMIT 500`) |
 | `operational.repository` | `findByTanggal(tanggal, client)` | GET /menus (`status_operasional` + `catatan_harian`) |
 | `operational.repository` | `upsert(tanggal, payload, client)` | PUT /operational |
 | `ai-log.repository` | `create(log, client)` | POST /orders/parse (riwayat AI; gagal simpan tidak menggagalkan request) |
@@ -290,7 +291,7 @@ module.exports = { success, error };
 | 409 | `INSUFFICIENT_QUOTA` | Stok kurang saat konfirmasi |
 | 409 | `MENU_IN_USE` | Hapus menu yang sudah dipakai di order confirmed |
 | 500 | `INTERNAL_ERROR` | Server error (fallback) |
-| 502 | `AI_SERVICE_ERROR` | AI service down/timeout/balasan tidak sesuai kontrak |
+| 502 | `AI_SERVICE_ERROR` | AI service down/timeout/balasan tidak sesuai kontrak (parse **dan** generate-summary). Gemini gagal **bukan** 502: AI membalas `200` `source: "fallback"` |
 | 503 | `INTERNAL_ERROR` | **Hanya** `GET /health` saat PostgreSQL tidak terjangkau (satu-satunya pemakaian 503) |
 
 ### 5.3 Middleware chain
@@ -865,6 +866,43 @@ service (satu statement atomik, tanpa transaction tambahan):
 ```
 Satu arah: hanya `diproses → selesai`, hanya untuk order `confirmed`. Tidak menyentuh `status` pesanan maupun kuota.
 
+### 6.15 `POST /api/v1/dashboard/generate-summary`
+
+```
+route: auth, validate({ body: generateSummarySchema })     // tanggal?, forecast_besok? (catatan_khusus dari client di-strip)
+service (dashboard.service.generateSummary):
+  tanggal = body.tanggal ?? todayWIB()
+  [rekap, catatan_khusus] = await Promise.all([
+    summary(tanggal),                                      // = §6.11 → { tanggal, ringkasan_pesanan, rekap_dapur_per_menu }
+    orderRepo.findConfirmedItemNotes(tanggal, pool),
+  ])
+  return aiService.generateSummary({ ...rekap, catatan_khusus, forecast_besok: body.forecast_besok ?? null })
+repo findConfirmedItemNotes:
+  SELECT o.nama_pemesan_aktual AS nama_pemesan, oi.nama_menu, oi.jumlah_porsi, oi.catatan_item,
+         o.catatan_transaksi, o.metode_antar
+  FROM orders o JOIN order_items oi ON oi.order_id = o.id
+  WHERE o.tanggal_pesan = $1 AND o.status = 'confirmed'
+  ORDER BY o.created_at, oi.nama_menu, oi.id
+  LIMIT 500
+```
+
+`ai.service.generateSummary` (memakai helper `callAi` yang sama dengan `parse`):
+```
+  res = await axios.post(`${AI_SERVICE_URL}/api/v1/generate-summary`,
+          { tanggal, ringkasan_pesanan, rekap_dapur_per_menu, catatan_khusus: [], forecast_besok: null },
+          { timeout: Number(AI_TIMEOUT_MS) || 30000 })
+  catch → throw 502 AI_SERVICE_ERROR              // jaringan, timeout, non-2xx
+  validasi: ringkasan_dapur & ringkasan_pemilik string; poin_penting string[];
+            source ∈ { 'gemini', 'fallback' }; tanggal / model_used / fallback_reason string|null
+  bentuk lain → throw 502 AI_SERVICE_ERROR
+  return { tanggal, ringkasan_dapur, ringkasan_pemilik, poin_penting, source, model_used, fallback_reason }
+```
+
+- Kontrak AE diverifikasi di `ae/production/src/schema.py` (`GenerateSummaryRequest` / `GenerateSummaryResponse`) dan `src/genai/summary.py`.
+- **Dua timeout berlapis:** Gemini 10 detik (`GEMINI_TIMEOUT_SECONDS`, di AI) < `AI_TIMEOUT_MS` 30 detik (di backend). Gemini timeout/kuota habis/key kosong ditangani AI sendiri → `200` `source: "fallback"`, backend tidak ikut campur.
+- Read-only: tidak menulis ke DB dan **tidak** ke `ai_parse_logs`.
+- `catatan_khusus` berisi teks bebas pelanggan dan bisa diteruskan AI ke Gemini; lihat ERD §5 #39.
+
 ---
 
 ## 7. Environment Variables
@@ -877,6 +915,9 @@ Satu arah: hanya `diproses → selesai`, hanya untuk order `confirmed`. Tidak me
 | `JWT_EXPIRES_IN` | backend | `7d` | |
 | `AI_SERVICE_URL` | backend | `http://ai:8000` | **Di Docker pakai `ai`** |
 | `AI_TIMEOUT_MS` | backend | `30000` | Timeout axios ke AI → lewat = `502 AI_SERVICE_ERROR` |
+| `GEMINI_API_KEY` | ai | *(kosong)* | Secret Google AI Studio (dipegang Fatiyya). **Jangan commit.** Kosong = ringkasan fallback (`missing_api_key`). Dibaca container `ai`, bukan backend; diteruskan lewat `docker-compose.yml` (`${GEMINI_API_KEY:-}`) |
+| `GEMINI_MODEL` | ai | `gemini-2.5-flash` | |
+| `GEMINI_TIMEOUT_SECONDS` | ai | `10` | Batas panggilan Gemini. **Harus lebih kecil** dari `AI_TIMEOUT_MS` (30 detik) |
 | `CORS_ORIGIN` | backend | `http://localhost:5173` | Origin FE; boleh beberapa, pisah koma |
 | `NODE_ENV` | backend | `development` | |
 | `SEED_ADMIN_USERNAME` | backend | `admin@kantin.test` | Handle login (`users.username`). **Wajib format email** agar bisa diketik di input `type="email"` FE |
@@ -906,6 +947,11 @@ INVITE_CODE=BAIIQ2026
 POSTGRES_USER=postgres
 POSTGRES_PASSWORD=postgres
 POSTGRES_DB=kantin_baiiq
+
+# --- AI generatif (dipakai service `ai`, bukan backend) ---
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-2.5-flash
+GEMINI_TIMEOUT_SECONDS=10
 ```
 
 **Seed:** `config/seed.js` dijalankan sekali saat startup. Kalau `users` kosong → buat dari `SEED_ADMIN_*`. Kalau sudah ada → **skip** (idempotent). Register **bukan** jalur utama: `POST /auth/register` hanya hidup kalau `INVITE_CODE` diisi, dan akun hasil register dibuat `owner`.
@@ -982,6 +1028,9 @@ services:
     ports: ["8000:8000"]
     environment:
       ORDER_PARSER_MODEL_DIR: /app/artifacts/order_parser_v1
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}               # secret, isi di .env server (jangan hardcode)
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GEMINI_TIMEOUT_SECONDS: ${GEMINI_TIMEOUT_SECONDS:-10}
     volumes:
       - ../../ae/production/artifacts:/app/artifacts:ro   # bobot model di-gitignore
     healthcheck:
@@ -1120,6 +1169,7 @@ Register **tidak wajib**: halaman Daftar FE memanggil `POST /api/v1/auth/registe
 | RBAC penuh | ⚠️ Minimal | 2 role (admin, owner). Owner-only: hapus menu, ubah `kuota_awal`, **cancel pesanan (semua status)**. |
 | Dashboard analitik/tren (Streamlit) | ⚠️ Opsional, terpisah | Tim DS konsumsi PostgreSQL **read-only** langsung; bukan lewat API. Tidak dihitung dalam MVP backend. |
 | Riwayat Gen AI | ✅ Ada | Tabel `ai_parse_logs` (migrasi 002): input, hasil AI, status sukses/gagal, user. Belum ada endpoint untuk membacanya — query lewat SQL |
+| Ringkasan harian Gen AI | ✅ Ada | `POST /dashboard/generate-summary` (Gemini + fallback template). Read-only; hasil **tidak disimpan** dan tidak masuk `ai_parse_logs`. Belum ada rate limiting/cache, jadi tiap panggilan memakai kuota Gemini |
 | Audit trail penuh | ⚠️ Minimal | Hanya `orders.created_by_user_id` (confirm order). Ubah/hapus menu, cancel, ubah status operasional **belum** di-audit. Kalau butuh, tambah tabel `audit_log` di iterasi berikutnya. |
 | Unit test | ⚠️ Opsional | Prioritas manual Postman |
 | Swagger / OpenAPI | ⚠️ Opsional | Kontrak ERD sudah acuan |
@@ -1316,9 +1366,20 @@ const Joi = require('joi');
 const { dateString } = require('./common');
 
 const dashboardQuery = Joi.object({ tanggal: dateString.optional() });
-module.exports = { dashboardQuery };
+
+// catatan_khusus sengaja tidak diterima dari FE: diambil dari pesanan confirmed di DB.
+// forecast_besok: teks pendek atau object apa adanya (bentuk dari modul forecasting DS).
+const generateSummarySchema = Joi.object({
+  tanggal: dateString.optional(),
+  forecast_besok: Joi.alternatives()
+    .try(Joi.string().trim().max(1000), Joi.object().unknown(true))
+    .allow(null)
+    .optional(),
+});
+
+module.exports = { dashboardQuery, generateSummarySchema };
 ```
 
 > Catatan implementasi `updateMenuSchema`: Joi menjalankan `stripUnknown` sebelum `.min(1)`, jadi body `{ "nama_menu": "x" }` menjadi `{}` lalu ditolak `400`. Itu perilaku yang diinginkan.
 
-> **Batas nilai di blok ini adalah sumber implementasi** dan dicerminkan di [`ERD_AND_API_CONTRACT.md`](ERD_AND_API_CONTRACT.md) §4 (tabel "Batas nilai & panjang"): `kuota_awal`/`sisa_kuota` 0–10000, `jumlah_porsi` 1–1000, `harga` 0–10.000.000, `catatan_item` ≤500, `catatan_transaksi` ≤1000, `nama_menu` ≤150, `nama_pemesan_aktual` ≤100, `pengirim_akun`/`metode_antar` ≤100, `raw_text_wa` ≤20000, `alasan_review` ≤500. Kalau berubah, ubah di dua tempat sekaligus.
+> **Batas nilai di blok ini adalah sumber implementasi** dan dicerminkan di [`ERD_AND_API_CONTRACT.md`](ERD_AND_API_CONTRACT.md) §4 (tabel "Batas nilai & panjang"): `kuota_awal`/`sisa_kuota` 0–10000, `jumlah_porsi` 1–1000, `harga` 0–10.000.000, `catatan_item` ≤500, `catatan_transaksi` ≤1000, `nama_menu` ≤150, `nama_pemesan_aktual` ≤100, `pengirim_akun`/`metode_antar` ≤100, `raw_text_wa` ≤20000, `alasan_review` ≤500, `forecast_besok` (string) ≤1000. Kalau berubah, ubah di dua tempat sekaligus.

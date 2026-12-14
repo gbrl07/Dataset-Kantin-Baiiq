@@ -62,7 +62,7 @@
 - [x] Membangun model AI sesuai kondisi data dari tim DS (`Stacked CRF` produksi & `IndoBERT Two-Stage` pembanding).
 - [x] Menerapkan tahapan preprocessing data sebelum masuk model AI (`preprocess.py`, `tokenisasi()`, kamus normalisasi).
 - [ ] **AUDIT `README.md`**: Mencantumkan secara eksplisit daftar sumber setiap dataset, model pre-trained (`indobenchmark/indobert-base-p1`), library (`sklearn-crfsuite`, `scikit-learn`, `rapidfuzz`, `FastAPI`, dll.), serta API generatif yang digunakan.
-- [ ] **PRIORITAS KRITIS — Fitur Tambahan Generatif AI (API Proprietary: Gemini / OpenAI)**: Merancang dan membangun endpoint generatif AI (usulan: *Rekap Harian Dapur & Pemilik* yang mengubah data total porsi, sisa kuota, catatan khusus, dan forecast pesanan besok dari tim DS menjadi ringkasan singkat siap baca/kirim WA).
+- [x] **PRIORITAS KRITIS — Fitur Tambahan Generatif AI (API Proprietary: Gemini / OpenAI)**: Merancang dan membangun endpoint generatif AI (`POST /api/v1/generate-summary` — *Rekap Harian Dapur & Pemilik* menggunakan `google-genai` dengan input rekap porsi, sisa kuota, catatan khusus, dan forecast opsional menjadi ringkasan siap baca/kirim WA; selesai di branch `feat/ae-generate-summary`, siap merge & integrasi ke Express FS).
 - [x] Membandingkan minimal 2 model dengan metrik yang sama (`ITEM_F1` pada 5-Fold Dev 279 baris & 1× Locked Test 71 baris) serta menuliskan tabel perbandingan & alasan pemilihan model terbaik di `README.md`.
 - [ ] **Deploy & Integrasi REST API FastAPI Online**: Deploy layanan `ae/production/` (CPU-only dengan `stacked_crf_v1` 289.4 KB + endpoint generatif AI baru) ke layanan publik gratis agar dapat diakses online oleh backend Express tim FS.
 
@@ -71,9 +71,9 @@
 - [ ] *(Easy Win — Dokumentasi `README.md`)* Menjelaskan pemeriksaan & penanganan ketidakseimbangan kelas (`class_weight='balanced'`, 5-strata stratified split, 17 hard-negative) secara eksplisit di `README.md`.
 - [ ] *(Easy Win — Dokumentasi `README.md`)* Menuliskan pengaruh teknik peningkatan performa / eksperimen (perbandingan 9 konfigurasi CRF NB6, `ke_json` vs `decode_hybrid`, `NER-Only` vs `Two-Stage`) di `README.md`.
 - [x] Menguji model pada data uji yang disisihkan (*71 baris Locked Test*, `ITEM_F1`, `is_order_f1`) dan menuliskan hasilnya di `README.md`.
-- [ ] *(Easy Win — Terkait Fitur Generatif)* Menyusun **prompt terstruktur (template / few-shot)** agar gaya bahasa ringkasan konsisten dengan operasional Kantin Baiiq MBR.
-- [x] Menyepakati kontrak API bersama tim FS (`POST /api/v1/parse-order`, schema request/response, kode error) — *perlu ditambah kontrak endpoint generatif baru*.
-- [ ] *(Easy Win — Wajib Rapi)* Menangani input tidak valid dan kegagalan layanan AI (termasuk saat API generatif lambat / mencapai batas kuota gratis) dengan pesan jelas + mekanisme *graceful fallback* template deterministik.
+- [x] *(Easy Win — Terkait Fitur Generatif)* Menyusun **prompt terstruktur (template / few-shot)** agar gaya bahasa ringkasan konsisten dengan operasional Kantin Baiiq MBR (`ae/production/src/genai/summary.py`, 2 contoh *few-shot* + instruksi anti-halusinasi).
+- [x] Menyepakati kontrak API bersama tim FS (`POST /api/v1/parse-order` + `POST /api/v1/generate-summary`, schema request/response, kode error).
+- [x] *(Easy Win — Wajib Rapi)* Menangani input tidak valid dan kegagalan layanan AI (termasuk saat API generatif kosong key / lambat timeout / mencapai batas kuota 429 / halusinasi angka / JSON rusak) dengan pesan jelas + mekanisme *graceful fallback* template deterministik (`test_generate_summary.py`).
 - [ ] *(Easy Win — Bawaan FastAPI)* Menyediakan dokumentasi **Swagger / OpenAPI (`/docs`)** yang lengkap dengan contoh payload dan dapat dicoba langsung secara online.
 - [ ] *(Opsional / Di Luar Scope MVP Kecuali Diminta Advisor)* Model pendukung tambahan (misal sentimen), sistem RAG + vector DB, klasifikasi ≥4 intent + routing RAG, pengujian 10 pertanyaan out-of-context chatbot, integrasi WhatsApp Cloud API / Telegram.
 

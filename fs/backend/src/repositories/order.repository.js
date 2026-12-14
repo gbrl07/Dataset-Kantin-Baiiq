@@ -76,6 +76,16 @@ const getSummaryByTanggal = async (tanggal, client = pool) => {
   };
 };
 
+// Baris per item dari pesanan confirmed hari itu, bahan `catatan_khusus` untuk generate-summary.
+// Cuma nama panggilan pemesan; tanpa raw_text_wa / pengirim_akun (hemat data yang dikirim ke Gemini).
+const findConfirmedItemNotes = async (tanggal, client = pool) =>
+  (await client.query(
+    `SELECT o.nama_pemesan_aktual AS nama_pemesan, oi.nama_menu, oi.jumlah_porsi, oi.catatan_item,
+            o.catatan_transaksi, o.metode_antar
+     FROM orders o JOIN order_items oi ON oi.order_id = o.id
+     WHERE o.tanggal_pesan = $1 AND o.status = 'confirmed'
+     ORDER BY o.created_at, oi.nama_menu, oi.id
+     LIMIT 500`, [tanggal])).rows;
 
 module.exports = { findById, findByIdForUpdate, findAllByFilter, findItemsByOrderId, findItemsByOrderIds,
-  create, update, bulkCreateItems, deleteItemsByOrderId, markKitchenDone, getSummaryByTanggal };
+  create, update, bulkCreateItems, deleteItemsByOrderId, markKitchenDone, getSummaryByTanggal, findConfirmedItemNotes };
