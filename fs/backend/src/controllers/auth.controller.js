@@ -9,4 +9,5 @@ module.exports = {
   login: handle((req) => service.login(req.body)),
   register: handle((req) => service.register(req.body), 201),
   me: handle((req) => service.me(req.user.id)),
+  changePassword: handle((req) => service.changePassword(req.user.id, req.body)),
 };

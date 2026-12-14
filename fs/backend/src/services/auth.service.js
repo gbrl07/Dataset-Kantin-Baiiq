@@ -32,4 +32,13 @@ const me = async (id) => {
   return user;
 };
 
-module.exports = { login, register, me };
+const changePassword = async (id, { password_lama, password_baru }) => {
+  const user = await users.findByIdWithPassword(id);
+  if (!user) throw new AppError(401, 'INVALID_TOKEN', 'User tidak ditemukan');
+  if (!(await bcrypt.compare(password_lama, user.password_hash)))
+    throw new AppError(400, 'INVALID_PASSWORD', 'Password lama salah.');
+  await users.updatePassword(id, await bcrypt.hash(password_baru, 10));
+  return { message: 'Password berhasil diubah.' };
+};
+
+module.exports = { login, register, me, changePassword };

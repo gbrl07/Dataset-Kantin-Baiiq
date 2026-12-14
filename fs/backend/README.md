@@ -78,7 +78,7 @@ Semua di bawah `/api/v1`, kecuali login dan register wajib header `Authorization
 
 | Area | Endpoint |
 |---|---|
-| Auth | `POST /auth/login`, `POST /auth/register`, `GET /auth/me` |
+| Auth | `POST /auth/login`, `POST /auth/register`, `GET /auth/me`, `PUT /auth/password` |
 | Menu | `GET /menus`, `POST /menus`, `POST /menus/bulk`, `PUT /menus/:id`, `DELETE /menus/:id` (owner) |
 | Operasional | `PUT /operational/:tanggal` |
 | Pesanan | `GET /orders`, `GET /orders/:id`, `POST /orders/parse`, `POST /orders/confirm`, `PUT /orders/:id/confirm`, `POST /orders/:id/cancel` (owner), `PATCH /orders/:id/status-dapur` |

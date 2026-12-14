@@ -5,6 +5,7 @@ export const api = {
   login: (body) => client.post('/auth/login', body), // [BARU]
   register: (body) => client.post('/auth/register', body), // [BARU]
   getMe: () => client.get('/auth/me'),
+  changePassword: (body) => client.put('/auth/password', body), // [BARU]
 
   getMenus: (tanggal) => client.get('/menus', { params: { tanggal } }),
   createMenusBulk: (body) => client.post('/menus/bulk', body), // [BARU]

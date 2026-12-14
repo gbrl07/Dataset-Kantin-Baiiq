@@ -282,6 +282,8 @@ Berlaku untuk **semua endpoint**. Di luar batas → `400 VALIDATION_ERROR`. Angk
 | `nama` (register) | 1–100 char |
 | `email` (register) | format email valid, maks `150` char |
 | `password` | login 1–200 char; register 8–200 char |
+| `password_lama` (ganti password) | 1–200 char |
+| `password_baru` (ganti password) | 8–200 char |
 
 ### Format Response
 
@@ -308,6 +310,7 @@ Berlaku untuk **semua endpoint**. Di luar batas → `400 VALIDATION_ERROR`. Angk
 | `401` | `UNAUTHORIZED` | Tidak ada header Authorization / bukan format `Bearer <token>` |
 | `401` | `INVALID_TOKEN` | Token expired / salah / user di token sudah tidak ada di DB (mis. setelah reseed) → FE logout & login ulang |
 | `401` | `INVALID_CREDENTIALS` | Login salah (pesan sama untuk username/email salah maupun password salah) |
+| `400` | `INVALID_PASSWORD` | `PUT /auth/password` dengan `password_lama` salah (sengaja bukan `401`, supaya FE tidak mengira sesi habis) |
 | `403` | `FORBIDDEN` | Role tidak cukup (mis. admin mencoba aksi owner-only) |
 | `404` | `NOT_FOUND` | ID menu/order tidak ketemu, `daily_menu_id` di items tidak ada, route tidak dikenal |
 | `409` | `INSUFFICIENT_QUOTA` | Stok kurang saat konfirmasi |
@@ -425,6 +428,31 @@ Register akun staf dengan **kode undangan** (env `INVITE_CODE`). Dipakai halaman
 
 #### `GET /api/v1/auth/me`
 Ambil data user dari token (query DB by `req.user.id`). Response `200` berisi objek `user` (`id`, `username`, `nama_lengkap`, `role` — tanpa `password_hash`). User tidak ada di DB → `401 INVALID_TOKEN`.
+
+#### `PUT /api/v1/auth/password`
+Ganti password user yang sedang login. **Bukan** alur "lupa password": tidak ada reset lewat email, OTP, atau tautan. Wajib header `Authorization: Bearer <jwt>`; user diambil dari token (bukan dari body). Dipakai form Ganti Password di halaman Profile FE.
+
+**Request:**
+```json
+{ "password_lama": "kantin123", "password_baru": "kantinBaru123" }
+```
+
+**Aturan:**
+- `password_lama` wajib string 1–200 char; `password_baru` wajib string 8–200 char.
+- `password_lama` diverifikasi dengan `bcrypt.compare` terhadap hash di DB. Salah → `400 INVALID_PASSWORD` (**bukan** `401`, supaya FE tidak menganggap sesi habis lalu logout).
+- `password_baru` di-hash `bcrypt` (cost 10), lalu `users.password_hash` di-update. `updated_at` diperbarui trigger.
+- User di token sudah tidak ada → `401 INVALID_TOKEN`. Token tidak ada/expired → `401 UNAUTHORIZED`/`INVALID_TOKEN`.
+- Field lain di body di-strip; `role` dan `username` tidak berubah.
+
+**Response `200 OK`:**
+```json
+{
+  "success": true,
+  "data": { "message": "Password berhasil diubah." }
+}
+```
+
+> JWT yang sudah terbit **tetap valid** sampai masa berlakunya habis (`JWT_EXPIRES_IN`, default `7d`) karena belum ada token blacklist/revoke. User tidak otomatis logout setelah ganti password; FE cukup menampilkan notifikasi sukses.
 
 ---
 
@@ -1032,3 +1060,4 @@ Ringkasan harian untuk **dapur** dan **pemilik**, dibuat AI (Gemini) dengan **fa
 37. **`generate-summary` read-only dan datanya dari DB.** Backend yang mengambil `ringkasan_pesanan`, `rekap_dapur_per_menu`, dan `catatan_khusus` (item order `confirmed` hari itu); FE hanya boleh menentukan `tanggal` dan `forecast_besok`. Hasilnya **tidak disimpan** dan **tidak dicatat** di `ai_parse_logs`; setiap panggilan memanggil AI (dan memakai kuota Gemini) lagi. Belum ada rate limiting atau cache.
 38. **Gemini gagal ≠ error.** Key kosong, timeout, kuota habis, JSON rusak, atau angka keluaran tidak cocok dengan input → AI membalas `200` dengan `source: "fallback"` + `fallback_reason`. FE boleh menampilkan `source` (mis. label "template") supaya admin tahu ringkasan itu bukan dari Gemini. Hanya service AI yang mati/rusak yang menghasilkan `502 AI_SERVICE_ERROR`.
 39. **Data ke pihak ketiga.** Kalau `GEMINI_API_KEY` terisi, isi `catatan_khusus` (nama panggilan pemesan dan teks bebas `catatan_item` / `catatan_transaksi` / `metode_antar`) bisa diteruskan AI ke Gemini. `raw_text_wa`, `pengirim_akun`, harga, dan UUID tidak ikut. Karena `catatan_transaksi` teks bebas, isinya bisa memuat alamat atau nomor HP yang diketik pelanggan; pemfilteran isi teks itu **belum ada** di backend maupun di AI (target roadmap AE: tanpa nomor HP/alamat). Keputusan tim sebelum deploy.
+40. **Ganti password butuh password lama.** `PUT /auth/password` memverifikasi `password_lama` dulu; salah → `400 INVALID_PASSWORD` (bukan `401` agar tidak memicu logout di FE). Password baru minimal 8 char. JWT lama tetap berlaku sampai expired — belum ada pemutusan sesi/revoke token.
