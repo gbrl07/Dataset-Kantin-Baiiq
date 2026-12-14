@@ -9,10 +9,11 @@ import Review from './pages/Review';
 import Detail from './pages/Detail';
 import Rekap from './pages/Rekap';
 import Analitik from './pages/Analitik';
+import Profil from './pages/Profil';
 
 export default function App() {
   return (
-    <div className="mx-auto min-h-dvh max-w-md bg-stone-50 shadow-xl">
+    <div className="mx-auto min-h-dvh max-w-md bg-white shadow-xl">
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/pesanan/:id" element={<Detail />} />
           <Route path="/rekap" element={<Rekap />} />
           <Route path="/analitik" element={<Analitik />} />
+          <Route path="/profil" element={<Profil />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -1,14 +1,16 @@
+import { ChevronDown } from 'lucide-react';
 import { Navigate, useParams } from 'react-router-dom';
 import { api } from '../api';
 import { KitchenStatus, StatusBadge } from '../components/cards';
 import { PageHeader } from '../components/layout';
-import { Button, Card, ErrorState, Skeleton, useToast } from '../components/ui';
+import { Button, Card, ErrorState, Skeleton, useConfirm, useToast } from '../components/ui';
 import { rupiah, tanggalPanjang, totalHarga } from '../lib/format';
 import { useAsync } from '../lib/useAsync';
 
 export default function Detail() {
   const { id } = useParams();
   const toast = useToast();
+  const confirm = useConfirm();
   const { data: order, error, loading, reload } = useAsync(() => api.getOrder(id), [id]);
 
   if (loading) return <div className="p-4"><Skeleton /></div>;
@@ -16,7 +18,8 @@ export default function Detail() {
   if (order.status === 'needs_review') return <Navigate to={`/pesanan/${id}/review`} replace />;
 
   const cancel = async () => {
-    if (!window.confirm('Batalkan pesanan ini? Stok akan dikembalikan.')) return;
+    const ok = await confirm({ title: 'Batalkan pesanan ini?', message: 'Porsinya akan dikembalikan ke stok hari itu.', yes: 'Ya, batalkan', no: 'Tidak', danger: true });
+    if (!ok) return;
     try {
       await api.cancelOrder(id);
       toast('Pesanan dibatalkan, stok dikembalikan.');
@@ -27,7 +30,7 @@ export default function Detail() {
   };
 
   const info = [
-    ['Dikirim oleh', order.pengirim_akun],
+    ['Nama staf (titipan)', order.pengirim_akun],
     ['Catatan pengantaran', order.catatan_transaksi],
     ['Metode antar', order.metode_antar],
     ['Dibatalkan pada', order.cancelled_at && new Date(order.cancelled_at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })],
@@ -53,15 +56,15 @@ export default function Detail() {
               </li>
             ))}
           </ol>
-          <p className="flex justify-between border-t pt-2 font-bold"><span>Total</span><span>{rupiah(totalHarga(order.items))}</span></p>
+          <p className="flex justify-between border-t border-ink pt-2 font-bold"><span>Total</span><span>{rupiah(totalHarga(order.items))}</span></p>
           <dl className="mt-3 space-y-1 text-sm">
-            {info.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt className="inline text-stone-500">{k}: </dt><dd className="inline">{v}</dd></div>)}
+            {info.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt className="inline text-muted">{k}: </dt><dd className="inline">{v}</dd></div>)}
           </dl>
           {order.status === 'confirmed' && <div className="mt-3"><KitchenStatus order={order} onChange={reload} /></div>}
         </Card>
         {order.raw_text_wa && (
-          <details className="rounded-xl bg-stone-100 p-3 text-sm">
-            <summary className="cursor-pointer font-semibold">Chat asli</summary>
+          <details className="group rounded-xl border border-line p-3 text-sm">
+            <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">Chat asli <ChevronDown aria-hidden="true" className="size-4 text-brand transition group-open:rotate-180" /></summary>
             <p className="mt-2 whitespace-pre-wrap">{order.raw_text_wa}</p>
           </details>
         )}

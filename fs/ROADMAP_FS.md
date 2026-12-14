@@ -129,22 +129,45 @@ Memastikan layanan AI siap menerima permintaan:
   - [x] Dokumen kontrak REST API Backend ([`docs/ERD_AND_API_CONTRACT.md`](docs/ERD_AND_API_CONTRACT.md))
   - [x] Blueprint implementasi backend ([`docs/BLUEPRINT_BACKEND.md`](docs/BLUEPRINT_BACKEND.md))
 - **Backend (Express + PostgreSQL)**
-  - [ ] Setup project Express + PostgreSQL (`fs/docs/init.sql`), Docker Compose, & `GET /api/v1/health`
-  - [ ] Auth: login (`username`/`email`) + register invite + JWT
-  - [ ] Status operasional & menu harian (`PUT /api/v1/operational/:tanggal`, CRUD `/api/v1/menus`, `POST /api/v1/menus/bulk`)
-  - [ ] Bridge AI parser (`POST /api/v1/orders/parse` → FastAPI `POST /api/v1/parse-order`, tanpa `menu_alias`)
-  - [ ] Transaksi order, konfirmasi HITL, review, batal (`POST /api/v1/orders/confirm`, `PUT /api/v1/orders/:id/confirm`, `GET /api/v1/orders`, `POST /api/v1/orders/:id/cancel`, `PATCH /api/v1/orders/:id/status-dapur`)
-  - [ ] Endpoint ringkasan dapur (`GET /api/v1/dashboard/summary`)
+  - [x] Setup project Express + PostgreSQL, Docker Compose, & health check
+  - [x] Auth: login + register invite + JWT + `GET /api/v1/auth/me`
+  - [x] Status operasional & menu harian (`PUT /api/v1/operational/:tanggal`, CRUD `/api/v1/menus`, `POST /api/v1/menus/bulk`)
+  - [x] Bridge AI parser (`POST /api/v1/orders/parse` → FastAPI `POST /api/v1/parse-order`), riwayat di `ai_parse_logs`
+  - [x] Transaksi order, konfirmasi HITL, review, batal, status dapur
+  - [x] Endpoint ringkasan dapur (`GET /api/v1/dashboard/summary`) & ringkasan Gen AI (`POST /api/v1/dashboard/generate-summary`)
+  - [ ] Ganti password (`PUT /api/v1/auth/password`, usulan) — **Samuel**
 - **Frontend (React Mobile Web)**
-  - [ ] Halaman manajemen status operasional & *Daily Active Menu* + kuota pagi
-  - [ ] Form paste chat WA → preview hasil parsing & koreksi HITL
-  - [ ] Antrean & filter `needs_review` (termasuk *proxy ordering* & `alasan_review`)
-  - [ ] Dashboard rekap dapur *real-time* (total porsi, sisa kuota, catatan khusus)
+  - [x] *Daily Active Menu* + kuota pagi (input, katalog, edit, hapus)
+  - [ ] Pengaturan status operasional (buka / PO / tutup): belum ada di tampilan, diusulkan tidak dibuat (bukan fitur wajib)
+  - [x] Form paste chat WA → preview hasil parsing & koreksi HITL
+  - [x] Antrean & filter `needs_review` (termasuk *proxy ordering* & `alasan_review`)
+  - [x] Dashboard rekap dapur (total porsi, sisa kuota, catatan khusus, status dapur)
+  - [x] Ringkasan AI di halaman Rekap (untuk dapur & pemilik, bisa disalin ke WA)
+  - [x] Redesain sesuai desain UI (ikon, dropdown, dan pop up sendiri)
+  - [ ] Form ganti password di Profile aktif (menunggu endpoint backend) — **Jelita**
 - **Integrasi & Deployment**
   - [ ] Uji *end-to-end* (4 *edge cases*: `*Nama - Alamat*`, nominal rupiah/bersyarat, paket `+`, *proxy ordering*)
   - [ ] Deployment *free-tier* (Frontend, Backend Express, & FastAPI) siap demo
 
 ### Log Progres
+
+#### 14 Des 2026
+**Sudah dikerjakan (Frontend)**
+- Redesain seluruh halaman sesuai desain UI, termasuk halaman Profile dan centang pesanan titipan staf.
+- Ikon Lucide, dropdown dan pop up konfirmasi sendiri, header dan tampilan HP dirapikan.
+- Ringkasan AI di halaman Rekap.
+- Diuji di mode data tiruan (build, unit test, dan klik alur utama di browser). **Tampilan baru dan Ringkasan AI belum diuji penuh dengan backend asli.**
+
+**Belum / perlu ditindaklanjuti**
+- [ ] Samuel: endpoint ganti password (pakai token, body `password_lama` & `password_baru`; password lama salah jangan balas `401`).
+- [ ] Jelita: aktifkan form ganti password setelah endpoint ada.
+- [ ] FS: uji ulang end-to-end dengan backend asli, termasuk 4 *edge cases*.
+- [ ] FS: deployment *free-tier* (Frontend, Backend, AI) agar bisa diakses publik.
+- [ ] Jelita: konfirmasi ke Samuel bahwa status operasional tidak ditampilkan dulu (backend tetap ada).
+- [ ] FS + tim: putuskan soal nama pemesan & catatan yang ikut terkirim ke Gemini (kontrak API butir 39).
+- [ ] FS + DS: forecast harian belum tersambung ke aplikasi (yang tampil baru data historis).
+
+> Catatan: hapus menu dan batalkan pesanan hanya bisa dilakukan akun dengan role `owner`.
 
 #### 6 Des 2026
 - ✅ **Kontrak REST API & Arsitektur Backend** ([`docs/ERD_AND_API_CONTRACT.md`](docs/ERD_AND_API_CONTRACT.md)): Alur Frontend (React.js) ↔ Backend (Node.js + Express) ↔ PostgreSQL ↔ AI Service, format response standar, serta endpoint `/api/v1` (health, auth login/register, operational, menus + bulk, orders parse/confirm/cancel/status-dapur, dashboard).

@@ -65,6 +65,10 @@ const routes = [
     db.users.push({ nama: body.nama, email: body.email, password: body.password });
     return { token: `mock-${body.email}`, user: { nama: body.nama, email: body.email } };
   }],
+  ['get', /^\/auth\/me$/, (db, { token }) => {
+    const u = db.users.find((x) => `mock-${x.email}` === token) ?? db.users[0];
+    return { username: u.email, nama_lengkap: u.nama, role: 'owner' };
+  }],
   ['get', /^\/menus$/, (db, { params }) => {
     const tanggal = params.tanggal ?? todayWIB();
     return { tanggal, status_operasional: db.operational[tanggal]?.status_operasional ?? 'BUKA_REGULER', menus: db.menus.filter((m) => m.tanggal === tanggal) };
@@ -150,6 +154,25 @@ const routes = [
   }],
 ];
 
+// tiruan POST /dashboard/generate-summary: selalu "fallback" (tanpa Gemini)
+routes.push(['post', /^\/dashboard\/generate-summary$/, (db, { body }) => {
+  const tanggal = body.tanggal ?? todayWIB();
+  const day = db.orders.filter((o) => o.tanggal_pesan === tanggal && o.status === 'confirmed');
+  const porsi = day.reduce((s, o) => s + o.items.reduce((t, i) => t + i.jumlah_porsi, 0), 0);
+  const review = db.orders.filter((o) => o.tanggal_pesan === tanggal && o.status === 'needs_review').length;
+  const menus = db.menus.filter((m) => m.tanggal === tanggal);
+  const habis = menus.filter((m) => m.sisa_kuota === 0).map((m) => m.nama_menu);
+  return {
+    tanggal,
+    ringkasan_dapur: `Total ${porsi} porsi dari ${day.length} pesanan terkonfirmasi.`,
+    ringkasan_pemilik: `${day.length} pesanan terkonfirmasi (${porsi} porsi), ${review} pesanan masih perlu dicek.`,
+    poin_penting: [`Menu habis: ${habis.join(', ') || 'belum ada'}.`, `${review} pesanan menunggu dicek admin.`],
+    source: 'fallback',
+    model_used: 'template-deterministik',
+    fallback_reason: 'missing_api_key',
+  };
+}]);
+
 export async function mockAdapter(config) {
   await new Promise((r) => setTimeout(r, 250));
   const url = config.url;
@@ -158,7 +181,7 @@ export async function mockAdapter(config) {
     for (const [method, pattern, handler] of routes) {
       const match = url.match(pattern);
       if (config.method !== method || !match) continue;
-      const data = handler(db, { id: match[1], params: config.params ?? {}, body: config.data ? JSON.parse(config.data) : {} });
+      const data = handler(db, { token: String(config.headers?.Authorization ?? '').replace('Bearer ', ''), id: match[1], params: config.params ?? {}, body: config.data ? JSON.parse(config.data) : {} });
       save(db);
       return { data: structuredClone({ success: true, data }), status: 200, statusText: 'OK', headers: {}, config };
     }

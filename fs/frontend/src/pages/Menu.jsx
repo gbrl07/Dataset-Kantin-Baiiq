@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { api } from '../api';
-import { MenuCard } from '../components/cards';
+import { MenuTable } from '../components/cards';
 import { AddButton, PageHeader } from '../components/layout';
-import { Button, EmptyState, ErrorState, Field, Sheet, Skeleton, useToast } from '../components/ui';
+import { Button, DateInput, EmptyState, ErrorState, Field, Modal, Skeleton, useConfirm, useToast } from '../components/ui';
 import { todayWIB } from '../lib/format';
 import { useAsync } from '../lib/useAsync';
 
@@ -32,7 +33,7 @@ function EditSheet({ menu, onClose, onSaved }) {
   };
 
   return (
-    <Sheet title="Edit menu" onClose={onClose}>
+    <Modal title="Edit Menu" onClose={onClose}>
       <form onSubmit={submit} className="space-y-3">
         <Field label="Nama menu"><input className="input" required value={form.nama_menu} onChange={set('nama_menu')} /></Field>
         <div className="grid grid-cols-2 gap-3">
@@ -43,18 +44,20 @@ function EditSheet({ menu, onClose, onSaved }) {
         <Field label="Harga (opsional)"><input className="input" type="number" min="0" value={form.harga} onChange={set('harga')} /></Field>
         <Button type="submit" className="w-full" loading={busy} disabled={tooMuch}>Simpan</Button>
       </form>
-    </Sheet>
+    </Modal>
   );
 }
 
 export default function Menu() {
   const toast = useToast();
   const [tanggal, setTanggal] = useState(todayWIB());
+  const confirm = useConfirm();
   const [editing, setEditing] = useState(null);
   const { data, error, loading, reload } = useAsync(() => api.getMenus(tanggal), [tanggal]);
 
   const remove = async (menu) => {
-    if (!window.confirm(`Hapus "${menu.nama_menu}"? Pesanan yang sudah ada tetap tersimpan, tapi tidak terhubung lagi ke menu ini.`)) return;
+    const ok = await confirm({ title: `Hapus ${menu.nama_menu}?`, message: 'Menu akan hilang dari katalog tanggal ini. Menu yang sudah dipesan tidak bisa dihapus.', yes: 'Ya, hapus', danger: true });
+    if (!ok) return;
     try {
       await api.deleteMenu(menu.id);
       toast('Menu dihapus.');
@@ -66,20 +69,26 @@ export default function Menu() {
 
   return (
     <>
-      <PageHeader title="Katalog Menu" back action={<AddButton date={tanggal} />} />
+      <PageHeader title="Katalog Menu" back />
       <main className="space-y-3 p-4">
-        <input aria-label="Tanggal" type="date" className="input" value={tanggal} onChange={(e) => e.target.value && setTanggal(e.target.value)} />
+        <div className="flex items-center gap-3">
+          <DateInput className="flex-1" aria-label="Tanggal" value={tanggal} onChange={(e) => e.target.value && setTanggal(e.target.value)} />
+          <AddButton date={tanggal} />
+        </div>
         {loading && <Skeleton />}
         {error && <ErrorState error={error} onRetry={reload} />}
-        {data?.menus.length === 0 && <EmptyState title="Belum ada menu di tanggal ini">Tekan "+ Tambah" untuk menambahkan.</EmptyState>}
-        {data?.menus.map((m) => (
-          <MenuCard key={m.id} menu={m}>
-            <div className="mt-3 flex gap-2">
-              <Button variant="secondary" className="flex-1" onClick={() => setEditing(m)}>Edit</Button>
-              <Button variant="danger" className="flex-1" onClick={() => remove(m)}>Hapus</Button>
-            </div>
-          </MenuCard>
-        ))}
+        {data?.menus.length === 0 && <EmptyState title="Belum ada menu di tanggal ini">Tekan tombol tambah di kanan atas.</EmptyState>}
+        {data?.menus.length > 0 && (
+          <MenuTable
+            menus={data.menus}
+            actions={(m) => (
+              <span className="flex justify-end">
+                <button type="button" aria-label={`Edit ${m.nama_menu}`} title="Edit" className="flex size-8 items-center justify-center rounded-lg text-brand hover:bg-lilac" onClick={() => setEditing(m)}><Pencil aria-hidden="true" className="size-4" /></button>
+                <button type="button" aria-label={`Hapus ${m.nama_menu}`} title="Hapus" className="flex size-8 items-center justify-center rounded-lg text-danger hover:bg-red-50" onClick={() => remove(m)}><Trash2 aria-hidden="true" className="size-4" /></button>
+              </span>
+            )}
+          />
+        )}
       </main>
       {editing && <EditSheet menu={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload(); }} />}
     </>

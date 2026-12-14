@@ -31,7 +31,9 @@ export const ALASAN_REVIEW = {
   item_kosong_perlu_cek: 'Item tidak terbaca, cek teks aslinya',
   low_confidence: 'AI kurang yakin, mohon dicek',
 };
-export const labelAlasan = (a) => ALASAN_REVIEW[a] ?? a ?? 'Perlu dicek manual';
+// AE bisa mengirim beberapa alasan sekaligus, dipisah koma
+export const labelAlasan = (a) =>
+  !a ? 'Perlu dicek manual' : String(a).split(',').map((s) => ALASAN_REVIEW[s.trim()] ?? s.trim()).join(' · ');
 
 export const STATUS_OPERASIONAL = {
   BUKA_REGULER: 'Buka',

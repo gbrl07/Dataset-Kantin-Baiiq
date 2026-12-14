@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import { X } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import kpi from '../../../../ds/aris/kpi_referensi_fs.json';
 import { api } from '../api';
 import { PageHeader } from '../components/layout';
-import { Button, Card, ErrorState, Field, useToast } from '../components/ui';
+import { Button, DateInput, ErrorState, Field, PlusCircle, useToast } from '../components/ui';
 import { namaHari, todayWIB } from '../lib/format';
 
 let rowId = 0;
@@ -21,7 +22,6 @@ export default function MenuInput() {
   // estimasi historis dari DS, hanya saran (tidak mengisi otomatis)
   const estimasi = kpi.estimasi_kuota_harian_awal[namaHari(tanggal).replace("Jum'at", 'Jumat')];
   const update = (key, field, value) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, [field]: value } : r)));
-  const totalStok = rows.reduce((s, r) => s + (Number(r.kuota_awal) || 0), 0);
 
   const save = async (e) => {
     e.preventDefault();
@@ -42,32 +42,32 @@ export default function MenuInput() {
 
   return (
     <>
-      <PageHeader title="Menu Hari Ini ☀" back />
-      <main className="space-y-4 p-4">
+      <PageHeader title="Buat Menu Harian" back />
+      <main className="p-4">
         <Field label="Tanggal" hint={estimasi && `Referensi historis: hari ${namaHari(tanggal)} rata-rata ±${Math.round(estimasi.estimasi_total_porsi_dasar)} porsi`}>
-          <input type="date" className="input" value={tanggal} onChange={(e) => e.target.value && setTanggal(e.target.value)} />
+          <DateInput value={tanggal} onChange={(e) => e.target.value && setTanggal(e.target.value)} />
         </Field>
-        <form onSubmit={save} className="space-y-3">
-            <p className="text-sm text-stone-600">{rows.length} menu · total stok {totalStok}</p>
-            {rows.map((r, i) => (
-              <Card key={r.key} className="space-y-2 !p-3">
-                <div className="flex items-center gap-2">
-                  <span className="w-5 text-sm font-bold">{i + 1}.</span>
-                  <input aria-label="Nama menu" className="input" required placeholder="Nama menu" value={r.nama_menu} onChange={(e) => update(r.key, 'nama_menu', e.target.value)} />
-                  <button type="button" aria-label="Hapus baris" className="size-10 text-2xl text-red-700" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))}>×</button>
+        <form onSubmit={save} className="mt-5 space-y-4">
+          {rows.map((r) => (
+            <fieldset key={r.key} className="space-y-2">
+              <div className="flex items-end gap-1">
+                <div className="flex-1">
+                  <Field label="Nama Menu"><input className="input" required placeholder="Ketik di sini…" value={r.nama_menu} onChange={(e) => update(r.key, 'nama_menu', e.target.value)} /></Field>
                 </div>
-                <div className="grid grid-cols-2 gap-2 pl-7">
-                  <input aria-label="Stok" className={`input ${r.kuota_awal === '' ? '!border-amber-500' : ''}`} type="number" min="0" required placeholder="Stok" value={r.kuota_awal} onChange={(e) => update(r.key, 'kuota_awal', e.target.value)} />
-                  <input aria-label="Harga" className="input" type="number" min="0" placeholder="Harga" value={r.harga} onChange={(e) => update(r.key, 'harga', e.target.value)} />
-                </div>
-              </Card>
-            ))}
-            <Button variant="secondary" className="w-full" onClick={() => setRows((rs) => [...rs, newRow()])}>+ Tambah menu</Button>
-            {error && <ErrorState error={error} />}
-            <div className="flex gap-2">
-              <Button variant="secondary" className="flex-1" onClick={() => navigate(-1)}>Batal</Button>
-              <Button type="submit" className="flex-1" loading={busy} disabled={!rows.length}>Simpan</Button>
-            </div>
+                {rows.length > 1 && <button type="button" aria-label="Hapus baris" className="flex size-11 shrink-0 items-center justify-center text-danger" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))}><X aria-hidden="true" className="size-5" /></button>}
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <Field label="Stok"><input className="input !text-sm" type="number" min="0" required placeholder="Masukkan angka" value={r.kuota_awal} onChange={(e) => update(r.key, 'kuota_awal', e.target.value)} /></Field>
+                <Field label="Harga"><input className="input !text-sm" type="number" min="0" placeholder="Masukkan angka" value={r.harga} onChange={(e) => update(r.key, 'harga', e.target.value)} /></Field>
+              </div>
+            </fieldset>
+          ))}
+          <Button variant="soft" className="w-full" onClick={() => setRows((rs) => [...rs, newRow()])}>Tambah Menu <PlusCircle /></Button>
+          {error && <ErrorState error={error} />}
+          <div className="flex justify-end gap-3">
+            <Button variant="secondary" className="min-w-24" onClick={() => navigate(-1)}>Cancel</Button>
+            <Button type="submit" className="min-w-24" loading={busy}>Save</Button>
+          </div>
         </form>
       </main>
     </>

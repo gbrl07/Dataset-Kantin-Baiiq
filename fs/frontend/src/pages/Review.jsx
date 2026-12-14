@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import { ChevronDown, Minus, Plus, TriangleAlert, X } from 'lucide-react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api';
 import { PageHeader } from '../components/layout';
-import { Button, Card, ErrorState, Field, Sheet, Skeleton, useToast } from '../components/ui';
-import { labelAlasan, METODE_ANTAR, rupiah, totalHarga } from '../lib/format';
+import { Button, Card, ErrorState, Field, Modal, PlusCircle, Select, Skeleton, useConfirm, useToast } from '../components/ui';
+import { labelAlasan, rupiah, tanggalPanjang, totalHarga } from '../lib/format';
 import { matchMenu, mergeDuplicateItems } from '../lib/orderItems';
 import { useAsync } from '../lib/useAsync';
 
@@ -49,11 +50,14 @@ function initialForm(order, draft, menus) {
 function OrderForm({ order, menus, tanggal, draft }) {
   const navigate = useNavigate();
   const toast = useToast();
+  const confirm = useConfirm();
   const [init] = useState(() => initialForm(order, draft, menus));
   const [form, setForm] = useState(init);
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(null);
+  const [asking, setAsking] = useState(false);
+  const [noteOpen, setNoteOpen] = useState({});
 
   const needsReview = order ? true : Boolean(draft.parsed?.needs_review);
   const alasan = order?.alasan_review ?? draft?.parsed?.alasan_review;
@@ -72,9 +76,23 @@ function OrderForm({ order, menus, tanggal, draft }) {
     setForm({ ...form, items });
   };
 
+  const validate = () => {
+    if (!form.nama.trim()) return new Error('Nama pemesan wajib diisi.');
+    if (!form.items.length || priced.some((i) => !i.nama_menu.trim() || i.jumlah_porsi < 1)) return new Error('Setiap item butuh nama menu dan jumlah minimal 1.');
+    return null;
+  };
+
+  // pesanan baru: tanya dulu mau disimpan sebagai apa
+  const askSave = () => {
+    const invalid = validate();
+    setError(invalid);
+    if (!invalid) setAsking(true);
+  };
+
   const submit = async (status) => {
-    if (!form.nama.trim()) return setError(new Error('Nama pemesan wajib diisi.'));
-    if (!form.items.length || priced.some((i) => !i.nama_menu.trim() || i.jumlah_porsi < 1)) return setError(new Error('Setiap item butuh nama menu dan jumlah minimal 1.'));
+    const invalid = validate();
+    if (invalid) return setError(invalid);
+    setAsking(false);
     setBusy(status);
     setError(null);
     const body = {
@@ -100,7 +118,8 @@ function OrderForm({ order, menus, tanggal, draft }) {
 
   const cancel = async () => {
     if (!order) return navigate('/pesanan');
-    if (!window.confirm('Batalkan pesanan ini?')) return;
+    const ok = await confirm({ title: 'Batalkan pesanan ini?', message: 'Pesanan akan dipindahkan ke daftar dibatalkan.', yes: 'Ya, batalkan', no: 'Tidak', danger: true });
+    if (!ok) return;
     try {
       await api.cancelOrder(order.id);
       toast('Pesanan dibatalkan.');
@@ -112,70 +131,88 @@ function OrderForm({ order, menus, tanggal, draft }) {
 
   return (
     <>
-      <PageHeader title="Cek Pesanan" back />
+      <PageHeader title="Review Pesanan" back />
       <main className="space-y-4 p-4">
-        {needsReview && <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-900">⚠ {labelAlasan(alasan)}</div>}
+        {needsReview && <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-900"><TriangleAlert aria-hidden="true" className="mr-1.5 inline size-4 align-text-bottom" />{labelAlasan(alasan)}</div>}
         {init.merged > 0 && <p className="text-sm text-amber-800">{init.merged} baris dengan menu yang sama sudah digabung.</p>}
-        <details className="rounded-xl bg-stone-100 p-3 text-sm" open={needsReview}>
-          <summary className="cursor-pointer font-semibold">Chat asli</summary>
-          <p className="mt-2 whitespace-pre-wrap">{rawText}</p>
+        <details className="group" open>
+          <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold">Chat Asli <ChevronDown aria-hidden="true" className="size-4 text-brand transition group-open:rotate-180" /></summary>
+          <p className="mt-1 whitespace-pre-wrap rounded-xl border border-line px-3 py-2 text-sm">{rawText}</p>
         </details>
 
-        <Field label="Nama pemesan"><input className="input" value={form.nama} onChange={set('nama')} /></Field>
-        <Field label="Dikirim oleh (akun WA)"><input className="input" value={form.pengirim} onChange={set('pengirim')} /></Field>
+        <Field label="Nama Pemesan"><input className="input" placeholder="Tulis nama pemesan di sini" value={form.nama} onChange={set('nama')} /></Field>
+        {init.pengirim && <Field label="Nama Staf (titipan)"><input className="input" value={form.pengirim} onChange={set('pengirim')} /></Field>}
+        <Field label="Tanggal Pesanan"><input className="input" readOnly value={tanggalPanjang(tanggal.slice(0, 10))} /></Field>
 
-        {form.items.map((row, n) => {
-          const menu = menus.find((m) => m.id === row.daily_menu_id);
-          const over = menu && Number(row.jumlah_porsi) > menu.sisa_kuota;
-          return (
-            <Card key={row.key} className={`space-y-2 !p-3 ${over ? '!border-red-400' : ''}`}>
-              <div className="flex items-center gap-2">
-                <select aria-label={`Menu item ${n + 1}`} className="input" value={row.daily_menu_id ?? ''} onChange={(e) => pickMenu(row, e.target.value)}>
-                  <option value="">Ad-hoc (di luar menu hari ini)</option>
-                  {menus.map((m) => <option key={m.id} value={m.id}>{m.nama_menu} (sisa {m.sisa_kuota})</option>)}
-                </select>
-                <button type="button" aria-label="Hapus item" className="size-10 text-2xl text-red-700" onClick={() => setItems((items) => items.filter((i) => i.key !== row.key))}>×</button>
-              </div>
-              {!row.daily_menu_id && <input aria-label="Nama menu ad-hoc" className="input !border-amber-500" placeholder="Nama menu" value={row.nama_menu} onChange={(e) => patch(row.key, { nama_menu: e.target.value })} />}
-              <div className="flex items-center gap-2">
-                <button type="button" aria-label="Kurangi" className="size-11 rounded-lg bg-stone-200 text-xl" onClick={() => patch(row.key, { jumlah_porsi: Math.max(1, Number(row.jumlah_porsi) - 1) })}>−</button>
-                <input aria-label="Jumlah porsi" type="number" min="1" className="input !w-20 text-center" value={row.jumlah_porsi} onChange={(e) => patch(row.key, { jumlah_porsi: e.target.value })} />
-                <button type="button" aria-label="Tambah" className="size-11 rounded-lg bg-stone-200 text-xl" onClick={() => patch(row.key, { jumlah_porsi: Number(row.jumlah_porsi) + 1 })}>+</button>
-                <span className="ml-auto text-sm text-stone-500">{rupiah(menu?.harga)}</span>
-              </div>
-              <input aria-label="Catatan item" className="input" placeholder="Catatan (paha, tidak pedas…)" value={row.catatan_item ?? ''} onChange={(e) => patch(row.key, { catatan_item: e.target.value })} />
-              {over && <p className="text-sm text-red-700">Melebihi sisa stok ({menu.sisa_kuota}).</p>}
-            </Card>
-          );
-        })}
-        <Button variant="secondary" className="w-full" onClick={() => setItems((items) => [...items, toRow({ nama_menu: '' }, menus)])}>+ Tambah item</Button>
+        <div className="space-y-3">
+          <p className="text-sm font-semibold">Pesanan</p>
+          {form.items.map((row, n) => {
+            const menu = menus.find((m) => m.id === row.daily_menu_id);
+            const qty = Number(row.jumlah_porsi) || 0;
+            const over = menu && qty > menu.sisa_kuota;
+            const showNote = noteOpen[row.key] ?? Boolean(row.catatan_item);
+            return (
+              <Card key={row.key} className={`space-y-2 !p-3 ${over ? '!border-danger' : ''}`}>
+                <div className="flex items-center gap-2">
+                  <Select
+                    label={`Menu item ${n + 1}`}
+                    className="flex-1"
+                    buttonClass="min-h-10 w-full rounded-lg bg-white font-semibold"
+                    value={row.daily_menu_id ?? ''}
+                    onChange={(v) => pickMenu(row, v)}
+                    options={[{ value: '', label: 'Di luar menu hari ini' }, ...menus.map((m) => ({ value: m.id, label: `${m.nama_menu} (sisa ${m.sisa_kuota})` }))]}
+                  />
+                  <button type="button" aria-label="Hapus item" className="flex size-9 shrink-0 items-center justify-center" onClick={() => setItems((items) => items.filter((i) => i.key !== row.key))}><X aria-hidden="true" className="size-4" /></button>
+                </div>
+                {!row.daily_menu_id && <input aria-label="Nama menu di luar katalog" className="input" placeholder="Nama menu: masukkan di sini" value={row.nama_menu} onChange={(e) => patch(row.key, { nama_menu: e.target.value })} />}
+                <div className="flex items-center gap-2 text-sm">
+                  <span>Jumlah pesanan:</span>
+                  <span className="flex items-center rounded-lg bg-sky">
+                    <button type="button" aria-label="Kurangi" className="flex size-9 items-center justify-center" onClick={() => patch(row.key, { jumlah_porsi: Math.max(1, qty - 1) })}><Minus aria-hidden="true" className="size-4" /></button>
+                    <input aria-label="Jumlah porsi" type="number" min="1" className="w-10 bg-transparent text-center font-semibold outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" value={row.jumlah_porsi} onChange={(e) => patch(row.key, { jumlah_porsi: e.target.value })} />
+                    <button type="button" aria-label="Tambah" className="flex size-9 items-center justify-center" onClick={() => patch(row.key, { jumlah_porsi: qty + 1 })}><Plus aria-hidden="true" className="size-4" /></button>
+                  </span>
+                  <span className="ml-auto whitespace-nowrap">{rupiah(menu?.harga == null ? null : menu.harga * qty)}</span>
+                </div>
+                <label className="flex min-h-8 items-center gap-2 text-sm">
+                  <input type="checkbox" className="size-4 accent-brand" checked={showNote} onChange={(e) => { setNoteOpen((o) => ({ ...o, [row.key]: e.target.checked })); if (!e.target.checked) patch(row.key, { catatan_item: '' }); }} />
+                  Catatan (misal sambal dipisah)
+                </label>
+                {showNote && <input aria-label="Catatan item" className="input" placeholder="Ketik catatan…" value={row.catatan_item ?? ''} onChange={(e) => patch(row.key, { catatan_item: e.target.value })} />}
+                {over && <p className="text-sm text-danger">Melebihi sisa stok ({menu.sisa_kuota}).</p>}
+              </Card>
+            );
+          })}
+          <Button variant="soft" className="w-full" onClick={() => setItems((items) => [...items, toRow({ nama_menu: '' }, menus)])}>Tambah Pesanan <PlusCircle /></Button>
+        </div>
 
-        <Field label="Catatan pengantaran"><input className="input" value={form.catatan} onChange={set('catatan')} placeholder="Alamat, titip satpam…" /></Field>
-        <Field label="Metode antar">
-          <input className="input" list="metode" value={form.metode} onChange={set('metode')} />
-          <datalist id="metode">{METODE_ANTAR.map((m) => <option key={m} value={m} />)}</datalist>
-        </Field>
-        <p className="flex justify-between text-lg font-bold"><span>Total</span><span>{rupiah(totalHarga(priced))}</span></p>
+        <Field label="Catatan Pengantaran"><input className="input" value={form.catatan} onChange={set('catatan')} placeholder="Ketik di sini…" /></Field>
+        <p className="flex justify-between font-bold"><span>Total</span><span>{rupiah(totalHarga(priced))}</span></p>
 
         {error && <ErrorState error={error} />}
-        {order || !needsReview ? (
-          <Button className="w-full" loading={busy === 'confirmed'} onClick={() => submit('confirmed')}>{order ? 'Konfirmasi' : 'Simpan & Konfirmasi'}</Button>
-        ) : (
-          <Button className="w-full" loading={busy === 'needs_review'} onClick={() => submit('needs_review')}>Simpan ke Antrean Cek</Button>
-        )}
-        {!order && !needsReview && <Button variant="ghost" className="w-full" onClick={() => submit('needs_review')}>Simpan dulu, cek nanti</Button>}
-        {!order && needsReview && <Button variant="ghost" className="w-full" onClick={() => submit('confirmed')}>Sudah saya cek, langsung konfirmasi</Button>}
-        <Button variant={order ? 'danger' : 'secondary'} className="w-full" onClick={cancel}>{order ? 'Batalkan pesanan' : 'Batal'}</Button>
+        <div className="flex gap-4 pt-2">
+          <Button variant={order ? 'danger' : 'secondary'} className="flex-1" onClick={cancel}>{order ? 'Batalkan pesanan' : 'Batalkan'}</Button>
+          <Button className="flex-1" loading={busy !== null} onClick={order ? () => submit('confirmed') : askSave}>{order ? 'Konfirmasi' : 'Simpan'}</Button>
+        </div>
       </main>
 
+      {asking && (
+        <Modal title="Apakah yakin ingin menyimpan pesanan?" onClose={() => setAsking(false)}>
+          <div className="flex gap-3">
+            <Button variant="secondary" className="flex-1 !px-2 text-sm" onClick={() => submit('needs_review')}>Simpan untuk Dicek</Button>
+            <Button className="flex-1 !px-2 text-sm" onClick={() => submit('confirmed')}>Simpan Pesanan</Button>
+          </div>
+        </Modal>
+      )}
+
       {saved && (
-        <Sheet title="Pesanan berhasil disimpan" onClose={() => navigate('/pesanan', { replace: true })}>
-          <p className="mb-4 text-stone-600">{saved.status === 'confirmed' ? 'Stok sudah dikurangi.' : 'Masuk antrean cek. Stok belum dikurangi.'}</p>
-          <div className="flex gap-2">
+        <Modal title="Pesanan berhasil disimpan" onClose={() => navigate('/pesanan', { replace: true })}>
+          <p className="mb-4 text-center text-sm text-muted">{saved.status === 'confirmed' ? 'Stok sudah dikurangi.' : 'Masuk antrean cek. Stok belum dikurangi.'}</p>
+          <div className="flex gap-3">
             <Button variant="secondary" className="flex-1" onClick={() => navigate(saved.status === 'confirmed' ? `/pesanan/${saved.id}` : '/pesanan?tab=cek', { replace: true })}>Lihat</Button>
             <Button className="flex-1" onClick={() => navigate('/pesanan', { replace: true })}>Tambah lagi</Button>
           </div>
-        </Sheet>
+        </Modal>
       )}
     </>
   );

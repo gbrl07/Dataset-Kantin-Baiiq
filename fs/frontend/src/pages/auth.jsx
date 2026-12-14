@@ -1,17 +1,20 @@
 import { useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import nasiLemak from '../assets/nasi-lemak.png';
 import { api } from '../api';
 import { TOKEN_KEY, USE_MOCK } from '../api/client';
+import { Brand } from '../components/layout';
 import { Button, ErrorState, Field } from '../components/ui';
 
 export function Landing() {
   if (localStorage.getItem(TOKEN_KEY)) return <Navigate to="/beranda" replace />;
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 p-8 text-center">
-      <h1 className="text-3xl font-bold">Selamat Datang di<br />Kantin Baiiq</h1>
-      <div className="flex size-40 items-center justify-center rounded-full bg-orange-100 text-7xl" aria-hidden="true">🍱</div>
-      <Link to="/login" className="w-full rounded-xl bg-orange-700 py-3 font-semibold text-white">Masuk</Link>
-      <Link to="/register" className="text-sm text-stone-600 underline">atau daftar akun</Link>
+    <main className="flex min-h-dvh flex-col items-center px-8 pb-10 pt-20 text-center">
+      <h1><Brand className="text-4xl" /></h1>
+      <img src={nasiLemak} alt="Nasi lemak dengan lauk" className="mt-6 w-full max-w-[16rem]" />
+      <Link to="/login" className="mt-12 w-full rounded-xl bg-sky py-3 font-semibold hover:brightness-95">Masuk</Link>
+      <p className="mt-4 text-sm">Belum punya akun? <Link to="/register" className="text-brand">Daftar di sini</Link></p>
     </main>
   );
 }
@@ -35,9 +38,10 @@ function AuthForm({ title, fields, submit, submitLabel, footer }) {
     }
   };
   return (
-    <main className="p-6">
-      <Link to="/" className="text-2xl" aria-label="Kembali">←</Link>
-      <h1 className="my-6 text-3xl font-bold">{title}</h1>
+    <main className="flex min-h-dvh flex-col px-8 pb-10 pt-6">
+      <Link to="/" className="-ml-3 flex size-9 items-center justify-center" aria-label="Kembali"><ArrowLeft aria-hidden="true" className="size-5" /></Link>
+      <div className="mb-8 mt-6 text-center"><Brand className="text-4xl" /></div>
+      <h1 className="sr-only">{title}</h1>
       <form onSubmit={onSubmit} className="space-y-4">
         {fields.map(([name, label, type = 'text', hint]) => (
           <Field key={name} label={label} hint={hint}>
@@ -45,9 +49,9 @@ function AuthForm({ title, fields, submit, submitLabel, footer }) {
           </Field>
         ))}
         {state.error && <ErrorState error={state.error} />}
-        <Button type="submit" className="w-full" loading={state.loading}>{submitLabel}</Button>
+        <div className="pt-3"><Button type="submit" variant="sky" className="w-full" loading={state.loading}>{submitLabel}</Button></div>
       </form>
-      <p className="mt-4 text-center text-sm text-stone-600">{footer}</p>
+      <p className="mt-4 text-center text-sm">{footer}</p>
     </main>
   );
 }
@@ -59,7 +63,7 @@ export const Login = () => (
     submit={api.login}
     submitLabel="Masuk"
     fields={[['email', 'Email', 'email', USE_MOCK && 'Akun contoh: admin@kantin.test'], ['password', 'Password', 'password', USE_MOCK && 'Password contoh: kantin123']]}
-    footer={<>Belum punya akun? <Link to="/register" className="underline">Daftar</Link></>}
+    footer={<>Belum punya akun? <Link to="/register" className="text-brand">Daftar di sini</Link></>}
   />
 );
 
@@ -68,8 +72,8 @@ export const Register = () => (
     key="register"
     title="Daftar"
     submit={api.register}
-    submitLabel="Daftar"
-    fields={[['nama', 'Nama'], ['email', 'Email', 'email'], ['password', 'Password', 'password', 'Minimal 8 karakter'], ['konfirmasi', 'Ulangi password', 'password'], ['kode_undangan', 'Kode undangan', 'text', USE_MOCK ? 'Kode contoh: BAIIQ2026' : 'Minta ke pemilik kantin']]}
-    footer={<>Sudah punya akun? <Link to="/login" className="underline">Masuk</Link></>}
+    submitLabel="Daftar Akun"
+    fields={[['nama', 'Nama'], ['email', 'Email', 'email'], ['password', 'Password', 'password', 'Minimal 8 karakter'], ['konfirmasi', 'Konfirmasi Password', 'password'], ['kode_undangan', 'Kode Undangan', 'text', USE_MOCK ? 'Kode contoh: BAIIQ2026' : 'Minta ke pemilik kantin']]}
+    footer={<>Sudah punya akun? <Link to="/login" className="text-brand">Masuk</Link></>}
   />
 );

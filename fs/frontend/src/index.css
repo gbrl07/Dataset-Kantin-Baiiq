@@ -1,4 +1,36 @@
 @import "tailwindcss";
 
-body { @apply bg-stone-200 text-stone-900 antialiased; }
-.input { @apply w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-base outline-none focus:border-orange-600 focus:ring-2 focus:ring-orange-200 disabled:bg-stone-100 disabled:text-stone-500; }
+/* Palet dan gradien dari dokumen redesain */
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #1e1e1e;
+  --color-muted: #555555;
+  --color-faint: #9b9b9b;
+  --color-brand: #6b5eff;
+  --color-line: #8393ff;
+  --color-sky: #aed1ff;
+  --color-soft: #e5f0ff;
+  --color-mist: #e4f0ff;
+  --color-lilac: #e7e4ff;
+  --color-danger: #fd0606;
+  --color-gold: #ffd700;
+  --color-bronze: #b87333;
+}
+
+@utility bg-banner { background-image: linear-gradient(90deg, #aed1ff 21%, #d9dee4 100%); }
+@utility bg-favorit { background-image: linear-gradient(180deg, #f1e7ff 54%, #bbe2ff 100%); }
+
+body { @apply bg-lilac font-sans text-ink antialiased; }
+.input { @apply w-full rounded-xl border border-line bg-white px-3 py-2.5 text-base outline-none placeholder:text-faint placeholder:italic focus:border-brand focus:ring-2 focus:ring-lilac disabled:bg-soft disabled:text-muted read-only:bg-soft/60; }
+select.input, input[type="date"].input { @apply read-only:bg-white; }
+input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; }
+
+/* ikon kalender bawaan diganti ikon lucide (lihat DateInput) */
+input[type="date"]::-webkit-calendar-picker-indicator { display: none; }
+input[type="date"] { min-height: 2.875rem; }
+/* tanpa tombol panah pada input angka */
+input[type="number"] { appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { appearance: none; margin: 0; }
+
+/* garis fokus keyboard mengikuti warna desain */
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
