@@ -69,6 +69,13 @@ const routes = [
     const u = db.users.find((x) => `mock-${x.email}` === token) ?? db.users[0];
     return { username: u.email, nama_lengkap: u.nama, role: 'owner' };
   }],
+  ['put', /^\/auth\/password$/, (db, { body, token }) => {
+    const u = db.users.find((x) => `mock-${x.email}` === token) ?? db.users[0];
+    if ((body.password_baru ?? '').length < 8) fail(400, 'VALIDATION_ERROR', 'Password baru minimal 8 karakter.');
+    if (!body.password_lama || body.password_lama !== u.password) fail(400, 'INVALID_PASSWORD', 'Password lama salah.');
+    u.password = body.password_baru;
+    return { message: 'Password berhasil diubah.' };
+  }],
   ['get', /^\/menus$/, (db, { params }) => {
     const tanggal = params.tanggal ?? todayWIB();
     return { tanggal, status_operasional: db.operational[tanggal]?.status_operasional ?? 'BUKA_REGULER', menus: db.menus.filter((m) => m.tanggal === tanggal) };

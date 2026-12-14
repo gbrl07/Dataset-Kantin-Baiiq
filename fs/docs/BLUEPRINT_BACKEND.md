@@ -223,6 +223,8 @@ Dataset-Kantin-Baiiq/
 |---|---|---|
 | `user.repository` | `findByUsername(username, client)` | POST /auth/login (bandingkan `lower(username) = lower($1)`) |
 | `user.repository` | `findById(id, client)` | middleware auth, GET /auth/me (`id, username, nama_lengkap, role`) |
+| `user.repository` | `findByIdWithPassword(id, client)` | PUT /auth/password (ambil `id, password_hash` untuk verifikasi password lama) |
+| `user.repository` | `updatePassword(id, password_hash, client)` | PUT /auth/password (update `users.password_hash`, trigger mengisi `updated_at`) |
 | `user.repository` | `create(payload, client)` | seed + POST /auth/register |
 | `user.repository` | `count(client)` | seed (cek kosong) |
 | `menu.repository` | `findByIdForUpdate(id, client)` | PUT /menus, DELETE /menus, confirm, cancel |
@@ -284,6 +286,7 @@ module.exports = { success, error };
 | 401 | `UNAUTHORIZED` | Tidak ada header Authorization |
 | 401 | `INVALID_TOKEN` | Token expired / salah / user di token sudah tidak ada di DB |
 | 401 | `INVALID_CREDENTIALS` | Login salah |
+| 400 | `INVALID_PASSWORD` | `PUT /auth/password` dengan `password_lama` salah (sengaja bukan `401`) |
 | 403 | `FORBIDDEN` | Role tidak cukup (aksi owner-only) |
 | 404 | `NOT_FOUND` | ID menu/order tidak ketemu, `daily_menu_id` di items tidak ada saat confirm, route tak dikenal |
 | 409 | `DUPLICATE_MENU` | Menu dobel di tanggal sama (**case-insensitive**: `Ayam` = `ayam`) |
@@ -432,7 +435,7 @@ cors({ origin: process.env.CORS_ORIGIN.split(',') })
 2. `config/seed.js` (idempotent).
 3. `app.listen(PORT)`.
 
-**Password:** `bcrypt` cost 10. Login: user tidak ada **dan** password salah → keduanya `401 INVALID_CREDENTIALS` dengan pesan identik.
+**Password:** `bcrypt` cost 10. Login: user tidak ada **dan** password salah → keduanya `401 INVALID_CREDENTIALS` dengan pesan identik. Ganti password (`PUT /auth/password`): password lama salah → `400 INVALID_PASSWORD` (bukan `401`); password baru di-hash dengan cost 10. Tidak ada alur lupa password/email reset, dan token JWT lama tidak di-revoke.
 
 ---
 
@@ -813,6 +816,16 @@ GET /auth/me       route: auth
   return { id, username, nama_lengkap, role }       // tanpa password_hash
   // Query kedua disengaja: req.user dari middleware hanya { id, role }
 
+PUT /auth/password  route: auth, validate({ body: changePasswordSchema })
+  // user id dari token (req.user.id), bukan dari body
+  user = userRepo.findByIdWithPassword(req.user.id)
+  if (!user) → throw 401 INVALID_TOKEN
+  if (!(await bcrypt.compare(body.password_lama, user.password_hash)))
+    → throw 400 INVALID_PASSWORD ("Password lama salah.")   // sengaja bukan 401
+  await userRepo.updatePassword(req.user.id, await bcrypt.hash(body.password_baru, 10))
+  return { message: 'Password berhasil diubah.' }
+  // token lama tetap valid sampai JWT_EXPIRES_IN habis (belum ada revoke/blacklist)
+
 GET /health & /api/v1/health & /api/health   (publik)
   pool.query('SELECT 1') ok  → success(res, { status:'ok', database:'connected', timestamp: ISO })
   gagal                      → 503 { success:false, error:{ code:'INTERNAL_ERROR',
@@ -1165,6 +1178,7 @@ Register **tidak wajib**: halaman Daftar FE memanggil `POST /api/v1/auth/registe
 | Rate limiting | ❌ Belum | Internal admin, low traffic |
 | Refresh token | ❌ Belum | JWT 7d cukup |
 | Register | ✅ Ada (opsional) | `POST /api/v1/auth/register`, digerbangi `INVITE_CODE`; akun hasil register = `owner`. Kosongkan env → endpoint selalu menolak |
+| Ganti password | ✅ Ada | `PUT /api/v1/auth/password` (auth, body `password_lama` & `password_baru`); password lama salah → `400 INVALID_PASSWORD`. Bukan alur lupa password; token lama tetap berlaku sampai expired |
 | Manajemen user (CRUD) | ⚠️ Manual SQL / register | 2–6 user internal, belum perlu UI. Role `admin`/`owner` diatur manual |
 | RBAC penuh | ⚠️ Minimal | 2 role (admin, owner). Owner-only: hapus menu, ubah `kuota_awal`, **cancel pesanan (semua status)**. |
 | Dashboard analitik/tren (Streamlit) | ⚠️ Opsional, terpisah | Tim DS konsumsi PostgreSQL **read-only** langsung; bukan lewat API. Tidak dihitung dalam MVP backend. |
@@ -1357,7 +1371,14 @@ const registerSchema = Joi.object({
   kode_undangan: Joi.string().trim().min(1).max(100).required(),
 });
 
-module.exports = { loginSchema, registerSchema };
+// Ganti password (butuh token). Bukan reset via email/lupa password.
+// password_lama salah TIDAK dibalas 401 — service melempar 400 INVALID_PASSWORD.
+const changePasswordSchema = Joi.object({
+  password_lama: Joi.string().min(1).max(200).required(),
+  password_baru: Joi.string().min(8).max(200).required(),
+});
+
+module.exports = { loginSchema, registerSchema, changePasswordSchema };
 ```
 
 ```js

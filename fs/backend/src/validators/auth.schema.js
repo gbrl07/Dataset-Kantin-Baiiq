@@ -17,4 +17,11 @@ const registerSchema = Joi.object({
   kode_undangan: Joi.string().trim().min(1).max(100).required(),
 });
 
-module.exports = { loginSchema, registerSchema };
+// Ganti password (butuh token). Bukan reset via email/lupa password.
+// password_lama salah TIDAK dibalas 401 — service melempar 400 INVALID_PASSWORD.
+const changePasswordSchema = Joi.object({
+  password_lama: Joi.string().min(1).max(200).required(),
+  password_baru: Joi.string().min(8).max(200).required(),
+});
+
+module.exports = { loginSchema, registerSchema, changePasswordSchema };

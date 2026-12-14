@@ -135,7 +135,7 @@ Memastikan layanan AI siap menerima permintaan:
   - [x] Bridge AI parser (`POST /api/v1/orders/parse` → FastAPI `POST /api/v1/parse-order`), riwayat di `ai_parse_logs`
   - [x] Transaksi order, konfirmasi HITL, review, batal, status dapur
   - [x] Endpoint ringkasan dapur (`GET /api/v1/dashboard/summary`) & ringkasan Gen AI (`POST /api/v1/dashboard/generate-summary`)
-  - [ ] Ganti password (`PUT /api/v1/auth/password`, usulan) — **Samuel**
+  - [x] Ganti password (`PUT /api/v1/auth/password`) — **Samuel**
 - **Frontend (React Mobile Web)**
   - [x] *Daily Active Menu* + kuota pagi (input, katalog, edit, hapus)
   - [ ] Pengaturan status operasional (buka / PO / tutup): belum ada di tampilan, diusulkan tidak dibuat (bukan fitur wajib)
@@ -144,7 +144,7 @@ Memastikan layanan AI siap menerima permintaan:
   - [x] Dashboard rekap dapur (total porsi, sisa kuota, catatan khusus, status dapur)
   - [x] Ringkasan AI di halaman Rekap (untuk dapur & pemilik, bisa disalin ke WA)
   - [x] Redesain sesuai desain UI (ikon, dropdown, dan pop up sendiri)
-  - [ ] Form ganti password di Profile aktif (menunggu endpoint backend) — **Jelita**
+  - [x] Form ganti password di Profile aktif — **Jelita**
 - **Integrasi & Deployment**
   - [ ] Uji *end-to-end* (4 *edge cases*: `*Nama - Alamat*`, nominal rupiah/bersyarat, paket `+`, *proxy ordering*)
   - [ ] Deployment *free-tier* (Frontend, Backend Express, & FastAPI) siap demo
@@ -159,8 +159,8 @@ Memastikan layanan AI siap menerima permintaan:
 - Diuji di mode data tiruan (build, unit test, dan klik alur utama di browser). **Tampilan baru dan Ringkasan AI belum diuji penuh dengan backend asli.**
 
 **Belum / perlu ditindaklanjuti**
-- [ ] Samuel: endpoint ganti password (pakai token, body `password_lama` & `password_baru`; password lama salah jangan balas `401`).
-- [ ] Jelita: aktifkan form ganti password setelah endpoint ada.
+- [x] Samuel: endpoint ganti password (pakai token, body `password_lama` & `password_baru`; password lama salah jangan balas `401`).
+- [x] Jelita: aktifkan form ganti password setelah endpoint ada.
 - [ ] FS: uji ulang end-to-end dengan backend asli, termasuk 4 *edge cases*.
 - [ ] FS: deployment *free-tier* (Frontend, Backend, AI) agar bisa diakses publik.
 - [ ] Jelita: konfirmasi ke Samuel bahwa status operasional tidak ditampilkan dulu (backend tetap ada).
