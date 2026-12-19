@@ -3,6 +3,8 @@
 > **Program Capstone ASAH (A26-CS265)** | **Dokumentasi Serah Terima Lintas Tim (Data Science, Applied AI, dan Full-Stack Web)**
 >
 > 🗺️ **Roadmap Kolaborasi & Timeline MVP**: [`ROADMAP.md`](ROADMAP.md) · [`ds/ROADMAP_DS.md`](ds/ROADMAP_DS.md) · [`ae/ROADMAP_AE.md`](ae/ROADMAP_AE.md) · [`fs/ROADMAP_FS.md`](fs/ROADMAP_FS.md)
+>
+> 🌐 **Aplikasi online (deploy 18 Des 2026)**: [`https://kantin-baiiq.duckdns.org`](https://kantin-baiiq.duckdns.org) · **API AI / Swagger untuk reviewer**: [`https://ai.kantin-baiiq.duckdns.org/docs`](https://ai.kantin-baiiq.duckdns.org/docs) (dilindungi login; kredensial dibagikan terpisah) · detail di §8.6.
 
 Dokumen ini merupakan referensi teknis utama (*Single Source of Truth*) untuk ekosistem data proyek **Sistem Manajemen & Ekstraksi Pesanan Otomatis UMKM Kantin Baiiq MBR**. Seluruh skema kolom, metrik statistik, alur *pipeline*, aturan *edge case*, serta kontrak integrasi di dalam dokumen ini telah diverifikasi langsung terhadap berkas aktual pada direktori utama (*root*) repositori.
 
@@ -543,7 +545,7 @@ Setiap perubahan diukur dengan evaluator dan split yang sama ([`ae/fatiyya/evalu
 > [!NOTE]
 > Fitur dan kamus CRF diperbaiki berdasarkan analisis error pada data dev, sehingga skor dev Model 1 cenderung **optimistis**. Hal ini konsisten dengan hasil *locked test* yang dibuka sekali di akhir (§8.1B), di mana IndoBERT menggeneralisasi lebih baik (`0.953` vs `0.911`). Stacked CRF tetap dipilih untuk produksi karena alasan ukuran, latensi, dan kebutuhan CPU (§8.1).
 
-### 8.6 Deployment (Docker CPU-only)
+### 8.6 Deployment (Docker CPU-only & AWS EC2)
 
 Model produksi di-*serve* sebagai container Docker ringan tanpa `torch`/`transformers` ([`ae/production/Dockerfile`](ae/production/Dockerfile), dependensi di [`requirements-prod.txt`](ae/production/requirements-prod.txt)). Ukuran image ±769 MB di disk (±174 MB terkompresi); artefak model hanya ±296 KB.
 
@@ -556,8 +558,25 @@ docker run --rm -p 8000:8000 --env-file .env kantin-ai:dev
 
 - **Variabel lingkungan**: salin [`ae/production/.env.example`](ae/production/.env.example) menjadi `.env` (`GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_TIMEOUT_SECONDS`). Tanpa `GEMINI_API_KEY`, parser tetap berjalan dan fitur ringkasan memakai *fallback*.
 - **Keamanan rahasia**: `.env` dikecualikan oleh `.gitignore` dan [`.dockerignore`](ae/production/.dockerignore), sehingga API key tidak masuk ke Git maupun ke image.
-- **Integrasi**: service `ai` didefinisikan di [`fs/backend/docker-compose.yml`](fs/backend/docker-compose.yml) dan dipanggil backend Express melalui `AI_SERVICE_URL` (`POST /api/v1/parse-order`).
-- **Catatan hosting**: Hugging Face Spaces tidak dipakai karena Docker Space pada CPU gratis kini memerlukan langganan PRO.
+- **Integrasi (lokal/pengembangan)**: service `ai` didefinisikan di [`fs/backend/docker-compose.yml`](fs/backend/docker-compose.yml) dan dipanggil backend Express melalui `AI_SERVICE_URL` (`POST /api/v1/parse-order`).
+- **Catatan hosting**: Hugging Face Spaces tidak dipakai karena Docker Space pada CPU gratis kini memerlukan langganan PRO, dan Render meminta verifikasi kartu pembayaran.
+
+#### Lingkungan produksi (aktif sejak 18 Des 2026)
+
+| Komponen | Keterangan |
+| :--- | :--- |
+| Server | AWS EC2, Amazon Linux 2023, 2 vCPU, RAM ±1 GB + swap 2 GB, disk 8 GB, Elastic IP |
+| Orkestrasi | Docker Compose, 4 container dalam satu server |
+| `web` | Caddy: menyajikan frontend React + HTTPS otomatis |
+| `backend` | Express (memanggil service `ai` lewat jaringan internal Docker) |
+| `ai` | FastAPI `stacked_crf_v1` (parser) + Gemini (`generate-summary`, dengan *fallback*) |
+| `db` | PostgreSQL 16 |
+| Domain | Web: `https://kantin-baiiq.duckdns.org` · API AI: `https://ai.kantin-baiiq.duckdns.org/docs` (login reviewer) |
+
+- **Akses jaringan**: hanya port 80 dan 443 yang terbuka untuk umum; SSH dibatasi ke IP tertentu. Backend, AI, dan database tidak dapat diakses langsung dari internet. Swagger AI dibuka untuk reviewer melalui subdomain `ai.` di balik Caddy dengan autentikasi.
+- **Rahasia**: kredensial database, `GEMINI_API_KEY`, dan login reviewer hanya ada di `.env` server, tidak di Git.
+- **Pembaruan**: perubahan yang sudah di-*merge* ke `main` di-deploy ulang dengan menjalankan skrip setup di server (pull, build, lalu menyalakan ulang container).
+- **Belum selesai**: uji alur lengkap di browser (login → menu → parse chat → konfirmasi → ringkasan AI), backup database berkala, dan pemantauan biaya AWS. Berkas compose produksi & `Caddyfile` masih berada di server dan belum dimasukkan ke repositori.
 
 ### 8.7 Keterbatasan
 

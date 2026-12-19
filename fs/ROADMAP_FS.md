@@ -147,7 +147,7 @@ Memastikan layanan AI siap menerima permintaan:
   - [x] Form ganti password di Profile aktif — **Jelita**
 - **Integrasi & Deployment**
   - [ ] Uji *end-to-end* (4 *edge cases*: `*Nama - Alamat*`, nominal rupiah/bersyarat, paket `+`, *proxy ordering*)
-  - [ ] Deployment *free-tier* (Frontend, Backend Express, & FastAPI) siap demo
+  - [x] Deployment (Frontend, Backend Express, & FastAPI) siap demo — AWS EC2, 18 Des 2026 (`https://kantin-baiiq.duckdns.org`)
 
 ### Log Progres
 
@@ -162,7 +162,7 @@ Memastikan layanan AI siap menerima permintaan:
 - [x] Samuel: endpoint ganti password (pakai token, body `password_lama` & `password_baru`; password lama salah jangan balas `401`).
 - [x] Jelita: aktifkan form ganti password setelah endpoint ada.
 - [ ] FS: uji ulang end-to-end dengan backend asli, termasuk 4 *edge cases*.
-- [ ] FS: deployment *free-tier* (Frontend, Backend, AI) agar bisa diakses publik.
+- [x] FS: deployment *free-tier* (Frontend, Backend, AI) agar bisa diakses publik. *(Selesai 18 Des 2026 di AWS EC2.)*
 - [ ] Jelita: konfirmasi ke Samuel bahwa status operasional tidak ditampilkan dulu (backend tetap ada).
 - [ ] FS + tim: putuskan soal nama pemesan & catatan yang ikut terkirim ke Gemini (kontrak API butir 39).
 - [ ] FS + DS: forecast harian belum tersambung ke aplikasi (yang tampil baru data historis).

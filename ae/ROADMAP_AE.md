@@ -161,11 +161,14 @@ Disepakati 11 Des 2026 setelah sesi mentoring (fitur *Rekap Harian Dapur & Pemil
      - **Tidak perlu ekspor ulang `model1_crf.joblib`**: model dimuat tanpa *warning* di `scikit-learn==1.6.1` (versi yang dikunci = versi saat model disimpan); pytest 14 passed / 1 skipped.
      - `api/main.py` (file milik Naufal, perlu persetujuannya di PR): Swagger `/docs` memuat aset dari cdnjs karena `cdn.jsdelivr.net` diblokir DNS sebagian ISP Indonesia (halaman `/docs` putih).
      - Uji Docker lokal lulus: image ±769 MB (±174 MB terkompresi), `pip check` bersih, `.env` tidak ada di image, `/health` → `stacked_crf`, `parse-order` & non-pesanan benar.
-3. [ ] **13 Des — Merge & deploy** (rencana berubah):
+3. [x] **13 Des — Merge & deploy** (rencana berubah):
    - **Hugging Face Spaces tidak bisa dipakai**: Docker Space di CPU gratis kini wajib langganan PRO (Space organisasi `kantin-baiiq` berstatus `PAUSED`, kuota `cpu-basic` = 0; Space perlu dihapus agar secret `GEMINI_API_KEY` di dalamnya ikut terhapus). **Render** meminta verifikasi kartu pembayaran (kartu ditolak).
    - **Sementara (uji e2e)**: container dijalankan di laptop Fatiyya + **Cloudflare Quick Tunnel** (`cloudflared tunnel --url http://localhost:8000`) → URL publik `*.trycloudflare.com` (berganti tiap restart, hidup selama laptop menyala). `/health`, `/docs`, `parse-order` terverifikasi lewat URL publik.
    - **Permanen (rencana)**: AI ikut di-deploy bersama backend lewat service `ai` pada `fs/backend/docker-compose.yml` (dipanggil internal `http://ai:8000`; port 8000 tetap dibuka agar `/docs` dapat diakses reviewer). Menunggu keputusan FS soal tempat hosting; Samuel diminta menambahkan `GEMINI_API_KEY: ${GEMINI_API_KEY}`, `GEMINI_MODEL`, `GEMINI_TIMEOUT_SECONDS` di `environment:` service `ai`.
    - Urutan merge tetap: PR Fatiyya (`ae/fatiyya/deploy-hf`) → PR Generatif AI Naufal (pull `main` dulu karena sama-sama menyentuh `api/main.py`) → redeploy.
+   - [x] **18 Des — Deploy permanen di AWS EC2** (Fatiyya): Amazon Linux 2023, 2 vCPU, RAM ±1 GB + swap 2 GB, Elastic IP. Docker Compose 4 container (`web` Caddy + frontend React & HTTPS otomatis, `backend` Express, `ai` FastAPI `stacked_crf_v1` + Gemini, `db` PostgreSQL 16). Domain DuckDNS: web `https://kantin-baiiq.duckdns.org`, Swagger AI `https://ai.kantin-baiiq.duckdns.org/docs` (login reviewer). Hanya port 80/443 terbuka; SSH dibatasi IP; backend/AI/DB tidak dibuka langsung. `GEMINI_API_KEY` & kredensial hanya di `.env` server. Redeploy dari `main` cukup dengan menjalankan skrip setup di server.
+     - Kendala yang diatasi: SSH timeout (rule security group yang diedit bertipe IPv6 → buat rule IPv4), IPv4 gagal lewat hotspot (pakai alamat NAT64), username salah (`ec2-user`, bukan `ubuntu`), IP berubah setelah Elastic IP dipasang, DuckDNS sempat mengarah ke IP hotspot (diisi IP server manual).
+     - Sisa: uji alur lengkap di browser, backup database, pantau biaya AWS (instance & public IPv4), masukkan compose produksi & `Caddyfile` ke repo (tanpa rahasia).
 4. [ ] **13–14 Des — Uji end-to-end dengan FS**: tempel chat → `parse-order` → validasi admin → dashboard → `generate-summary` dari web Jelita/Samuel ke URL publik; uji juga sekali dengan key kosong (fallback tampil rapi). Bug diperbaiki pemilik file terkait. *Status 13 Des: URL tunnel sudah dikirim ke FS.*
 5. **14–15 Des — README**:
    - [x] Fatiyya: README §8.3–8.7 (sumber data/model/library, *class imbalance*, riwayat eksperimen & tuning, deployment Docker, keterbatasan) di branch `ae/fatiyya/deploy-hf`.
@@ -175,7 +178,7 @@ Disepakati 11 Des 2026 setelah sesi mentoring (fitur *Rekap Harian Dapur & Pemil
 6. [ ] **15–20 Des — Final deliverables**: slide AE (15 Des), rekam segmen video (16 Des), review tautan/repo + unggah model ke Google Drive dengan akses `capstone@student.devacademy.id` (18–19 Des), kumpulkan sebelum **20 Des 23.59 WIB**.
 
 **Definition of Done Fase 4**
-- [ ] `GET /health`, `POST /api/v1/parse-order`, `POST /api/v1/generate-summary`, dan Swagger `/docs` dapat diakses dari URL publik permanen. *(13 Des: `/health`, `parse-order`, `/docs` sudah publik via tunnel sementara; `generate-summary` & hosting permanen belum.)*
+- [x] `GET /health`, `POST /api/v1/parse-order`, `POST /api/v1/generate-summary`, dan Swagger `/docs` dapat diakses dari URL publik permanen. *(13 Des: `/health`, `parse-order`, `/docs` sudah publik via tunnel sementara. 18 Des: hosting permanen di AWS EC2 aktif di `https://ai.kantin-baiiq.duckdns.org`.)*
 - [x] Image Docker tanpa `torch`; tidak ada *warning* versi `scikit-learn`.
 - [x] Dev `ITEM_F1` tetap 0.976; seluruh pytest hijau termasuk 8 skenario `generate-summary` & fallback (`23/23 passed`).
 - [ ] Tidak ada API key, data PII, atau file > 100 MB di Git.

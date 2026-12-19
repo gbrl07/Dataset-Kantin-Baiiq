@@ -53,7 +53,7 @@ flowchart LR
 | **6 Des 2026** | **Checkpoint 2 & Laporan Kemajuan Individu** | Penataan struktur monorepo (`ds/`, `ae/`, `fs/`), finalisasi dataset GT, & baseline serving FastAPI siap uji. |
 | **s.d. 13 Des 2026** | **Mentoring Wajib dengan Advisor & Integrasi Penuh MVP** | Review arsitektur bersama Advisor; integrasi *end-to-end* Backend Express (`fs/`) ↔ FastAPI (`ae/production/`) + finalisasi model CPU ringan. |
 | **15–16 Des 2026** | **Target Internal: Slide Presentasi, Video 10 Menit, & Panduan Pengguna** | Finalisasi aset presentasi lintas tim, rekaman demo alur lengkap sistem, dan buku panduan pengguna (*user guide*) untuk UMKM. |
-| **18–19 Des 2026** | **Testing Menyeluruh, *Bug Fixing*, & Review Akhir** | Uji *end-to-end* di environment deployment *free-tier*, validasi edge cases, uji beban ringan, & perbaikan bug terakhir. |
+| **18–19 Des 2026** | **Deployment, Testing Menyeluruh, *Bug Fixing*, & Review Akhir** | ✅ **18 Des: aplikasi ter-deploy di AWS EC2** (`https://kantin-baiiq.duckdns.org`). Sisa: uji *end-to-end* di lingkungan produksi, validasi edge cases, & perbaikan bug terakhir. |
 | **20 Des 2026** | **Deadline Project Brief & Final Deliverables** | Pengumpulan seluruh *deliverables* resmi program Capstone ASAH tepat waktu. |
 | **24–31 Des 2026** | **Demo ke PIC UMKM (Kantin Baiiq MBR) & Final Survey UMKM** | Demonstrasi sistem ke pemilik/staf Kantin Baiiq MBR & pengisian survei evaluasi dampak dari mitra UMKM. |
 
@@ -61,6 +61,7 @@ flowchart LR
 - **Data Science (`ds/`)**: Dasbor interaktif Streamlit ([`ds/aris/dashboard_streamlit/app.py`](ds/aris/dashboard_streamlit/app.py)), model *forecasting* permintaan harian ([`ds/aris/forecasting/train_demand_model.py`](ds/aris/forecasting/train_demand_model.py)), dan KPI referensi siap pakai untuk tim FS ([`ds/aris/kpi_referensi_fs.json`](ds/aris/kpi_referensi_fs.json)) sudah di-*merge* ke `main`.
 - **Applied AI (`ae/`)**: **Fase 2 tuntas (10 Des 2026)** — evaluasi adil 5-Fold CV Dev (279 baris) dan 1× *Locked Test* (71 baris) selesai dijalankan untuk `Stacked CRF` dan `IndoBERT Two-Stage` dengan *post-processing* hybrid ([`ae/production/artifacts/final_benchmark_report.json`](ae/production/artifacts/final_benchmark_report.json)). Model produksi resmi dikunci pada **`Stacked CRF + decode_hybrid`** ([`ae/production/artifacts/stacked_crf_v1/`](ae/production/artifacts/stacked_crf_v1/), `289.4 KB`, latensi CPU `1.52 ms` P50, bebas `torch`/`transformers`, lulus 15/15 `pytest`), siap masuk tahap integrasi & *deployment* bersama tim FS.
 - **Full-Stack Web (`fs/`)**: Penyelarasan kontrak database & API backend berjalan di branch fitur, termasuk konfirmasi input nama pengirim / `AKUN_STAF` bersama tim AE.
+- **Deployment (18 Des 2026)**: Seluruh sistem berjalan di satu server **AWS EC2** dengan Docker Compose (4 container: Caddy + frontend React, backend Express, FastAPI `stacked_crf_v1` + Gemini, PostgreSQL 16). Web: [`https://kantin-baiiq.duckdns.org`](https://kantin-baiiq.duckdns.org); Swagger AI untuk reviewer: [`https://ai.kantin-baiiq.duckdns.org/docs`](https://ai.kantin-baiiq.duckdns.org/docs) (login). Hanya port 80/443 terbuka untuk umum. **Belum terkonfirmasi**: alur lengkap di browser (login → menu → parse chat → konfirmasi → ringkasan AI), backup database, dan biaya AWS. Detail: [`README.md` §8.6](README.md).
 
 ---
 
