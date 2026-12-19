@@ -5,6 +5,8 @@
 > 🗺️ **Roadmap Kolaborasi & Timeline MVP**: [`ROADMAP.md`](ROADMAP.md) · [`ds/ROADMAP_DS.md`](ds/ROADMAP_DS.md) · [`ae/ROADMAP_AE.md`](ae/ROADMAP_AE.md) · [`fs/ROADMAP_FS.md`](fs/ROADMAP_FS.md)
 >
 > 🌐 **Aplikasi online (deploy 18 Des 2026)**: [`https://kantin-baiiq.duckdns.org`](https://kantin-baiiq.duckdns.org) · **API AI / Swagger untuk reviewer**: [`https://ai.kantin-baiiq.duckdns.org/docs`](https://ai.kantin-baiiq.duckdns.org/docs) (dilindungi login; kredensial dibagikan terpisah) · detail di §8.6.
+>
+> 📦 **Model AI (Google Drive)**: [`stacked_crf_v1`](https://drive.google.com/drive/folders/13D4U21Hz_LppGb7kRaFzvgh1gg0B84gD?usp=sharing) — model produksi Stacked CRF (`model1_crf.joblib` + `config_meta.json`), salinan dari [`ae/production/artifacts/stacked_crf_v1/`](ae/production/artifacts/stacked_crf_v1/).
 
 Dokumen ini merupakan referensi teknis utama (*Single Source of Truth*) untuk ekosistem data proyek **Sistem Manajemen & Ekstraksi Pesanan Otomatis UMKM Kantin Baiiq MBR**. Seluruh skema kolom, metrik statistik, alur *pipeline*, aturan *edge case*, serta kontrak integrasi di dalam dokumen ini telah diverifikasi langsung terhadap berkas aktual pada direktori utama (*root*) repositori.
 
@@ -512,7 +514,7 @@ Evaluasi resmi Fase 2 dilakukan secara *group-aware* bebas *data leakage* di ata
 | Komponen | Sumber / Keterangan |
 | :--- | :--- |
 | **Data latih & uji** | `ds/Dataset_Ground_Truth_Final.csv` (350 baris berlabel) dari tim Data Science, berasal dari log grup WhatsApp pemesanan Kantin Baiiq MBR yang telah dianonimkan (§2.2, §4). Data mentah ber-PII (`chat_mentah.txt`, `dataset_wa.csv`) **tidak** disertakan di repositori. Kolom `Kategori_Pesan` **tidak** dipakai sebagai fitur model karena bocor terhadap label dan tidak tersedia saat inferensi (admin hanya menempel teks). |
-| **Model 1 — Stacked CRF (produksi)** | Dilatih **dari nol** oleh tim pada 279 baris `dev` ([`ae/fatiyya/6_model_crf.ipynb`](ae/fatiyya/6_model_crf.ipynb), [`ae/fatiyya/parser_crf.py`](ae/fatiyya/parser_crf.py)). Tidak memakai model pretrained. |
+| **Model 1 — Stacked CRF (produksi)** | Dilatih **dari nol** oleh tim pada 279 baris `dev` ([`ae/fatiyya/6_model_crf.ipynb`](ae/fatiyya/6_model_crf.ipynb), [`ae/fatiyya/parser_crf.py`](ae/fatiyya/parser_crf.py)). Tidak memakai model pretrained. Artefak: [`ae/production/artifacts/stacked_crf_v1/`](ae/production/artifacts/stacked_crf_v1/) · **unduh di [Google Drive](https://drive.google.com/drive/folders/13D4U21Hz_LppGb7kRaFzvgh1gg0B84gD?usp=sharing)**. |
 | **Model 2 — IndoBERT Two-Stage (pembanding)** | *Fine-tuning* model pretrained [`indobenchmark/indobert-base-p1`](https://huggingface.co/indobenchmark/indobert-base-p1) (IndoNLU) sebagai *sequence classifier* + *token classifier* ([`ae/naufal/4b_indobert_official_split_colab.ipynb`](ae/naufal/4b_indobert_official_split_colab.ipynb)). Hanya untuk perbandingan, tidak di-deploy. |
 | **Library utama** | `sklearn-crfsuite` (CRF), `scikit-learn` (TF-IDF + LogisticRegression), `rapidfuzz` (pencocokan menu *fuzzy*), `pandas`/`numpy`/`scipy`, `fastapi` + `pydantic` v2 + `uvicorn` (serving), `pytest` (pengujian); `transformers`/`torch`/`seqeval` hanya untuk Model 2. Versi produksi dikunci di [`ae/production/requirements-prod.txt`](ae/production/requirements-prod.txt). |
 | **API proprietary** | Google Gemini API (`google-genai`) khusus untuk fitur generatif ringkasan harian, **bukan** untuk ekstraksi pesanan (lihat §8.8). |
