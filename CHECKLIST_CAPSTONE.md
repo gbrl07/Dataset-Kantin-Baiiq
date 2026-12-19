@@ -64,7 +64,7 @@
 - [ ] **AUDIT `README.md`**: Mencantumkan secara eksplisit daftar sumber setiap dataset, model pre-trained (`indobenchmark/indobert-base-p1`), library (`sklearn-crfsuite`, `scikit-learn`, `rapidfuzz`, `FastAPI`, dll.), serta API generatif yang digunakan.
 - [x] **PRIORITAS KRITIS — Fitur Tambahan Generatif AI (API Proprietary: Gemini / OpenAI)**: Merancang dan membangun endpoint generatif AI (`POST /api/v1/generate-summary` — *Rekap Harian Dapur & Pemilik* menggunakan `google-genai` dengan input rekap porsi, sisa kuota, catatan khusus, dan forecast opsional menjadi ringkasan siap baca/kirim WA; selesai di branch `feat/ae-generate-summary`, siap merge & integrasi ke Express FS).
 - [x] Membandingkan minimal 2 model dengan metrik yang sama (`ITEM_F1` pada 5-Fold Dev 279 baris & 1× Locked Test 71 baris) serta menuliskan tabel perbandingan & alasan pemilihan model terbaik di `README.md`.
-- [ ] **Deploy & Integrasi REST API FastAPI Online**: Deploy layanan `ae/production/` (CPU-only dengan `stacked_crf_v1` 289.4 KB + endpoint generatif AI baru) ke layanan publik gratis agar dapat diakses online oleh backend Express tim FS.
+- [x] **Deploy & Integrasi REST API FastAPI Online**: Deploy layanan `ae/production/` (CPU-only dengan `stacked_crf_v1` 289.4 KB + endpoint generatif AI baru) ke layanan publik gratis agar dapat diakses online oleh backend Express tim FS. *(18 Des 2026: AWS EC2, Swagger reviewer `https://ai.kantin-baiiq.duckdns.org/docs`.)*
 
 ### B. Side Quest / Nilai Tambah Gen AI (Prioritaskan yang *High Impact / Easy Win*)
 
@@ -118,7 +118,7 @@
 - [ ] Integrasi & Data: persistensi PostgreSQL, layanan Gen AI diakses lewat Backend (bukan langsung dari Frontend), hasil DS (dasbor/prediksi/KPI) tampil di web, riwayat hasil AI tersimpan di DB, validasi skema (Joi/Zod), dan penanganan kegagalan layanan AI/DS dengan pesan jelas.
 - [ ] Pengalaman Pengguna: mockup sebelum pengembangan, antarmuka responsif dengan keputusan desain jelas.
 - [x] Kolaborasi & Distribusi: dikelola dengan Git/GitHub, kontrak API disepakati bersama AE & DS.
-- [ ] Deployment aplikasi ke layanan gratis (*free tier* seperti Netlify/Vercel/Cloudflare Pages + Render/Neon).
+- [x] Deployment aplikasi ke layanan gratis (*free tier* seperti Netlify/Vercel/Cloudflare Pages + Render/Neon). *(18 Des 2026: AWS EC2 + DuckDNS, `https://kantin-baiiq.duckdns.org`.)*
 
 ---
 
@@ -144,7 +144,7 @@
 - **Action Items Segera**:
   - [ ] Gabriel mengisi Formulir Feedback di Platform Mentoring Dicoding.
   - [ ] Tim menyalin ringkasan hasil mentoring ke kolom *Notes & Action Items* pada Google Sheet worksheet tim.
-  - [ ] Tim AE segera membangun endpoint Generatif AI (`POST /api/v1/generate-summary`) & melakukan *deployment* FastAPI secara online.
+  - [x] Tim AE segera membangun endpoint Generatif AI (`POST /api/v1/generate-summary`) & melakukan *deployment* FastAPI secara online.
 
 ### Catatan Teknis & Sinkronisasi Pra-Deploy
 
